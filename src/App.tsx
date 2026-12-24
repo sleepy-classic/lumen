@@ -15,6 +15,9 @@ import { Settings } from './pages/Settings';
 
 const CommunityPage = lazy(() => import('./pages/Community').then((m) => ({ default: m.CommunityPage })));
 const SharedLinkPage = lazy(() => import('./pages/SharedLink').then((m) => ({ default: m.SharedLinkPage })));
+const StatsPage = lazy(() => import('./pages/Stats').then((m) => ({ default: m.StatsPage })));
+const DownloadsPage = lazy(() => import('./pages/Downloads').then((m) => ({ default: m.DownloadsPage })));
+const FollowingPage = lazy(() => import('./pages/Following').then((m) => ({ default: m.FollowingPage })));
 
 const DiscoverPage = lazy(() => import('./pages/Discover').then((m) => ({ default: m.DiscoverPage })));
 const Library = lazy(() => import('./pages/Library').then((m) => ({ default: m.Library })));
@@ -40,6 +43,9 @@ function renderRoute(path: string) {
   if (path === '/library') return <Library />;
   if (path === '/for-you') return <ForYouPage />;
   if (path === '/recap') return <RecapPage />;
+  if (path === '/stats') return <StatsPage />;
+  if (path === '/downloads') return <DownloadsPage />;
+  if (path === '/following') return <FollowingPage />;
   if (path === '/settings') return <Settings />;
   if (path === '/community') return <CommunityPage />;
   m = path.match(/^\/playlist\/([^/]+)$/);

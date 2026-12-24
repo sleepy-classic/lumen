@@ -132,10 +132,16 @@ export function createAccountView(ctx) {
             : 'sync.localOnly';
     const syncTone = syncState.state === 'synced' ? 'ok' : syncState.state === 'error' ? 'error' : 'info';
     const lastSync = syncState.lastSyncAt ? t('sync.last', { time: formatDateTime(syncState.lastSyncAt, i18n.getLocale()) }) : '';
+    const summary = !isGuest && typeof ctx.summary === 'function' ? ctx.summary() : null;
+    const summaryText =
+      summary && typeof summary.playlists === 'number'
+        ? t('sync.librarySummary', { playlists: summary.playlists, likes: summary.likes })
+        : '';
     const syncCard = `<section class="lm-card lm-glass" aria-labelledby="lm-sync-title">
         <h2 class="lm-card-title" id="lm-sync-title">${icon('sync')}<span>${escapeHtml(t('sync.heading'))}</span></h2>
         <p class="lm-status lm-status-${syncTone}" role="status">${icon(syncTone === 'ok' ? 'check' : syncTone === 'error' ? 'info' : 'sync', 16)}<span>${escapeHtml(t(syncKey))}</span></p>
         ${isGuest ? `<p class="lm-body">${escapeHtml(t('sync.guestHint'))}</p>` : ''}
+        ${summaryText ? `<p class="lm-body" data-sync-library-summary>${escapeHtml(summaryText)}</p>` : ''}
         ${!isGuest && lastSync ? `<p class="lm-hint">${escapeHtml(lastSync)}</p>` : ''}
         ${!isGuest ? `<button type="button" class="lm-btn lm-btn-ghost" data-action="sync-now" data-focus="sync-now" ${syncState.state === 'syncing' ? 'disabled' : ''}>${icon('refresh', 18)}<span>${escapeHtml(t('sync.now'))}</span></button>` : ''}
         <p class="lm-hint">${escapeHtml(t('sync.hint'))}</p>
@@ -191,6 +197,7 @@ export function createAccountView(ctx) {
         </ul>
         <div class="lm-section-label">${icon('bell', 18)}<span>${escapeHtml(t('settings.notifications'))}</span></div>
         <ul class="lm-list">${notifyRows}</ul>
+        <p class="lm-hint lm-notify-honesty" data-notify-honesty>${escapeHtml(t('settings.notify.iphone'))}</p>
         <p class="lm-hint">${escapeHtml(t('settings.notify.hint'))}</p>
         ${ui.permission !== 'unsupported' && ui.permission !== 'granted'
           ? `<button type="button" class="lm-btn lm-btn-ghost" data-action="notify-permission" data-focus="notify-permission">${icon('bell', 18)}<span>${escapeHtml(t('settings.notify.allow'))}</span></button>`

@@ -9,11 +9,14 @@ import { tracks as catalogTracks } from './catalog';
 import { SUPABASE_CONFIG, supabaseConfigured } from './supabase-config';
 import { withBase } from './router';
 import { registerPlaybackBridge, type PlaybackBridgeLike } from './playback-gate';
+import { subscribeLibrary } from './library';
+import { createShellLibraryAdapter } from './sync-adapter';
 
 export interface CommunityRuntime {
   area: any;
   social: any;
   bridge: PlaybackBridgeLike;
+  syncAdapter: { read: () => any; write: (snapshot: any) => Promise<boolean> | boolean; isApplying: () => boolean };
   syncConfigured: boolean;
   makeTransport: (code: string) => any;
   catalog: Array<{ id: string; title: string; artist: string; album: string; licence: string; explicit?: boolean }>;
@@ -37,8 +40,16 @@ async function initCommunity(): Promise<CommunityRuntime> {
     }
   }
 
-  const area = accountMod.createAccountArea({ supabase });
+  /* The shell library itself is the sync snapshot: playlists, likes and tombstones. */
+  const syncAdapter = createShellLibraryAdapter();
+  const area = accountMod.createAccountArea({ supabase, adapter: syncAdapter });
   await area.account.init();
+
+  /* Local library edits schedule a sync only while signed in. Sync applies are ignored. */
+  subscribeLibrary(() => {
+    if (syncAdapter.isApplying()) return;
+    if (!area.account.isGuest()) area.sync.markLocalChange();
+  });
 
   /* The shell language is the source of truth when the area first opens. */
   const shellLang = store.getState().settings.lang;
@@ -98,21 +109,23 @@ async function initCommunity(): Promise<CommunityRuntime> {
     });
   }
 
-  runtime = {
+  const built: CommunityRuntime = {
     area,
     social,
     bridge,
+    syncAdapter,
     syncConfigured: area.supabase !== null,
     makeTransport,
     catalog: [...seen.values()],
   };
+  runtime = built;
 
   if (typeof window !== 'undefined') {
     const w = window as unknown as { __lumen?: Record<string, unknown> };
     if (!w.__lumen) w.__lumen = {};
     w.__lumen.community = { ensure: ensureCommunity, current: () => runtime };
   }
-  return runtime;
+  return built;
 }
 
 export function ensureCommunity(): Promise<CommunityRuntime> {

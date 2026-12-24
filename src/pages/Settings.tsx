@@ -327,6 +327,10 @@ export function Settings() {
           {storage && syncStorageSupported() ? ` — ${t('settingsStorage', { size: fmtBytes(storage.usage, lang) })}` : ''}
         </p>
         <div className="action-row">
+          <Link to="/downloads" className="btn btn-primary">
+            <Icon name="download" size={18} />
+            <span>{t('settingsStorageManager')}</span>
+          </Link>
           <button
             type="button"
             className="btn btn-quiet"
@@ -342,6 +346,26 @@ export function Settings() {
             <Icon name="trash" size={18} />
             <span>{clearing ? t('settingsClearing') : t('settingsClearOffline')}</span>
           </button>
+        </div>
+      </section>
+
+      <section className="set-card glass glass-2" aria-labelledby="set-explore">
+        <h2 className="set-title" id="set-explore">
+          {t('settingsExplore')}
+        </h2>
+        <div className="action-row">
+          <Link to="/stats" className="btn btn-quiet">
+            <Icon name="sparkles" size={18} />
+            <span>{t('settingsExploreStats')}</span>
+          </Link>
+          <Link to="/following" className="btn btn-quiet">
+            <Icon name="heart" size={18} />
+            <span>{t('settingsExploreFollowing')}</span>
+          </Link>
+          <Link to="/downloads" className="btn btn-quiet">
+            <Icon name="download" size={18} />
+            <span>{t('settingsExploreDownloads')}</span>
+          </Link>
         </div>
       </section>
 

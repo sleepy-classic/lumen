@@ -284,7 +284,8 @@ export function createSyncEngine(options) {
       // Read local again after the pull: the user may have changed data meanwhile.
       const localSnapshot = adapter.read();
       const merged = mergeSnapshots(localSnapshot, remoteSnapshot);
-      adapter.write(merged);
+      // The shell adapter applies the merge to the on-device library asynchronously.
+      await Promise.resolve(adapter.write(merged));
       await remote.push(session.userId, merged, session.accessToken);
       const lastSyncAt = now();
       if (storage) writeJson(storage, STORAGE_KEYS.syncMeta, { lastSyncAt });

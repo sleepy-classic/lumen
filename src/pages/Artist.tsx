@@ -9,10 +9,12 @@ import { player } from '../lib/player';
 import { artistBySlug, slugify } from '../lib/catalog';
 import type { AlbumBundle } from '../lib/store';
 import type { Track } from '../lib/types';
+import { followArtist, isFollowing, unfollowArtist, useFollowingVersion } from '../lib/following';
 
 export function ArtistPage({ slug }: { slug: string }) {
   const { t } = useT();
   const cache = store.useStore((s) => s.trackCache);
+  useFollowingVersion();
 
   const data = useMemo(() => {
     const artist = artistBySlug.get(slug);
@@ -52,6 +54,7 @@ export function ArtistPage({ slug }: { slug: string }) {
 
   const ids = data.topTracks.slice(0, 40).map((x) => x.id);
   const displayTracks = data.topTracks.slice(0, 12);
+  const followed = isFollowing(slug);
 
   return (
     <div className="page page-artist">
@@ -80,7 +83,18 @@ export function ArtistPage({ slug }: { slug: string }) {
               <Icon name="shuffle" size={18} />
               <span>{t('libraryShuffle')}</span>
             </button>
+            <button
+              type="button"
+              className={`btn btn-quiet ${followed ? 'is-on' : ''}`}
+              aria-pressed={followed}
+              onClick={() => (followed ? unfollowArtist(slug) : followArtist(slug, data.name))}
+              data-artist-follow
+            >
+              <Icon name={followed ? 'check' : 'plus'} size={18} />
+              <span>{followed ? t('artistFollowing') : t('artistFollow')}</span>
+            </button>
           </div>
+          {followed && <p className="collection-meta" data-artist-follow-hint>{t('artistFollowSavedHint')}</p>}
         </div>
       </header>
 

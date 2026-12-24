@@ -5,6 +5,7 @@ import { ensureCommunity, type CommunityRuntime } from '../lib/community';
 import { supabaseConfigured } from '../lib/supabase-config';
 import { player } from '../lib/player';
 import * as store from '../lib/store';
+import { likedCount, listManualPlaylists } from '../lib/library';
 
 type Tab = 'account' | 'friends' | 'together';
 
@@ -78,7 +79,10 @@ export function CommunityPage() {
       let next: { mount(el: HTMLElement): void; destroy(): void } | null = null;
       if (tab === 'account') {
         const mod = await import('../features/account/index.js');
-        next = mod.createAccountView({ area: runtime.area });
+        next = mod.createAccountView({
+          area: runtime.area,
+          summary: () => ({ playlists: listManualPlaylists().length, likes: likedCount() }),
+        });
       } else if (tab === 'friends') {
         const mod = await import('../features/social/index.js');
         next = mod.createFriendsView({ area: runtime.area, social: runtime.social, i18n: runtime.area.i18n });

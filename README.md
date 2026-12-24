@@ -9,7 +9,7 @@
 
 ## Screenshots
 
-All phone screenshots are 390 × 844 CSS px at 2× DPR, rendered by the end-to-end test run (`docs/e2e-report.json`). Home, Search and Settings are shown in Solar (dark) and Tide (light); the rest are dark-theme captures and extras.
+All phone screenshots are 390 × 844 CSS px at 2× DPR, rendered by the end-to-end test run (`docs/e2e-report.json`). Home, Search, Settings, Stats, Following and Downloads are shown in Solar (dark) and Tide (light); the rest are dark-theme captures and extras.
 
 | Screen | Dark — Solar | Light — Tide |
 | --- | --- | --- |
@@ -22,6 +22,9 @@ All phone screenshots are 390 × 844 CSS px at 2× DPR, rendered by the end-to-e
 | Lyrics — honest empty state | ![No lyrics state](screenshots/lyrics-empty-dark.png) | — |
 | Player bar (compact, no lyrics surface) | ![Lyrics-free player bar](screenshots/player-lyrics-free-dark.png) | — |
 | Settings | ![Settings dark](screenshots/settings-dark.png) | ![Settings light](screenshots/settings-light.png) |
+| Stats & fun | ![Stats dark](screenshots/stats-dark.png) | ![Stats light](screenshots/stats-light.png) |
+| Following | ![Following dark](screenshots/following-dark.png) | ![Following light](screenshots/following-light.png) |
+| Downloads & offline | ![Downloads dark](screenshots/downloads-dark.png) | ![Downloads light](screenshots/downloads-light.png) |
 | Account & community | ![Account dark](screenshots/community-account-dark.png) | — |
 | Friends | ![Friends dark](screenshots/community-friends-dark.png) | — |
 | Together | ![Together dark](screenshots/community-together-dark.png) | — |
@@ -34,11 +37,14 @@ Extras: [Settings in German](screenshots/settings-de.png) · [desktop home, 1440
 
 - **Home** — greeting, a For You hero card, seven hand-built mixes, fresh albums and recently played.
 - **Search** — instant local search over the 130-track catalogue (tracks, albums, artists, genres), plus a live search that queries the Internet Archive audio API and shows extra CC/PD recordings with their licence.
-- **Library** — four tabs: playlists (create, rename, add, reorder by drag or buttons, delete), liked tracks, recently played and pinned (offline) tracks. A listening Recap page shows minutes, plays, top artists, top tracks, top genres and a month-by-month view, all from local history.
+- **Library** — four tabs: playlists (create, rename, add, reorder by drag or buttons, delete), liked tracks, recently played and pinned (offline) tracks. A listening Recap page shows minutes, plays, top artists, top tracks, top genres and a month-by-month view, all from local history, with links to Stats, Following and Downloads.
+- **Stats & fun** — lazy `/stats` page computes from real local play events: top songs, artists and genres for all time, this year or the last 30 days; current and longest listening streaks; all 13 library badges with real progress; a month-by-month listening calendar; and a five-round guess-the-song quiz built from real catalog metadata and your own play counts. Everything rule-based is labelled rule-based and not AI.
+- **Following** — Follow / Following on artist pages and a lazy `/following` page with followed artists, real catalog albums by them and per-artist release-alert preferences. The page says plainly that it is not a live release feed, that alert wishes are saved locally only with no push server, and that no concert dates are shown because there is no free concert-data source.
+- **Downloads & offline** — lazy `/downloads` page lists pinned tracks with real cached bytes, play and remove; enforces an offline-mode switch in the player gate so unpinned streams are blocked with a notice; and offers the data-saver switch plus a storage manager with five category rows (downloaded audio, cover cache, Archive metadata cache, local library files, app-shell files), per-cache clear actions and browser persistence request. Exact cached sizes are shown where the cache reports them; estimates are labelled.
+- **Account & community** — a lazy `/community` page with Account, Friends and Together tabs from the account and social modules: guest mode is the default; local demo accounts, profiles, follows, feed, shared playlists, listen-together rooms and comments work in the browser with no sign-in. With no Supabase keys the page says sync is off. Account settings include language, explicit filter, private session (which calls `syncWithPrivacy(true)` and makes the playback bridge skip sharing and taste) and notification preference switches. Next to the notification switches the page states that notifications on iPhone only work after adding Lumen to the home screen and giving permission, and that no delivery is promised. When signed in with sync available, the real shell library — playlists including bin tombstones, liked songs and preferences — is the snapshot that merges and syncs; signing out leaves the shell library unchanged on the device.
 - **For You** — a personalised mix rebuilt from your likes, plays and skips, stored on the device.
 - **Player** — persistent glass player bar; full-screen Now Playing with seek, play/pause, next/previous, shuffle, repeat off/all/one, volume, sleep timer, optional crossfade, like, offline pin, add-to-playlist, a draggable queue sheet, and a source row (artist · licence · licence link).
 - **Lyrics in Now Playing** — the lyrics module panel is mounted inside Now Playing with the real player clock. LRCLIB synced lines highlight and seek on tap; a fullscreen view opens over the sheet (Escape closes only the fullscreen layer, a second Escape closes Now Playing); an optional MyMemory second-language translation, karaoke and count-in controls are included. Tracks without a synced match show an honest "No lyrics for this track" state, never generated lines.
-- **Account & community** — a lazy `/community` page with Account, Friends and Together tabs from the account and social modules: guest mode is the default; local demo accounts, profiles, follows, feed, shared playlists, listen-together rooms and comments work in the browser with no sign-in. With no Supabase keys the page says sync is off. Account settings include language, explicit filter and private session (which calls `syncWithPrivacy(true)` and makes the playback bridge skip sharing and taste).
 - **Shared links** — `#/playlist/…` opens a shared playlist (guest/local links carry the data in the URL; signed-in links use the share id) with Play playlist and Add to my library; `#/story/track/…` resolves a track with Play track, Go to album and Go to artist. Both work from a cold load with no account, and unknown links show an honest missing state.
 - **Album, Artist, Mix, Playlist pages**, with deep links (`/album/…`, `/playlist/…`).
 - **Running order and resume** — queue, position and history survive a reload.
@@ -118,7 +124,7 @@ src/
   features/social       social area, playback bridge, playlists, feed, live rooms, comments, social.css
   lib/                  player adapter, design bridge/events, archive API, offline cache, lazy community runtime, playback gate, supabase-config, store, router, i18n
   components/           Shell, Background, PlayerBar, NowPlaying (with lyrics panel), OverlaySheets, TrackRow, Icon, …
-  pages/                Home, Search, Library, Playlist, Album, Artist, Mix, ForYou, Recap, Settings, Community, SharedLink
+  pages/                Home, Search, Library, Playlist, Album, Artist, Mix, ForYou, Recap, Stats, Following, Downloads, Settings, Community, SharedLink
   styles/app.css        shell visual system mapped to the design tokens
   styles/community.css  maps the account/social --lm-* variables onto the shell --lu-* tokens
 scripts/                catalog, icons, service worker, check, e2e, live, verify-streams
@@ -136,9 +142,9 @@ npm install
 npm run dev            # http://localhost:3000
 npm run build          # typecheck, Vite build, generate dist/sw.js
 npm run preview        # http://localhost:4173 (needed by the browser checks)
-npm run check          # 61 static checks -> docs/checks.json
+npm run check          # 63 static checks -> docs/checks.json
 npm run test:modules   # player, library, discover, design, lyrics, account and social test suites
-npm run check:e2e      # 91 browser checks + screenshots -> docs/e2e-report.json
+npm run check:e2e      # 102 browser checks + screenshots -> docs/e2e-report.json
 npm run check:live     # throttled perf + live playback/PWA checks -> docs/live-report.json
 npm run check:streams  # 130 HTTP Range probes + live site probes
 ```
@@ -166,7 +172,7 @@ Sync is off in the deployed build because no Supabase keys are set. The client r
 3. In Supabase → Project Settings → API, copy the **Project URL** and the **anon public** key.
 4. Build with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the build environment. For GitHub Pages, the owner must also map those variables into `.github/workflows/pages.yml`.
 
-Never put a `service_role` key in the client or in this repository; the client refuses a key that is not public and falls back to guest mode. Sign-in uses Supabase email + password auth (sign-up creates the account). The account sync snapshot is separate from the shell library: the shell's IndexedDB playlists and likes are not mirrored into the account sync snapshot yet. `importToLibrary` on a shared playlist does add the playlist and its tracks to the shell library locally.
+Never put a `service_role` key in the client or in this repository; the client refuses a key that is not public and falls back to guest mode. Sign-in uses Supabase email + password auth (sign-up creates the account). The shell passes `createShellLibraryAdapter()` (`src/lib/sync-adapter.ts`) to the account area, so the real IndexedDB library is the sync source: manual playlists, liked songs, bin/removal tombstones and preferences merge with the remote snapshot and write back into the library once when a merged snapshot arrives. Local edits call `markLocalChange()` only while signed in; signed out, the library stays on the device and is not changed by sync. `importToLibrary` on a shared playlist also adds the playlist and its tracks to the shell library locally.
 
 ## Install on the iPhone
 
@@ -179,9 +185,11 @@ Never put a `service_role` key in the client or in this repository; the client r
 
 - **A real iPhone.** Everything here was run in headless Chromium on Linux. iOS Safari, standalone home-screen mode, touch feel, the Dynamic Island safe area, real lock-screen controls, iOS Web Audio behaviour and background playback have **not** been tested on a physical iPhone.
 - **Real Supabase backend.** No keys are configured, so account, sync and social ran only in guest/local demo mode. Real sign-in, sync, PostgREST and RLS behavior, and the Supabase SQL blocks in `docs/account.md` and `docs/social.md` have not been exercised against a live project.
-- **Sync scope.** The account sync snapshot is separate from the shell library: shell playlists and likes are not mirrored into the account sync snapshot yet. The old standalone playlist sync client was removed; the Settings sync card now links to `/community`.
+- **Library sync adapter.** Cross-device merge of shell playlists and liked songs is verified in Chromium with two separate browser contexts using the local demo auth and remote store. It has not been run against a live Supabase project; if two devices edit offline at the same time, last-write-wins applies per playlist/favourite, and remote playlist IDs are mapped to local IDs in `lumen.shell.sync.v1`.
+- **Release alerts and concert dates.** Following and release-alert wishes are local preferences only. No release feed, push server or free concert-data source is connected, so no alerts or concert dates are delivered; the UI says so.
+- **Storage manager sizes.** Downloaded audio bytes come from cache headers or response size. Cover and Archive metadata cache sizes may fall back to browser estimates, and app-shell/local-library rows are read-only; browser quota varies by device.
 - **Realtime live rooms.** The browser checks cover the local BroadcastChannel demo. The Supabase Realtime transport exists in the code but has not been tested against a live Supabase project.
-- **Push notifications.** Notification switches store preferences only; real push delivery is not built and needs a server.
+- **Push notifications.** Notification switches store preferences only; real push delivery is not built and needs a server. The account page states that iPhone notifications only work after adding the app to the home screen and giving permission, and does not promise delivery.
 - **Lyrics live data.** Browser checks verified synced lines for ProleteR — April Showers and the honest empty state for Aria (Open Goldberg Variations) and Kai Engel — Waking Stars. The MyMemory second-language translation was covered by module tests with stubbed fetches, not by a browser run here; live lyric requests depend on LRCLIB/MyMemory availability and rate limits.
 - **Explicit filter cold start.** The account/social runtime is lazy. The first track played on a cold start can begin before the bridge loads, so the account explicit filter applies from the next check (once `/community`, a shared link, or the first track start has loaded the runtime).
 - **Lab numbers.** LCP, INP and CLS come from one throttled Chromium session; INP is observed event timing over 9 interactions, not field data. Real-device numbers will differ, and GitHub Pages latency varies between runs: an earlier run on the same day failed the LCP and INP thresholds (2912 ms and 272 ms).

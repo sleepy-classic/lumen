@@ -1,6 +1,10 @@
 /* Type shims for the plain-JS account module (checked by its own tsconfig). */
 export function createAccountArea(options?: Record<string, unknown>): any;
-export function createAccountView(ctx: { area: any; demo?: unknown }): {
+export function createAccountView(ctx: {
+  area: any;
+  demo?: unknown;
+  summary?: () => { playlists: number; likes: number };
+}): {
   mount(element: HTMLElement): void;
   destroy(): void;
   render(): void;

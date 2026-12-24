@@ -10,6 +10,8 @@ import {
   plural as modulePlural,
   t as moduleT,
   type AudioImportResult,
+  type Badge,
+  type ListeningStreaks,
   type BinEntry,
   type CatalogTrackInput,
   type CoverPalette,
@@ -41,8 +43,10 @@ import * as store from './store';
 export { COVER_PALETTE_KEYS, MAX_AUDIO_FILE_BYTES };
 export type {
   AudioImportResult,
+  Badge,
   BinEntry,
   CoverPalette,
+  ListeningStreaks,
   DuplicateGroup,
   FolderView,
   HomeSummary,
@@ -122,6 +126,11 @@ export function getLibraryError(): string | null {
 
 export function getLibrary(): Library | null {
   return library;
+}
+
+/** Tells subscribers (and account sync) that library records changed. */
+export function notifyLibraryChanged(): void {
+  bump();
 }
 
 /** Opens the library once, seeds the catalog and migrates old shell data. */
@@ -489,6 +498,15 @@ export function getRecentlyPlayed(limit = 50): TrackWithStats[] {
 export function getHomeSummary(): HomeSummary | null {
   if (!library) return null;
   return library.getHomeSummary();
+}
+
+export function getListeningStreaks(now?: number): ListeningStreaks {
+  if (!library) return { current: 0, longest: 0, playedToday: false, lastPlayedDay: null };
+  return library.getListeningStreaks(now);
+}
+
+export function getBadges(now?: number): Badge[] {
+  return library ? library.getBadges(now) : [];
 }
 
 /* -------------------------------------------------------------------------- */

@@ -43,6 +43,7 @@ export type IconName =
   | 'logout'
   | 'note'
   | 'info'
+  | 'refresh'
   | 'motion'
   | 'download'
   | 'music';
@@ -238,6 +239,13 @@ const GLYPHS: Record<IconName, ReactNode> = {
       <circle cx="12" cy="12" r="8.3" />
       <path d="M12 11v5.2" strokeWidth="2.1" />
       <circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  refresh: (
+    <>
+      <path d="M19.2 12a7.2 7.2 0 0 1-12.5 4.9" />
+      <path d="M4.8 12a7.2 7.2 0 0 1 12.5-4.9" />
+      <path d="M17.6 3.4v4h-4M6.4 20.6v-4h4" />
     </>
   ),
   motion: (

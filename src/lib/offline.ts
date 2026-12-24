@@ -4,6 +4,9 @@ import type { Track } from './types';
    back by the service worker, including HTTP range requests that iOS needs. */
 
 export const TRACK_CACHE = 'lumen-tracks-v1';
+export const IMAGE_CACHE = 'lumen-img-v1';
+export const META_CACHE = 'lumen-meta-v1';
+export const SHELL_CACHE_PREFIX = 'lumen-shell-';
 
 export function offlineSupported(): boolean {
   return typeof caches !== 'undefined' && typeof fetch !== 'undefined';

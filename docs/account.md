@@ -10,8 +10,8 @@ What this area does:
 |---|---------|--------|
 | 99 | Sign up and login | Built with email + password. Backend is Supabase GoTrue (anon key). Without a Supabase config the app uses a local demo auth that stays in this browser. |
 | 100 | Guest mode | Default. Playback never reads account state. |
-| 101 | Sync across devices | Built: local-first merge of library playlists, favourites and preferences. Degrades to local-only when signed out, offline or on error. |
-| 102 | Notification settings | Preference switches saved per device and synced as preferences. Browser permission helper. Push delivery is NOT built (needs a server). |
+| 101 | Sync across devices | Built: local-first merge of the shell library's playlists, liked songs, tombstones and preferences. The shell passes a real-library adapter; local demo sync is tested in the browser. Degrades to local-only when signed out, offline or on error. Real Supabase remote is untested. |
+| 102 | Notification settings | Preference switches saved per device and synced as preferences. Next to the switches the UI says plainly that notifications on iPhone only work after the app is added to the home screen and permission is given, and that no delivery is promised. Browser permission helper. Push delivery is NOT built (needs a server). |
 | 103 | Multiple languages | English and German strings for the whole area (`MESSAGES`), `Intl` relative dates, live locale switch. |
 | 104 | Private session | Switch. Stops friend sharing and taste tracking. Playback still works. |
 | 105 | Explicit content filter | `all` (default) and `clean`. Metadata only (`explicit: true` or `contentRating: 'explicit'`). Tracks without a label stay visible. |
@@ -61,18 +61,18 @@ Rules for the shell:
 2. **Apply the explicit filter** to every track list you render:
    `const mode = area.account.getSettings().explicitFilter; const visible = filterTracks(tracks, mode);`
    Call it again when `account.onChange` fires (the setting can change at any time). For a single track use `isTrackAllowed(track, mode)`.
-3. **Store library playlists in the sync snapshot** (or pass your own adapter, see below). Default key `lumen.account.library.v1`:
+3. **The shell library is the source of truth for sync.** Pass an adapter that reads and writes the shell library, not a second localStorage snapshot. The shell does this in `src/lib/sync-adapter.ts`: `createShellLibraryAdapter()` builds `{ playlists, favorites, preferences }` from the real IndexedDB library (manual playlists incl. bin tombstones, liked tracks, removal tombstones) and applies a merged snapshot back into the library. After a local edit the shell calls `area.sync.markLocalChange()` only while signed in; while signed out nothing is written to the library and everything stays on the device. `adapter.write` may return a Promise; the sync engine awaits it before pushing. Default key `lumen.account.library.v1` is kept only for standalone module demos/tests:
    ```js
    const snapshot = area.adapter.read();
    snapshot.playlists.push({ id, title, trackIds, updatedAt: Date.now(), deleted: false });
    snapshot.updatedAt = Date.now();
-   area.adapter.write(snapshot);
+   await area.adapter.write(snapshot);
    area.sync.markLocalChange();       // schedules a sync in ~800 ms when signed in; no-op for guests
    ```
    Delete a playlist by setting `deleted: true` and a new `updatedAt` (tombstone). Never remove the record: a sync would bring it back from another device.
 4. **On language change** the area updates its own i18n store and fires `i18n.onLocaleChange(locale)`. Set `document.documentElement.lang = locale`. Use `area.i18n.t(key, vars)` for strings that come from this area.
 5. **Private session hooks** (social area): when `state.settings.privateSession` turns on, call `social.activity.syncWithPrivacy(true)` (it removes the shared "last played" track). `createPlaybackBridge()` in the social area already skips sharing and taste recording while private. Playback must keep working.
-6. **Notifications**: the switches only store preferences. Call `requestNotificationPermission()` from a click if you want the browser permission; real delivery needs a push server, which is not part of this work.
+6. **Notifications**: the switches only store preferences. Next to them the account view states in English and German that notifications on iPhone only work after the app is added to the home screen and notification permission is given, and that Lumen does not promise delivery because no push server is connected. Call `requestNotificationPermission()` from a click if you want the browser permission; real delivery needs a push server, which is not part of this work.
 7. **Design tokens / glass**: `account.css` is self-contained with `--lm-*` variables and a dark glass recipe. Load it (or copy its rules into the shell's glass recipe) and keep `class="lm-area"` on a wrapper so the variables apply. If the shell defines its own tokens, override `--lm-text`, `--lm-text-soft`, `--lm-accent`, `--lm-accent-strong` on `.lm-area`.
 
 ### Exact API — `area` (from `createAccountArea(options)`)
@@ -128,7 +128,8 @@ Other exports used by the shell: `filterTracks`, `isTrackAllowed`, `trackIsExpli
 | `lumen.account.session` | account service (in `sessionStorage` option or device storage) | `{ accessToken, refreshToken, expiresAt, user: { id, email } }` |
 | `lumen.account.settings` | account service | `{ settings: { language, explicitFilter, privateSession, notifications: { newFollower, comments, liveInvite, friendActivity } }, updatedAt }` |
 | `lumen.account.profile.<userId>` / `lumen.account.profile.guest` | account service | `{ displayName }` |
-| `lumen.account.library.v1` | shell through `area.adapter` (or social playlist import) | `{ version: 1, playlists: [{ id, title, trackIds, updatedAt, deleted? }], favorites: [{ trackId, updatedAt, deleted? }], preferences: { value: Settings, updatedAt } \| null, updatedAt }` |
+| `lumen.account.library.v1` | default adapter for standalone demos/tests | `{ version: 1, playlists: [{ id, title, trackIds, updatedAt, deleted? }], favorites: [{ trackId, updatedAt, deleted? }], preferences: { value: Settings, updatedAt } \| null, updatedAt }` |
+| `lumen.shell.sync.v1` | `src/lib/sync-adapter.ts` in the shell | `{ localToRemote, remoteToLocal, last: LibrarySnapshot }` mapping and last merged snapshot for the real shell library |
 | `lumen.account.sync.meta` | sync engine | `{ lastSyncAt }` |
 | `lumen.demo.accounts` | demo auth only | map of demo accounts with password hashes (NOT secure; demo only) |
 | `lumen.demo.remote.library.<userId>` | local demo remote only | last pushed snapshot |
@@ -204,7 +205,7 @@ alice@example.com and bob@example.com) and the local demo backend is shared betw
 - **Account data export or deletion** is not built; the SQL above allows delete via the owner policy.
 - **Settings sync conflicts**: the whole settings object is last-write-wins, so two devices changing different switches at the same time keep only the newer object.
 - **Sync while editing**: the sync engine is not run automatically on network reconnect; the shell can call `area.account.syncNow()` on the `online` event.
-- **Playlist favourites** are part of the snapshot and merge, but no UI owns them yet; the shell owns the favourites UI.
+- **Real Supabase sync**: cross-device merge of shell playlists and liked songs is verified in the browser with the local demo auth/remote and two separate browser contexts, not against a live Supabase project.
 
 ## What the owner must provide
 

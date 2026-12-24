@@ -52,6 +52,7 @@ export type SleepTimer = { mode: 'time'; endsAt: number } | { mode: 'track'; end
 export interface Settings {
   lang: Lang;
   crossfade: boolean;
+  offlineOnly?: boolean;
 }
 
 export interface QueueState {

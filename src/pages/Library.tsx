@@ -334,6 +334,12 @@ export function Library() {
 
       {tab === 'pinned' && (
         <section className="section" role="tabpanel" aria-label={t('tabPinned')}>
+          <div className="action-row" style={{ marginBottom: 12 }}>
+            <Link to="/downloads" className="btn btn-quiet btn-sm">
+              <Icon name="download" size={16} />
+              <span>{t('settingsStorageManager')}</span>
+            </Link>
+          </div>
           {pinnedTracks.length === 0 ? (
             <EmptyState icon="download" title={t('libraryPinnedEmpty')} body={t('libraryPinnedEmptyBody')} />
           ) : (

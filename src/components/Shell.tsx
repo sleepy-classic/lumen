@@ -10,7 +10,7 @@ import { catalogStats } from '../lib/catalog';
 const TABS: Array<{ to: string; key: string; icon: IconName; match: (p: string) => boolean }> = [
   { to: '/', key: 'navHome', icon: 'home', match: (p) => p === '/' || p.startsWith('/mix/') || p.startsWith('/album/') || p.startsWith('/artist/') || p.startsWith('/playlist/') },
   { to: '/search', key: 'navSearch', icon: 'search', match: (p) => p === '/search' || p.startsWith('/discover') },
-  { to: '/library', key: 'navLibrary', icon: 'library', match: (p) => p === '/library' || p === '/recap' },
+  { to: '/library', key: 'navLibrary', icon: 'library', match: (p) => p === '/library' || p === '/recap' || p === '/stats' || p === '/downloads' || p === '/following' },
   { to: '/for-you', key: 'navForYou', icon: 'sparkles', match: (p) => p === '/for-you' },
 ];
 
@@ -63,6 +63,9 @@ export function Rail() {
     { to: '/library', key: 'navLibrary', icon: 'library', active: path === '/library' || path.startsWith('/playlist/') },
     { to: '/for-you', key: 'navForYou', icon: 'sparkles', active: path === '/for-you' },
     { to: '/recap', key: 'navRecap', icon: 'recap', active: path === '/recap' },
+    { to: '/stats', key: 'navStats', icon: 'sparkles', active: path === '/stats' },
+    { to: '/following', key: 'navFollowing', icon: 'heart', active: path === '/following' || path.startsWith('/artist/') },
+    { to: '/downloads', key: 'navDownloads', icon: 'download', active: path === '/downloads' },
     { to: '/community', key: 'navCommunity', icon: 'user', active: path === '/community' },
     { to: '/settings', key: 'navSettings', icon: 'settings', active: path === '/settings' },
   ];

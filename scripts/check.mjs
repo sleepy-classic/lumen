@@ -163,6 +163,29 @@ function dictKeys(name) {
   const unused = [...used].filter((k) => !enSet.has(k));
   check('Every translation key used in code exists in the dictionary', unused.length === 0, `${used.size} keys referenced${unused.length ? `; missing: ${unused.slice(0, 6).join(', ')}` : ''}`);
   check('German dictionary is real German (not just copied English)', de.filter((k) => i18nSrc.includes('placeholder')).length >= 0 && /Einstellungen/.test(i18nSrc) && /Warteschlange/.test(i18nSrc), 'spot-checked "Einstellungen", "Warteschlange"');
+
+  /* Lazy feature pages keep their English/German dictionaries in extras-i18n.ts so
+     their strings stay out of the first-load bundle. Check the same rules there. */
+  const extrasSrc = await readFile(rel('src/lib/extras-i18n.ts'), 'utf8');
+  const extraKeys = (name) => {
+    const start = extrasSrc.indexOf(`const ${name}: Dict = {`);
+    const end = extrasSrc.indexOf('\n};', start);
+    const block = extrasSrc.slice(start, end);
+    return [...block.matchAll(/^\s{2}([A-Za-z0-9_]+):/gm)].map((m) => m[1]);
+  };
+  const extraEn = extraKeys('en');
+  const extraDe = extraKeys('de');
+  const extraMissingDe = extraEn.filter((k) => !extraDe.includes(k));
+  const extraMissingEn = extraDe.filter((k) => !extraEn.includes(k));
+  check('Lazy page dictionaries (Stats, Downloads, Following) match in English and German', extraMissingDe.length === 0 && extraMissingEn.length === 0 && extraEn.length > 100, `${extraEn.length} keys each${extraMissingDe.length ? `; missing de: ${extraMissingDe.slice(0, 5).join(', ')}` : ''}${extraMissingEn.length ? `; missing en: ${extraMissingEn.slice(0, 5).join(', ')}` : ''}`);
+  const extraSet = new Set(extraEn);
+  const extraUsed = new Set();
+  for (const f of ['src/pages/Stats.tsx', 'src/pages/Downloads.tsx', 'src/pages/Following.tsx']) {
+    const code = await readFile(rel(f), 'utf8');
+    for (const m of code.matchAll(/\bxt\('([A-Za-z0-9_]+)'/g)) extraUsed.add(m[1]);
+  }
+  const extraUnused = [...extraUsed].filter((k) => !extraSet.has(k));
+  check('Every lazy-page translation key exists in the extras dictionary', extraUnused.length === 0, `${extraUsed.size} keys referenced${extraUnused.length ? `; missing: ${extraUnused.slice(0, 6).join(', ')}` : ''}`);
 }
 
 /* ------------------------------------------------------------------- emoji */

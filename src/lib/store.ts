@@ -31,6 +31,7 @@ function sanitize(raw: unknown): AppState {
   const s: Settings = { ...base.settings, ...(r.settings || {}) };
   if (s.lang !== 'en' && s.lang !== 'de') s.lang = 'en';
   s.crossfade = s.crossfade === true;
+  s.offlineOnly = s.offlineOnly === true;
   const q: QueueState = { ...base.queue, ...(r.queue || {}) };
   if (!Array.isArray(q.ids)) q.ids = [];
   if (!Array.isArray(q.order) || q.order.length !== q.ids.length) q.order = q.ids.map((_, i) => i);

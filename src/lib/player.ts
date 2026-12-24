@@ -2,6 +2,8 @@ import { useSyncExternalStore } from 'react';
 import * as store from './store';
 import type { RepeatMode, SleepTimer, Track } from './types';
 import { clamp } from './format';
+import { translate } from './i18n';
+import { showToast } from './ui';
 import { recordLibraryListen } from './library';
 import { isTrackAllowedByBridge, notifyTrackStart } from './playback-gate';
 import coverColorsJson from '../data/cover-palette.json';
@@ -484,9 +486,21 @@ function materialize(autoplay: boolean, opts: { seekAt?: number; startIndex?: nu
   if (!app || !lazyQueue) return false;
   const a = app;
   const lq = lazyQueue;
-  const tracks = lq.ids.map((id) => store.resolveTrack(id)).filter(Boolean).map((t) => moduleTrack(t!));
+  const state = store.getState();
+  const offlineOnly = state.settings.offlineOnly === true;
+  let blocked = false;
+  const tracks = lq.ids
+    .map((id) => store.resolveTrack(id))
+    .filter((t): t is Track => Boolean(t))
+    .filter((t) => {
+      if (!offlineOnly || t.source === 'local' || state.pinned.includes(t.id)) return true;
+      blocked = true;
+      return false;
+    })
+    .map((t) => moduleTrack(t));
   if (!tracks.length) {
     lazyQueue = null;
+    if (blocked) showToast(translate(state.settings.lang, 'toastOfflineOnlyBlocked'));
     return false;
   }
   const validOrder =
@@ -511,6 +525,12 @@ function playNow(a: PlayerApp): void {
   if (!a.core.currentTrack) {
     if (!materialize(true)) return;
   } else {
+    const state = store.getState();
+    const active = store.resolveTrack(a.core.currentTrack.id);
+    if (state.settings.offlineOnly === true && active && active.source !== 'local' && !state.pinned.includes(active.id)) {
+      showToast(translate(state.settings.lang, 'toastOfflineOnlyBlocked'));
+      return;
+    }
     a.play();
   }
   error = null;
@@ -637,12 +657,23 @@ export function setRepeat(mode: RepeatMode): void {
 export function playContext(ids: string[], index: number, src: string, srcId = '', opts: { shuffle?: boolean } = {}): void {
   /* Explicit-filter hook: bridge.isAllowed runs before anything is queued. */
   const wantedId = ids[index];
+  const state = store.getState();
+  const offlineOnly = state.settings.offlineOnly === true;
+  let blockedByOffline = false;
   const filtered = ids.filter((id) => {
     const track = store.resolveTrack(id);
-    return Boolean(track) && isTrackAllowedByBridge(track);
+    if (!track || !isTrackAllowedByBridge(track)) return false;
+    if (offlineOnly && track.source !== 'local' && !state.pinned.includes(track.id)) {
+      blockedByOffline = true;
+      return false;
+    }
+    return true;
   });
   const clean = filtered;
-  if (!clean.length) return;
+  if (!clean.length) {
+    if (blockedByOffline) showToast(translate(state.settings.lang, 'toastOfflineOnlyBlocked'));
+    return;
+  }
   const wanted = wantedId && clean.includes(wantedId) ? wantedId : clean[0];
   const startIndex = Math.max(0, clean.indexOf(wanted));
   source = src;
@@ -669,6 +700,11 @@ export function playContext(ids: string[], index: number, src: string, srcId = '
 
 export function playTrack(track: Track, context?: { ids: string[]; source: string; sourceId?: string; shuffle?: boolean }): void {
   if (!isTrackAllowedByBridge(track)) return;
+  const state = store.getState();
+  if (state.settings.offlineOnly === true && track.source !== 'local' && !state.pinned.includes(track.id)) {
+    showToast(translate(state.settings.lang, 'toastOfflineOnlyBlocked'));
+    return;
+  }
   store.cacheTrack(track);
   if (context) {
     const ids = context.ids.includes(track.id) ? context.ids : [track.id, ...context.ids];

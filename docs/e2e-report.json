@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-12-24T15:46:33.997Z",
+  "ranAt": "2026-12-24T16:49:37.708Z",
   "base": "http://localhost:4173",
-  "durationSec": 187,
-  "passed": 91,
+  "durationSec": 244,
+  "passed": 102,
   "failed": 0,
   "checks": [
     {
@@ -58,7 +58,7 @@
     {
       "name": "Audio actually streams and advances (real MP3 decode)",
       "ok": true,
-      "detail": "position 1.45 s"
+      "detail": "position 1.47 s"
     },
     {
       "name": "Internet Archive answered with HTTP 206 partial content",
@@ -93,7 +93,7 @@
     {
       "name": "Waveform seek bar jumps forward from the keyboard",
       "ok": true,
-      "detail": "7.04 s → 12.50 s"
+      "detail": "7.02 s → 12.50 s"
     },
     {
       "name": "Seek bar exposes slider role and time text to screen readers",
@@ -326,6 +326,26 @@
       "detail": "1200×630 · lumen-recap-1200x630.png"
     },
     {
+      "name": "Stats page renders real local sections, 13 badges and a calendar without overflow",
+      "ok": true,
+      "detail": "badges=13 · days=31"
+    },
+    {
+      "name": "Guess-the-song quiz runs five real-catalog rounds and shows the score",
+      "ok": true,
+      "detail": "Quiz finishedYou got 1 of 5 right. Every question came from the local catalog.Play again"
+    },
+    {
+      "name": "Artist follow persists locally and the following page states no release feed or concert data source",
+      "ok": true,
+      "detail": "rows=1 · alert=true"
+    },
+    {
+      "name": "Downloads page has offline mode, data saver and a five-category storage manager",
+      "ok": true,
+      "detail": "cats=5 · saver false→true · toast=\"Offline mode is on. Download this track or\""
+    },
+    {
       "name": "Community page mounts the account view in guest mode with no backend configured",
       "ok": true,
       "detail": "title=\"Account & community\" · guest=true, demo=true, sync=false"
@@ -334,6 +354,11 @@
       "name": "Account UI shows an honest note that sync is off on this build",
       "ok": true,
       "detail": "Sync is off on this build — Listening, likes, playlists and Recap work without an account. To sync playlists a"
+    },
+    {
+      "name": "Notification switches store preferences next to honest iPhone and no-delivery copy",
+      "ok": true,
+      "detail": "near=\"iPhone: add Lumen to the home screen and give notification permission. No delivery is promised.\" · stored true→false"
     },
     {
       "name": "--lm-* account/social variables match the shell --lu-* design tokens",
@@ -393,7 +418,7 @@
     {
       "name": "Import adds the shared playlist and its tracks to the shell library",
       "ok": true,
-      "detail": "Added to your library · library playlists=1"
+      "detail": "Added to your library · library playlists=2"
     },
     {
       "name": "Opening a #/story/track/ link resolves the track with Play, album and artist actions",
@@ -421,17 +446,47 @@
       "detail": "0 unexpected errors"
     },
     {
-      "name": "No sideways scroll or clipped content at 390 px on 12 routes",
+      "name": "Signing in merges the real shell library and pushes playlists and likes to sync",
+      "ok": true,
+      "detail": "summary=\"From your library on this device: 1 playlists, 1 liked songs.\" · remote playlists=Sync room likes=1"
+    },
+    {
+      "name": "Signing out leaves the shell library unchanged on the device",
+      "ok": true,
+      "detail": "guest=true · playlists=Sync room likes=1"
+    },
+    {
+      "name": "A second device pulls the synced playlists and liked songs into its shell library",
+      "ok": true,
+      "detail": "guest 0/0 → Sync room/1 · \"From your library on this device: 1 playlists, 1 liked songs.\""
+    },
+    {
+      "name": "Pin for offline downloads the real Archive track into the Cache API",
+      "ok": true,
+      "detail": "pinned=1 · entries=1 · 941 KB"
+    },
+    {
+      "name": "Downloads page lists the pinned track and storage manager shows real cached bytes",
+      "ok": true,
+      "detail": "rows=1 · \"Downloaded audio1 cached entries · exact bytes0.9 MBClear\" · dark"
+    },
+    {
+      "name": "Removing a download clears its row, pin and cached audio entry",
+      "ok": true,
+      "detail": "rows=0 pinned=0 entries=0"
+    },
+    {
+      "name": "No sideways scroll or clipped content at 390 px on 15 routes",
       "ok": true,
       "detail": "all routes fit the viewport"
     },
     {
       "name": "Primary shell touch targets are at least 44×44 px at 390 px",
       "ok": true,
-      "detail": "79 controls measured; smallest Settings (44×44)"
+      "detail": "83 controls measured; smallest Settings (44×44)"
     },
     {
-      "name": "No sideways scroll or clipped content at 320 px on 12 routes",
+      "name": "No sideways scroll or clipped content at 320 px on 15 routes",
       "ok": true,
       "detail": "all routes fit the viewport"
     },
@@ -475,11 +530,17 @@
     "settings-light.png",
     "home-light.png",
     "search-light.png",
+    "stats-light.png",
+    "following-light.png",
+    "downloads-light.png",
     "community-account-dark.png",
     "community-friends-dark.png",
     "community-together-dark.png",
     "shared-playlist-dark.png",
     "shared-story-dark.png",
+    "stats-dark.png",
+    "following-dark.png",
+    "downloads-dark.png",
     "desktop-home.png"
   ],
   "mediaResponses": [
@@ -491,15 +552,15 @@
     },
     {
       "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
-      "status": 302,
-      "contentType": "text/html; charset=UTF-8",
-      "contentRange": ""
-    },
-    {
-      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
       "status": 206,
       "contentType": "audio/mpeg",
       "contentRange": "bytes 0-2637823/2637824"
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 302,
+      "contentType": "text/html; charset=UTF-8",
+      "contentRange": ""
     },
     {
       "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
@@ -514,22 +575,10 @@
       "contentRange": "bytes 0-5849599/5849600"
     },
     {
-      "url": "https://archive.org/download/Musopen-Libre/SymphonyNo.3InEFlatMajorEroica_Op.55-3.Scherzo.mp3",
+      "url": "https://archive.org/download/sb_reverie/sb_reverie.mp3",
       "status": 206,
       "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-14184875/14184876"
-    },
-    {
-      "url": "https://archive.org/download/kglw2024-08-16.mysteryjackofficial/08%20Boogieman%20Sam.mp3",
-      "status": 302,
-      "contentType": "text/html; charset=UTF-8",
-      "contentRange": ""
-    },
-    {
-      "url": "https://archive.org/download/kglw2024-08-16.mysteryjackofficial/01%20Intro.mp3",
-      "status": 206,
-      "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-1241418/1241419"
+      "contentRange": "bytes 0-8950767/8950768"
     },
     {
       "url": "https://archive.org/download/NS050/01-NS050-Multi-Panel_Christmas-With-Mr-Rice.mp3",

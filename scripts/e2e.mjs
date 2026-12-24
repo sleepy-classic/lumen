@@ -783,6 +783,87 @@ await sleep(700);
   check('Share studio switches to a 1200×630 recap card and downloads a PNG', wide.w === 1200 && wide.h === 630 && downloaded === 'lumen-recap-1200x630.png', `${wide.w}×${wide.h} · ${downloaded || 'no download'}`);
 }
 
+/* ------------------------------ 9b. stats, following and downloads (light) */
+section('Stats, following and downloads at 390 px (light)');
+{
+  await go(page, '/stats', '.page-stats');
+  await sleep(800);
+  const statsBase = await page.evaluate(() => ({
+    title: document.querySelector('.page-title')?.textContent?.trim() || '',
+    rule: document.querySelector('.x-rule')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+    badges: document.querySelectorAll('[data-badge]').length,
+    calDays: document.querySelectorAll('[data-cal-key]').length,
+    overflow: document.documentElement.scrollWidth > window.innerWidth,
+  }));
+  check('Stats page renders real local sections, 13 badges and a calendar without overflow', statsBase.title === 'Stats & fun' && /Rule-based, no AI/i.test(statsBase.rule) && statsBase.badges === 13 && statsBase.calDays >= 28 && statsBase.calDays <= 31 && !statsBase.overflow, `badges=${statsBase.badges} · days=${statsBase.calDays}`);
+  await page.locator('[data-quiz-start]').click();
+  await page.waitForSelector('.quiz-option');
+  const quizOptions = await page.locator('.quiz-option').count();
+  for (let round = 0; round < 5; round += 1) {
+    if (await page.locator('.quiz-option:not([disabled])').count()) await page.locator('.quiz-option:not([disabled])').first().click();
+    await page.waitForSelector('[data-quiz-next]', { timeout: 4000 }).catch(() => {});
+    if (await page.locator('[data-quiz-next]').count()) await page.locator('[data-quiz-next]').click();
+    await sleep(120);
+  }
+  const quizEnd = await page.evaluate(() => (document.querySelector('[data-stats-quiz]')?.textContent || '').replace(/\s+/g, ' ').trim());
+  check('Guess-the-song quiz runs five real-catalog rounds and shows the score', quizOptions === 4 && /Quiz finished/.test(quizEnd) && /of 5 right/.test(quizEnd) && /local catalog/.test(quizEnd), quizEnd.slice(0, 100));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await sleep(250);
+  await shot(page, 'stats-light');
+
+  await go(page, '/artist/scott-buckley', '.page-artist');
+  await sleep(500);
+  await page.locator('[data-artist-follow]').click();
+  await page.waitForSelector('[data-artist-follow-hint]');
+  const followHint = (await page.locator('[data-artist-follow-hint]').innerText()).trim();
+  await go(page, '/following', '.page-following');
+  await sleep(500);
+  const followState = await page.evaluate(() => ({
+    rows: document.querySelectorAll('[data-follow-row]').length,
+    release: (document.querySelector('[data-release-honesty]')?.textContent || '').replace(/\s+/g, ' ').trim(),
+    concert: (document.querySelector('[data-concert-honesty]')?.textContent || '').replace(/\s+/g, ' ').trim(),
+    feed: (document.querySelector('.page-following')?.textContent || '').replace(/\s+/g, ' '),
+  }));
+  await page.locator('[data-release-alert]').first().click();
+  await sleep(250);
+  const alertOn = await page.evaluate(() => JSON.parse(localStorage.getItem('lumen.following.v1') || '{}').artists?.['scott-buckley']?.releaseAlert === true);
+  check('Artist follow persists locally and the following page states no release feed or concert data source', followState.rows === 1 && alertOn && /iPhone|device/.test(followHint) && /no free data source/i.test(followHint) && /no free release-data source or push server/i.test(followState.release) && /No concert dates are shown/i.test(followState.concert) && /no free data source/i.test(followState.concert) && /not a live release feed/i.test(followState.feed), `rows=${followState.rows} · alert=${alertOn}`);
+  await shot(page, 'following-light');
+
+  await go(page, '/downloads', '.page-downloads');
+  await sleep(700);
+  const dlBase = await page.evaluate(() => ({
+    title: document.querySelector('.page-title')?.textContent?.trim() || '',
+    cats: document.querySelectorAll('[data-storage-cat]').length,
+    offline: document.querySelector('[data-offline-only]')?.getAttribute('aria-checked') || '',
+    dataSaver: document.querySelector('[data-data-saver]')?.getAttribute('aria-checked') || '',
+  }));
+  const saverBefore = await page.evaluate(() => window.__lumen.player.getSnapshot().dataSaver);
+  await page.locator('[data-data-saver]').click();
+  await sleep(200);
+  const saverAfter = await page.evaluate(() => window.__lumen.player.getSnapshot().dataSaver);
+  await page.locator('[data-data-saver]').click();
+  await page.locator('[data-offline-only]').click();
+  await sleep(200);
+  const blockedBefore = await page.evaluate(() => {
+    const id = window.__lumen.player.getSnapshot().currentId;
+    const track = window.__lumen.catalog.tracks[0];
+    window.__lumen.player.playTrack(track);
+    return id;
+  });
+  await sleep(300);
+  const offlineBlocked = await page.evaluate((beforeId) => ({
+    beforeId,
+    afterId: window.__lumen.player.getSnapshot().currentId,
+    offlineOnly: window.__lumen.store.getState().settings.offlineOnly === true,
+    toast: document.querySelector('.toast')?.textContent || '',
+  }), blockedBefore);
+  await page.locator('[data-offline-only]').click();
+  await sleep(200);
+  check('Downloads page has offline mode, data saver and a five-category storage manager', dlBase.title === 'Downloads & offline' && dlBase.cats === 5 && saverAfter !== saverBefore && offlineBlocked.offlineOnly && offlineBlocked.afterId === offlineBlocked.beforeId && /Offline mode is on/i.test(offlineBlocked.toast), `cats=${dlBase.cats} · saver ${saverBefore}→${saverAfter} · toast="${offlineBlocked.toast.slice(0, 42)}"`);
+  await shot(page, 'downloads-light');
+}
+
 /* ------------------------------ 10. account, community and shared links */
 section('Account, community and shared routes in guest mode (no Supabase)');
 {
@@ -832,6 +913,20 @@ section('Account, community and shared routes in guest mode (no Supabase)');
   });
   check('Community page mounts the account view in guest mode with no backend configured', acc.title === 'Account & community' && acc.guestCopy && acc.isGuest === true && acc.demo === true && acc.syncConfigured === false, `title="${acc.title}" · guest=${acc.isGuest}, demo=${acc.demo}, sync=${acc.syncConfigured}`);
   check('Account UI shows an honest note that sync is off on this build', /Sync is off on this build/.test(acc.syncNote) && acc.syncOffAttr === 'true' && /Listening, likes, playlists and Recap work without an account/.test(acc.syncNote), acc.syncNote.slice(0, 110));
+  const notifyCopy = await cp.evaluate(() => ({
+    near: document.querySelector('[data-notify-honesty]')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+    hint: (document.querySelector('.lm-area')?.textContent || '').replace(/\s+/g, ' '),
+    commentsBefore: window.__lumen.community.current()?.area.account.getState().settings.notifications.comments,
+  }));
+  await cp.locator('.lm-area [data-focus="notify-comments"]').click();
+  await sleep(350);
+  const notifyPref = await cp.evaluate(() => ({
+    state: window.__lumen.community.current()?.area.account.getState().settings.notifications.comments,
+    stored: JSON.parse(localStorage.getItem('lumen.account.settings') || '{}').settings?.notifications?.comments,
+  }));
+  await cp.locator('.lm-area [data-focus="notify-comments"]').click();
+  await sleep(250);
+  check('Notification switches store preferences next to honest iPhone and no-delivery copy', /iPhone/.test(notifyCopy.near) && /home screen/i.test(notifyCopy.near) && /permission/i.test(notifyCopy.near) && /No delivery is promised/i.test(notifyCopy.near) && /does not promise delivery/i.test(notifyCopy.hint) && notifyPref.state === !notifyCopy.commentsBefore && notifyPref.stored === notifyPref.state, `near="${notifyCopy.near}" · stored ${notifyCopy.commentsBefore}→${notifyPref.state}`);
   check('--lm-* account/social variables match the shell --lu-* design tokens', acc.lmAccent.toLowerCase() === acc.luAccent.toLowerCase() && acc.lmText.toLowerCase() === acc.luText.toLowerCase() && acc.lmDanger.toLowerCase() === acc.luDanger.toLowerCase() && acc.lmOk.toLowerCase() === acc.luSuccess.toLowerCase(), `accent ${acc.lmAccent}=${acc.luAccent}, text ${acc.lmText}=${acc.luText}, danger ${acc.lmDanger}=${acc.luDanger}, ok ${acc.lmOk}=${acc.luSuccess}`);
   const liveMap = await cp.evaluate(() => {
     const area = document.querySelector('.lm-area');
@@ -1031,6 +1126,157 @@ section('Account, community and shared routes in guest mode (no Supabase)');
   await cc.close();
 }
 
+/* ------------------------------ 10b. shell library sync across devices */
+section('Shell library sync across devices (local demo auth)');
+{
+  const email = `sync-${Date.now()}@example.com`;
+  const ca = await browser.newContext(mobileOptions());
+  const a = await ca.newPage();
+  await go(a, '/library', '.page-library');
+  await sleep(500);
+  await a.getByRole('button', { name: 'New playlist' }).first().click();
+  await a.waitForSelector('.sheet');
+  await a.locator('.sheet input').fill('Sync room');
+  await a.locator('.sheet button[type="submit"]').click();
+  await a.waitForSelector('.page-playlist');
+  await a.waitForFunction(() => location.pathname.startsWith('/playlist/'), null, { timeout: 5000 });
+  await sleep(350);
+  await go(a, '/album/OpenGoldbergVariations', '.page-album');
+  await sleep(600);
+  await a.locator('.track .track-more').first().click();
+  await a.waitForSelector('.sheet');
+  await sleep(400);
+  await a.locator('.sheet .menu-item').filter({ hasText: 'Like' }).first().click();
+  await sleep(700);
+  await a.keyboard.press('Escape');
+  await a.waitForSelector('.sheet-layer', { state: 'detached' }).catch(() => {});
+  await sleep(300);
+  const localBefore = await a.evaluate(() => ({ playlists: window.__lumen.library.getState().playlists.map((p) => p.name), likes: window.__lumen.library.getState().likes.length }));
+  await go(a, '/community', '.page-community');
+  await a.waitForSelector('.page-community .lm-area .lm-view', { timeout: 15000 });
+  await sleep(500);
+  await a.locator('[data-action="auth-mode"][data-mode="signup"]').click();
+  await a.locator('[data-field="email"]').fill(email);
+  await a.locator('[data-field="password"]').fill('password123');
+  await a.locator('[data-form="auth"] button[type="submit"]').click();
+  await a.waitForFunction(() => window.__lumen.community.current()?.area.account.getState().sync.state === 'synced', null, { timeout: 15000 });
+  await sleep(500);
+  const aState = await a.evaluate(() => {
+    const rt = window.__lumen.community.current();
+    const snap = rt.syncAdapter.read();
+    const remoteKey = Object.keys(localStorage).find((k) => k.startsWith('lumen.demo.remote.library.'));
+    const remote = remoteKey ? JSON.parse(localStorage.getItem(remoteKey) || '{}') : {};
+    const lib = window.__lumen.library.getState();
+    return {
+      sync: rt.area.account.getState().sync,
+      summary: document.querySelector('[data-sync-library-summary]')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+      libPlaylists: lib.playlists.map((p) => p.name),
+      libLikes: lib.likes.length,
+      snapPlaylists: snap.playlists.filter((p) => !p.deleted).map((p) => p.title),
+      snapFavorites: snap.favorites.filter((f) => !f.deleted).map((f) => f.trackId),
+      remotePlaylists: (remote.playlists || []).filter((p) => !p.deleted).map((p) => p.title),
+      remoteFavorites: (remote.favorites || []).filter((f) => !f.deleted).map((f) => f.trackId),
+      accounts: localStorage.getItem('lumen.demo.accounts'),
+      remoteKey,
+      remote: remoteKey ? localStorage.getItem(remoteKey) : null,
+    };
+  });
+  check('Signing in merges the real shell library and pushes playlists and likes to sync', localBefore.playlists.includes('Sync room') && localBefore.likes === 1 && aState.sync.state === 'synced' && /1 playlists, 1 liked songs/.test(aState.summary) && aState.libPlaylists.includes('Sync room') && aState.snapPlaylists.includes('Sync room') && aState.snapFavorites.length === 1 && aState.remotePlaylists.includes('Sync room') && aState.remoteFavorites.length === 1, `summary="${aState.summary}" · remote playlists=${aState.remotePlaylists.join('/')} likes=${aState.remoteFavorites.length}`);
+  await a.locator('[data-action="signout"]').click();
+  await a.waitForFunction(() => window.__lumen.community.current()?.area.account.isGuest(), null, { timeout: 8000 });
+  await sleep(400);
+  const aOut = await a.evaluate(() => ({
+    guest: window.__lumen.community.current()?.area.account.isGuest() === true,
+    playlists: window.__lumen.library.getState().playlists.map((p) => p.name),
+    likes: window.__lumen.library.getState().likes.length,
+    summaryCount: document.querySelectorAll('[data-sync-library-summary]').length,
+  }));
+  check('Signing out leaves the shell library unchanged on the device', aOut.guest && aOut.playlists.includes('Sync room') && aOut.likes === 1 && aOut.summaryCount === 0, `guest=${aOut.guest} · playlists=${aOut.playlists.join('/')} likes=${aOut.likes}`);
+
+  const cb = await browser.newContext(mobileOptions());
+  await cb.addInitScript(({ accounts, remoteKey, remote }) => {
+    if (!localStorage.getItem('__sync_seed')) {
+      localStorage.setItem('lumen.demo.accounts', accounts);
+      localStorage.setItem(remoteKey, remote);
+      localStorage.setItem('__sync_seed', '1');
+    }
+  }, { accounts: aState.accounts, remoteKey: aState.remoteKey, remote: aState.remote });
+  const b = await cb.newPage();
+  await go(b, '/community', '.page-community');
+  await b.waitForSelector('.page-community .lm-area .lm-view', { timeout: 15000 });
+  await sleep(400);
+  const bGuest = await b.evaluate(() => ({ guest: window.__lumen.community.current()?.area.account.isGuest() === true, playlists: window.__lumen.library.getState().playlists.length, likes: window.__lumen.library.getState().likes.length }));
+  await b.locator('[data-field="email"]').fill(email);
+  await b.locator('[data-field="password"]').fill('password123');
+  await b.locator('[data-form="auth"] button[type="submit"]').click();
+  await b.waitForFunction(() => window.__lumen.community.current()?.area.account.getState().sync.state === 'synced', null, { timeout: 15000 });
+  await sleep(500);
+  const bState = await b.evaluate(() => ({
+    summary: document.querySelector('[data-sync-library-summary]')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+    playlists: window.__lumen.library.getState().playlists.map((p) => p.name),
+    likes: window.__lumen.library.getState().likes.length,
+  }));
+  check('A second device pulls the synced playlists and liked songs into its shell library', bGuest.guest && bGuest.playlists === 0 && bGuest.likes === 0 && bState.playlists.includes('Sync room') && bState.likes === 1 && /1 playlists, 1 liked songs/.test(bState.summary), `guest ${bGuest.playlists}/${bGuest.likes} → ${bState.playlists.join('/')}/${bState.likes} · "${bState.summary}"`);
+  await ca.close();
+  await cb.close();
+}
+
+/* ------------------------------ 10c. downloads dark + real pin */
+section('Stats, following and downloads at 390 px (dark) with a real offline pin');
+{
+  const cd = await browser.newContext(mobileOptions());
+  const dp = await cd.newPage();
+  await go(dp, '/stats', '.page-stats');
+  await sleep(600);
+  await shot(dp, 'stats-dark');
+  await go(dp, '/artist/scott-buckley', '.page-artist');
+  await sleep(500);
+  await dp.locator('[data-artist-follow]').click();
+  await sleep(300);
+  await go(dp, '/following', '.page-following');
+  await sleep(500);
+  await shot(dp, 'following-dark');
+  await go(dp, '/album/Monplaisir-SpacePorn', '.page-album');
+  await sleep(700);
+  await dp.locator('.track', { hasText: 'Lonely Planet' }).first().locator('.track-more').click();
+  await dp.waitForSelector('.sheet');
+  await sleep(400);
+  await dp.locator('.sheet .menu-item').filter({ hasText: 'Pin for offline' }).first().click();
+  let pinned = null;
+  for (let i = 0; i < 50; i += 1) {
+    await sleep(500);
+    pinned = await dp.evaluate(async () => {
+      const s = window.__lumen.store.getState();
+      const cache = await caches.open('lumen-tracks-v1');
+      const keys = await cache.keys();
+      let bytes = 0;
+      for (const key of keys) bytes += Number((await cache.match(key))?.headers.get('Content-Length') || 0);
+      return { pinned: s.pinned.length, entries: keys.length, bytes, toast: document.querySelector('.toast')?.textContent || '' };
+    });
+    if (pinned.pinned >= 1 && pinned.entries >= 1) break;
+  }
+  check('Pin for offline downloads the real Archive track into the Cache API', pinned?.pinned === 1 && pinned?.entries === 1 && pinned?.bytes > 500000 && /Pinned for offline/i.test(pinned?.toast || ''), `pinned=${pinned?.pinned} · entries=${pinned?.entries} · ${Math.round((pinned?.bytes || 0) / 1024)} KB`);
+  await go(dp, '/downloads', '.page-downloads');
+  await sleep(800);
+  const dlDark = await dp.evaluate(() => ({
+    rows: document.querySelectorAll('[data-download-row]').length,
+    tracksText: document.querySelector('[data-storage-cat="tracks"]')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+    cats: document.querySelectorAll('[data-storage-cat]').length,
+    overflow: document.documentElement.scrollWidth > window.innerWidth,
+    mode: document.documentElement.getAttribute('data-mode'),
+  }));
+  check('Downloads page lists the pinned track and storage manager shows real cached bytes', dlDark.rows === 1 && dlDark.cats === 5 && dlDark.tracksText.includes('1 cached entries') && !dlDark.overflow && dlDark.mode === 'dark', `rows=${dlDark.rows} · "${dlDark.tracksText.slice(0, 80)}" · ${dlDark.mode}`);
+  await shot(dp, 'downloads-dark');
+  await dp.locator('[data-download-row] .dl-row-actions button').last().click();
+  await sleep(800);
+  const afterUnpin = await dp.evaluate(async () => {
+    const cache = await caches.open('lumen-tracks-v1');
+    return { rows: document.querySelectorAll('[data-download-row]').length, pinned: window.__lumen.store.getState().pinned.length, entries: (await cache.keys()).length };
+  });
+  check('Removing a download clears its row, pin and cached audio entry', afterUnpin.rows === 0 && afterUnpin.pinned === 0 && afterUnpin.entries === 0, `rows=${afterUnpin.rows} pinned=${afterUnpin.pinned} entries=${afterUnpin.entries}`);
+  await cd.close();
+}
+
 /* ------------------------------------ 11. layout audit at 390 and 320 px */
 const OVERFLOW_JS = `(() => {
   const vw = window.innerWidth;
@@ -1057,7 +1303,7 @@ const OVERFLOW_JS = `(() => {
   return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, iw: vw, bad: [...new Set(bad)].slice(0, 6) };
 })()`;
 
-const ROUTES = ['/', '/search?q=ambient', '/library', '/for-you', '/recap', '/settings', '/community', '/album/OpenGoldbergVariations', '/mix/first-light', '/artist/scott-buckley', '/nope', '/discover'];
+const ROUTES = ['/', '/search?q=ambient', '/library', '/for-you', '/recap', '/stats', '/following', '/downloads', '/settings', '/community', '/album/OpenGoldbergVariations', '/mix/first-light', '/artist/scott-buckley', '/nope', '/discover'];
 for (const width of [390, 320]) {
   section(`Layout audit at ${width} px`);
   const c = await browser.newContext(mobileOptions({ viewport: { width, height: width === 320 ? 700 : 844 } }));

@@ -67,6 +67,12 @@ export function RecapPage() {
         <header className="page-head">
           <h1 className="page-title">{t('recapTitle')}</h1>
           <p className="page-sub">{t('recapSub')}</p>
+          <div className="stats-head-actions">
+            <Link to="/stats" className="btn btn-quiet btn-sm">
+              <Icon name="sparkles" size={16} />
+              <span>{t('navStats')}</span>
+            </Link>
+          </div>
         </header>
         <EmptyState
           icon="recap"
@@ -98,6 +104,12 @@ export function RecapPage() {
       <header className="page-head">
         <p className="page-sub">{t('recapSub')}</p>
         <h1 className="recap-year">{t('recapYearLabel', { year: recap.year })}</h1>
+        <div className="stats-head-actions">
+          <Link to="/stats" className="btn btn-quiet btn-sm">
+            <Icon name="sparkles" size={16} />
+            <span>{t('navStats')}</span>
+          </Link>
+        </div>
       </header>
 
       <div className="recap-grid">
