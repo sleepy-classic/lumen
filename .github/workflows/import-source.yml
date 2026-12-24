@@ -1,0 +1,32 @@
+# import-trigger: final2-20261224-f1
+name: Import Lumen source
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    if: github.event.head_commit == null || !startsWith(github.event.head_commit.message, 'Import Lumen source')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch and unpack the project archive
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 4 --retry-delay 3 https://lumen-fq3u1u.freebuff.site/_import/lumen-src.tar.gz -o /tmp/lumen-src.tar.gz
+          tar -xzf /tmp/lumen-src.tar.gz -C .
+      - name: Commit the imported files
+        run: |
+          set -euo pipefail
+          git config user.name "Lumen import"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to import"; exit 0; fi
+          git commit -m "Import Lumen source"
+          git push origin HEAD:main
