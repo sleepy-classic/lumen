@@ -1,5 +1,5 @@
 import themesData from '../data/themes.json';
-import type { ThemeId } from './types';
+export type ThemeId = 'midnight' | 'ember' | 'mint' | 'ice' | 'sunset';
 
 export interface CanvasTheme {
   bg0: string;
