@@ -31,9 +31,13 @@ Extras: [Settings in German](screenshots/settings-de.png) · [desktop home, 1440
 - **Player** — persistent glass player bar; full-screen Now Playing with seek, play/pause, next/previous, shuffle, repeat off/all/one, volume, sleep timer, optional crossfade, like, offline pin, add-to-playlist, a draggable queue sheet, and a source row (artist · licence · licence link).
 - **Album, Artist, Mix, Playlist pages**, with deep links (`/album/…`, `/playlist/…`).
 - **Running order and resume** — queue, position and history survive a reload.
-- **Themes** — Midnight (dark), Ember (dark), Mint (light), Ice (dark), Sunset (dark), plus a custom accent colour that is contrast-checked before it is applied.
+- **Home and widgets** — the design module's reorderable shelves and twelve glass widgets, wired to the shell player through `lumen:*` events.
+- **Discover** — search, browse (genre, mood, collection, country), mixes, radio and prompt views from the discover module; live Archive results pass the licence allow-list before playback.
+- **Themes** — Solar (dark), Tide (light), Bloom, Grove and Iris in dark and light modes, with custom accent colour, text size, motion and haptics from the design theme engine. Custom accents are contrast-checked before they apply.
+- **Library extras** — smart playlists, import/export, bin, duplicate cleanup, explicit filter and private session come from the library module.
+- **Share studio** — lyric and recap cards export as PNG from the design module.
 - **Languages** — English and German.
-- **Motion** — Full, Calm and Still. The single background canvas reacts to audio energy and pointer parallax, pauses when the tab is hidden and drops quality automatically on slow devices.
+- **Motion** — Full, Calm and Still. The single background canvas reacts to audio energy and pointer parallax, updates its palette in place on theme changes, pauses when the tab is hidden and drops quality automatically on slow devices.
 - **Media Session** — lock-screen/notification metadata and transport controls via the Media Session API.
 - **Offline** — service worker precaches the app shell; tracks you pin are stored in the Cache API (with HTTP Range support) and replay with the network off.
 - **PWA** — web manifest, maskable icons, Apple touch icon, standalone display, Add to Home Screen.
@@ -56,47 +60,54 @@ Reports are committed in [`docs/`](docs/). All numbers are from headless Chromiu
 
 | Check | Result | Report |
 | --- | --- | --- |
-| Static quality checks | 43 / 43 pass | [`docs/checks.json`](docs/checks.json) |
-| Browser end-to-end checks (mobile + desktop, 5 themes, 2 languages, offline) | 65 / 65 pass | [`docs/e2e-report.json`](docs/e2e-report.json) |
-| Real streams (HTTP Range `bytes=0-2047` per track) | 130 / 130 → HTTP 206, `audio/mpeg`, CORS `*`, median 696 ms | [`docs/stream-verification.json`](docs/stream-verification.json) |
+| Static quality checks | 56 / 56 pass | [`docs/checks.json`](docs/checks.json) |
+| Browser end-to-end checks (mobile + desktop, 5 themes, 2 languages, offline) | 62 / 62 pass | [`docs/e2e-report.json`](docs/e2e-report.json) |
+| Real streams (HTTP Range `bytes=0-2047` per track) | 130 / 130 → HTTP 206, `audio/mpeg`, CORS `*`, median 679 ms | [`docs/stream-verification.json`](docs/stream-verification.json) |
 | Live site checks (perf, playback, Media Session, manifest, SW, offline reload) | 14 / 14 pass | [`docs/live-report.json`](docs/live-report.json) |
+| Module test suites | player 172 / 172, library 77 / 77, discover 140 pass + 8 skip, design 51 / 51 | `npm run test:modules` |
 
-Live performance on https://lumen-fq3u1u.freebuff.site (Slow 4G + 4× CPU slowdown, 390 × 844):
+Live performance on https://sleepy-classic.github.io/lumen/ (Slow 4G + 4× CPU slowdown, 390 × 844, run 2026-12-24T14:58Z):
 
 | Metric | Value |
 | --- | --- |
-| LCP | 1148 ms (inline boot title); 596–1148 ms across runs on the same build |
-| FCP | 1148 ms |
+| LCP | 2216 ms on `h1.lu-greeting__title`; home DOM ready at 2490 ms |
+| FCP | 876 ms |
 | CLS | 0 |
-| INP (observed, 9 interactions) | 160 ms |
-| TTFB | 721 ms |
-| First load before images | **139.2 KB compressed in 6 requests** — JS 124.4 KB, CSS 11.4 KB, HTML 2.7 KB, `boot.js` 0.7 KB |
-| Fonts / third-party | 0 B fonts, 0 B third-party (the host-injected Cloudflare beacon is blocked by CSP) |
+| INP (observed, 9 interactions) | 184 ms |
+| TTFB | 171 ms |
+| First load before images | **196.3 KB transferred in 4 requests** — JS 170.1 KB (169.8 KB compressed), CSS 23.0 KB (22.7 KB compressed), HTML 2.5 KB, `boot.js` 0.7 KB |
+| Fonts / third-party | 0 B fonts, 0 B third-party (GitHub Pages adds no beacon; CSP is a build-time meta tag) |
 
-Live playback check: "Aria" by Kimiko Ishizaka streamed from archive.org with `206 audio/mpeg`, `Content-Range: bytes 0-5849599/5849600`, and `currentTime` advanced 3.18 s → 4.78 s. Lock-screen metadata reported `Aria — Kimiko Ishizaka · Open Goldberg Variations (playing)`. With the network switched off, a reload of the album page still rendered from the service-worker shell cache.
+Live playback check: "Aria" by Kimiko Ishizaka streamed from archive.org with `206 audio/mpeg`, `Content-Range: bytes 0-5849599/5849600`, and `currentTime` advanced 3.13 s → 4.64 s of 299.52 s. Lock-screen metadata reported `Aria — Kimiko Ishizaka · Open Goldberg Variations (playing)`. With the network switched off, a reload of the album page still rendered from the 27-file service-worker shell cache. A deep link to `/lumen/album/OpenGoldbergVariations` returns `404.html` (HTTP 404) and opens the album in 668 ms.
 
-First load is measured on the deployed site; the catalogue, CSS and app code are the only things loaded before images. Cover art is requested lazily per view.
+First load is measured on the deployed site; the catalogue, CSS and app code are the only things loaded before images. Cover art is requested lazily per view. The GitHub Pages workflow builds with `BASE_PATH=/lumen/`, so hashed asset names differ from the root-host build even though the bytes match.
 
 ## How it is built
 
 - **Stack:** Vite 8, React 19, TypeScript 7, hand-written CSS (`src/styles/app.css`), a tiny History-API router, no UI or CSS framework. Playwright and sharp are dev-only.
 - **Audio:** the player module owns a two-deck core with a lazy-loaded Web Audio graph (10-band EQ, bass boost, loudness normalisation, crossfade, gapless, A-B loop, speed, sleep timer, waveform seek, cover palette tint, Media Session). Volume and fades run through the gain node because iOS ignores `element.volume`. The engine chunk loads on first intent (pointer, touch, key or non-home route). One analyser feeds the background canvas.
-- **Liquid glass:** five depth levels of tinted glass in `themes.json`, with navy-tinted shadows, pixel-stop gradients, a refracted rim (light top-left, dark bottom-right), inner highlight and two shadows per floating element. Text on glass never drops below 4.5:1 (lowest measured pair: 5.15:1). Glass is never stacked three deep.
-- **Canvas background:** one `<canvas>`, one `requestAnimationFrame` loop, energy-reactive orbs + pointer parallax, paused on `visibilitychange`, quality drops on slow frames, and fully still under reduced motion or the "Still" setting.
-- **Service worker:** generated at build time by `scripts/build-sw.mjs` into `dist/sw.js`. Network-first navigations with a redirect-safe offline shell fallback; cache-first hashed assets; Range-aware track cache (`lumen-tracks-v1`); covers cached separately. The version hash changes when the precache list or `SW_REVISION` changes.
-- **Host:** a small worker (`worker/site-worker.js`) serves the built assets with SPA fallback and sends CSP (`script-src 'self'`, archive.org for images/media/connect, Supabase for connect), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and `X-Frame-Options`.
+- **Liquid glass:** 33 `--lu-*` tokens per theme from the design module (dark and light variants), mapped once onto the shell's `--lu-*`/`--lm-player-*` variables. Every shipped theme and mode passes the 4.5:1 body-text gate (lowest measured pair 4.52:1); custom accents must pass before they apply. Glass depth levels, refracted rims and shadows live in `src/styles/app.css` and `src/features/design/styles/`.
+- **Canvas background:** one `<canvas>`, one `requestAnimationFrame` loop, energy-reactive orbs + pointer parallax, paused on `visibilitychange`. Theme and motion changes update the canvas in place through `subscribeDesign` (no teardown), narrow phones start at the medium tier, quality drops on slow frames, and it is fully still under reduced motion or the "Still" setting.
+- **Service worker:** generated at build time by `scripts/build-sw.mjs` into `dist/sw.js` (revision 3). Base-aware precache for `/lumen/`, a `404.html` SPA fallback, network-first navigations with a redirect-safe offline shell, cache-first hashed assets, Range-aware track cache (`lumen-tracks-v1`) and separate cover cache. Registration waits 2.5 s after `load` so the background precache does not compete with the first interactions. The version hash changes when the precache list or `SW_REVISION` changes.
+- **Host:** GitHub Pages is the deployed target; `vite.config.ts` builds with `base` and injects the CSP meta tag (`script-src 'self'`, archive.org for images/media/connect, Supabase for connect), and `scripts/build-sw.mjs` writes `404.html`. The Freebuff host worker (`worker/site-worker.js`) still serves the same build with header CSP and hardening headers at the old URL.
+- **Modules wired:** `src/features/player` (two-deck engine, Web Audio graph, waveform, Media Session), `src/features/library` (playlists, folders, likes, smart lists, import/export, bin, duplicates, private session, explicit filter), `src/features/discover` (search, browse, trending, mixes, prompt, radio, licence allow-list) and `src/features/design` (theme engine, twelve widgets, home shelves, share studio, theme panel). The separate lyrics, account and social module folders in the repository are left untouched.
 - **PWA assets:** manifest, 192/512/maskable icons and Apple touch icon generated by `scripts/build-icons.mjs`; `robots.txt` and `sitemap.xml` in `public/`.
 
 ```
 index.html              boot splash, iOS meta, pre-paint theme script
 public/                 manifest, icons, robots.txt, sitemap.xml, boot.js
 src/
-  data/                 catalog.json (19 albums, 130 tracks), themes.json, mixes
-  lib/                  player, archive API, offline cache, sync, store, router, i18n, theme
+  data/                 catalog.json (19 albums, 130 tracks), mixes
+  features/player       two-deck audio engine, Web Audio graph, player views, player.css
+  features/library      playlist/folder/like/smart/bin store and UI helpers
+  features/discover     search, browse, mixes, radio, prompt views
+  features/design       theme engine, widgets, home shelves, share studio, theme panel, styles
+  lib/                  player adapter, design bridge/events, archive API, offline cache, sync, store, router, i18n
   components/           Shell, Background, PlayerBar, NowPlaying, OverlaySheets, TrackRow, Icon, …
   pages/                Home, Search, Library, Playlist, Album, Artist, Mix, ForYou, Recap, Settings
-  styles/app.css        the whole visual system
+  styles/app.css        shell visual system mapped to the design tokens
 scripts/                catalog, icons, service worker, check, e2e, live, verify-streams
+tests/                  player, library, discover and design module test suites
 worker/site-worker.js   host worker (assets, SPA fallback, security headers)
 supabase/schema.sql     optional sync tables + row-level security
 docs/                   reports (checks, e2e, live, streams)
@@ -110,10 +121,11 @@ npm install
 npm run dev            # http://localhost:3000
 npm run build          # typecheck, Vite build, generate dist/sw.js
 npm run preview        # http://localhost:4173 (needed by the browser checks)
-node scripts/check.mjs # 43 static checks -> docs/checks.json
-node scripts/check:e2e.mjs    # 65 browser checks + screenshots -> docs/e2e-report.json
-node scripts/check:live.mjs   # throttled perf + live playback/PWA checks -> docs/live-report.json
-node scripts/check:streams.mjs # 130 HTTP Range probes + live site probes
+npm run check          # 56 static checks -> docs/checks.json
+npm run test:modules   # player, library, discover and design test suites
+npm run check:e2e      # 62 browser checks + screenshots -> docs/e2e-report.json
+npm run check:live     # throttled perf + live playback/PWA checks -> docs/live-report.json
+npm run check:streams  # 130 HTTP Range probes + live site probes
 ```
 
 `check:e2e` and `check:live` need Playwright's Chromium (`npx playwright install chromium`). On a minimal Linux container without system libraries or fonts, run `node scripts/setup-browser-libs.mjs` first; it extracts the needed Ubuntu packages and Inter into `~/.local/pwlibs` without root, and the scripts pick them up automatically. On macOS or a normal desktop nothing extra is needed.
@@ -150,10 +162,11 @@ Never put a `service_role` key in the client or in this repository. Sign-in uses
 ## What is not proven yet
 
 - **A real iPhone.** Everything here was run in headless Chromium on Linux. iOS Safari, standalone home-screen mode, touch feel, the Dynamic Island safe area, real lock-screen controls, iOS Web Audio behaviour and background playback have **not** been tested on a physical iPhone.
+- **Lyrics, account and social modules.** These module folders were added after the integration task started and are not imported into the shell; the lyrics-free player screenshot shows the player without them.
 - **Supabase sync** has not been exercised against a live Supabase project — the SQL and client code are in place, but no keys are configured.
-- **Lab numbers.** LCP, INP and CLS come from a throttled Chromium session; INP is observed event timing over 9 interactions, not field data. Real-device numbers will differ.
+- **Lab numbers.** LCP, INP and CLS come from one throttled Chromium session; INP is observed event timing over 9 interactions, not field data. Real-device numbers will differ, and GitHub Pages latency varies between runs.
 - **Crossfade and sleep timer** are covered by unit-level UI checks, not by listening tests.
-- **The host-injected analytics beacon.** Freebuff's edge injects a Cloudflare beacon script into HTML responses; Lumen's CSP refuses it, so it never runs. This produces one blocked-request console message on the host side that the app cannot remove.
+- **The old Freebuff host.** Freebuff's edge injects a Cloudflare beacon script into HTML responses; Lumen's CSP refuses it, so it never runs. This produces one blocked-request console message on that host only; GitHub Pages adds no beacon.
 
 ## Credits and licences
 
