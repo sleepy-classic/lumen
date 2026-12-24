@@ -241,6 +241,13 @@
   border-radius: var(--lu-r-panel);
 }
 
+/* Long panels paint only the section in view; theme switches stay cheap. */
+.lu-panel__section,
+.lu-contrast {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 220px;
+}
+
 /* --------------------------------------------------------------------------
    Controls
    -------------------------------------------------------------------------- */

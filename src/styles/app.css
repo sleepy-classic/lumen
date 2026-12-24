@@ -781,7 +781,7 @@ img {
   gap: 24px;
 }
 .page-transition {
-  animation: page-in 0.5s var(--ease-out) both;
+  animation: page-in 0.32s var(--ease-out) backwards;
 }
 
 .hello {
@@ -1917,6 +1917,8 @@ img {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
 }
 .set-title {
   font-family: var(--font-display);

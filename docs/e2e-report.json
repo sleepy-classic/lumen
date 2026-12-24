@@ -1,7 +1,7 @@
 {
-  "ranAt": "2026-12-24T14:44:50.996Z",
+  "ranAt": "2026-12-24T14:56:03.942Z",
   "base": "http://localhost:4173",
-  "durationSec": 108,
+  "durationSec": 105,
   "passed": 62,
   "failed": 0,
   "checks": [
@@ -63,7 +63,7 @@
     {
       "name": "Internet Archive answered with HTTP 206 partial content",
       "ok": true,
-      "detail": "206 audio/mpeg bytes 0-2637823/2637824"
+      "detail": "206 audio/mpeg bytes 0-5849599/5849600"
     },
     {
       "name": "Media Session lock-screen metadata is set",
@@ -83,7 +83,7 @@
     {
       "name": "Waveform seek bar jumps forward from the keyboard",
       "ok": true,
-      "detail": "5.38 s → 10.84 s"
+      "detail": "5.48 s → 10.92 s"
     },
     {
       "name": "Seek bar exposes slider role and time text to screen readers",
@@ -349,18 +349,24 @@
       "contentRange": ""
     },
     {
-      "url": "https://dn601704.us.archive.org/0/items/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BW",
-      "status": 206,
-      "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-2637823/2637824"
-    },
-    {
       "url": "https://dn710308.ca.archive.org/0/items/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BW",
       "status": 206,
       "contentType": "audio/mpeg",
       "contentRange": "bytes 0-5849599/5849600"
     },
     {
+      "url": "https://dn710308.ca.archive.org/0/items/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BW",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-2637823/2637824"
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-2637823/2637824"
+    },
+    {
       "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
       "status": 206,
       "contentType": "audio/mpeg",
@@ -376,31 +382,37 @@
       "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
       "status": 206,
       "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-2637823/2637824"
-    },
-    {
-      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
-      "status": 302,
-      "contentType": "text/html; charset=UTF-8",
-      "contentRange": ""
-    },
-    {
-      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
-      "status": 206,
-      "contentType": "audio/mpeg",
       "contentRange": "bytes 0-5849599/5849600"
     },
     {
-      "url": "https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-19Variatio18A1Clav.CanoneAll",
+      "url": "https://archive.org/download/adrift-among-infinite-stars/AdriftAmongInfiniteStars.mp3",
       "status": 206,
       "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-2173951/2173952"
+      "contentRange": "bytes 0-16211862/16211863"
     },
     {
       "url": "https://archive.org/download/kglw2024-08-16.mysteryjackofficial/08%20Boogieman%20Sam.mp3",
       "status": 302,
       "contentType": "text/html; charset=UTF-8",
       "contentRange": ""
+    },
+    {
+      "url": "https://archive.org/download/leerosevere_musicforpodcasts_6/Lee%20Rosevere%20-%20Music%20For%20Podcasts%206%20-%2006%20Cloudloop.mp3",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-12094618/12094619"
+    },
+    {
+      "url": "https://archive.org/download/kglw2024-08-16.mysteryjackofficial/08%20Boogieman%20Sam.mp3",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-14344541/14344542"
+    },
+    {
+      "url": "https://archive.org/download/kglw2024-08-16.mysteryjackofficial/08%20Boogieman%20Sam.mp3",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-14344541/14344542"
     }
   ],
   "consoleErrors": []

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { getDesignArea, useDesignVersion } from '../lib/design';
+import { getDesignArea, subscribeDesign } from '../lib/design';
 import { player } from '../lib/player';
 
 /* The living light field: one canvas, one loop. It breathes with the track's
@@ -20,7 +20,6 @@ function hexAlpha(hex: string, alpha: number): string {
 }
 
 export function Background() {
-  const designVersion = useDesignVersion();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -30,27 +29,42 @@ export function Background() {
     if (!ctx) return;
 
     const area = getDesignArea();
-    const resolved = area.resolved;
-    const dark = resolved.mode === 'dark';
+    let dark = area.resolved.mode === 'dark';
     const pal = {
-      bg0: resolved.bg,
-      bg1: resolved.surface,
-      bg2: resolved.bg,
-      orb: [resolved.aura[0], resolved.aura[1], resolved.aura[2], resolved.aura[3]],
-      core: resolved.accent3,
-      ring: resolved.accent3,
-      ribbon: resolved.accent2,
-      dust: resolved.aura[2],
-      blend: (dark ? 'screen' : 'source-over') as GlobalCompositeOperation,
-      orbAlpha: dark ? 0.4 : 0.26,
+      bg0: '',
+      bg1: '',
+      bg2: '',
+      orb: ['', '', '', ''],
+      core: '',
+      ring: '',
+      ribbon: '',
+      dust: '',
+      blend: 'source-over' as GlobalCompositeOperation,
+      orbAlpha: 0.4,
     };
-    const still = !area.motionOn();
+    const applyTheme = () => {
+      const resolved = area.resolved;
+      dark = resolved.mode === 'dark';
+      pal.bg0 = resolved.bg;
+      pal.bg1 = resolved.surface;
+      pal.bg2 = resolved.bg;
+      pal.orb = [resolved.aura[0], resolved.aura[1], resolved.aura[2], resolved.aura[3]];
+      pal.core = resolved.accent3;
+      pal.ring = resolved.accent3;
+      pal.ribbon = resolved.accent2;
+      pal.dust = resolved.aura[2];
+      pal.blend = dark ? 'screen' : 'source-over';
+      pal.orbAlpha = dark ? 0.4 : 0.26;
+    };
+    applyTheme();
+    let still = !area.motionOn();
 
     const hw = navigator.hardwareConcurrency || 4;
     const mem = (navigator as unknown as { deviceMemory?: number }).deviceMemory || 4;
-    let tier = hw <= 4 || mem <= 3 ? 1 : 0;
+    const narrow = Math.min(window.innerWidth, window.innerHeight) <= 480;
+    let tier = hw <= 4 || mem <= 3 || narrow ? 1 : 0;
     if (still) tier = 3;
-    const maxTier = still ? 3 : 2;
+    let maxTier = still ? 3 : 2;
 
     const cfgFor = (t: number) => ({
       dprCap: t === 0 ? 1.5 : t === 1 ? 1 : 0.75,
@@ -371,7 +385,29 @@ export function Background() {
       raf = requestAnimationFrame(frame);
     }
 
+    /* Theme and motion changes update this canvas in place: no teardown, no
+       fresh listeners, no lost frame budget while controls are tapped. */
+    const unsubscribeDesign = subscribeDesign(() => {
+      applyTheme();
+      const nextStill = !area.motionOn();
+      if (nextStill === still) return;
+      still = nextStill;
+      maxTier = still ? 3 : 2;
+      tier = still ? 3 : hw <= 4 || mem <= 3 || narrow ? 1 : 0;
+      resize();
+      if (still) {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        draw(0);
+        canvas.dataset.quality = 'still';
+      } else if (visible && !raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+    });
+
     return () => {
+      unsubscribeDesign();
       if (raf) cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('pointermove', onPointer);
@@ -380,7 +416,7 @@ export function Background() {
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [designVersion]);
+  }, []);
 
   return <canvas ref={canvasRef} className="bg-canvas" aria-hidden="true" data-testid="bg-canvas" />;
 }
