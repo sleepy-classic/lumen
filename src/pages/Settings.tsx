@@ -160,6 +160,7 @@ export function Settings() {
   const themeRef = useRef<HTMLDivElement>(null);
   const [storage, setStorage] = useState<StorageInfo | null>(null);
   const [clearing, setClearing] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -171,13 +172,20 @@ export function Settings() {
     };
   }, [pinnedCount]);
 
+  /* Paint the header first, then mount the heavy panel and cards on the next task. */
+  useEffect(() => {
+    const id = window.setTimeout(() => setReady(true), 0);
+    return () => window.clearTimeout(id);
+  }, []);
+
   /* Theme, accent, text size, motion, haptics and language come from the design area. */
   useEffect(() => {
+    if (!ready) return;
     const el = themeRef.current;
     if (!el) return;
     const view: ThemePanelView = mountThemePanel(el, getDesignArea());
     return () => view.destroy();
-  }, []);
+  }, [ready]);
 
   return (
     <div className="page page-settings">
@@ -188,6 +196,8 @@ export function Settings() {
 
       <div ref={themeRef} className="settings-theme-mount" />
 
+      {ready && (
+        <>
       <section className="set-card glass glass-2" aria-labelledby="set-play">
         <h2 className="set-title" id="set-play">
           {t('settingsPlayback')}
@@ -449,6 +459,8 @@ export function Settings() {
           {t('settingsVersion', { v: '1.0.0' })} — {t('tagline')}
         </p>
       </section>
+        </>
+      )}
     </div>
   );
 }

@@ -45,6 +45,7 @@ export function mountThemePanel(el: HTMLElement, area: DesignArea): ThemePanelVi
   el.classList.add('lu-app', 'lu-panel-root');
   let hexDraft = area.settings.customAccent ?? themeAccent(area.settings.themeId, area.settings.mode);
   let hexError = false;
+  let pendingThemeSelect: string | null = null;
 
   function render(): void {
     const key = activeFocusKey(el);
@@ -190,6 +191,71 @@ export function mountThemePanel(el: HTMLElement, area: DesignArea): ThemePanelVi
     qs(el, '#lu-accent-error')?.remove();
   };
 
+  /* Selecting a theme with no custom accent leaves swatches and badges intact.
+     Patch the selected state, accent note and contrast rows in place so the
+     whole panel is not rebuilt (and focus is not lost) on every tap. */
+  const applyThemeSelectionDom = (id: string): void => {
+    const doc = el.ownerDocument;
+    for (const btn of Array.from(el.querySelectorAll<HTMLElement>('.lu-theme-opt'))) {
+      const on = btn.dataset.themeId === id;
+      btn.classList.toggle('is-selected', on);
+      btn.setAttribute('aria-pressed', String(on));
+      const row = btn.querySelector('.lu-theme-opt__row');
+      let check = btn.querySelector('.lu-theme-opt__check');
+      if (on && !check && row) {
+        check = doc.createElement('span');
+        check.className = 'lu-theme-opt__check';
+        check.setAttribute('aria-hidden', 'true');
+        check.innerHTML = icon('check');
+        row.querySelector('.lu-theme-opt__name')?.after(check);
+      } else if (!on && check) {
+        check.remove();
+      }
+    }
+    const t = area.t;
+    const lang = area.language;
+    const s = area.settings;
+    const r = area.resolved;
+    const report = area.report;
+    const accentHex = qs<HTMLInputElement>(el, '[data-accent-hex]');
+    if (accentHex) accentHex.value = hexDraft;
+    const accentColor = qs<HTMLInputElement>(el, '[data-accent-color]');
+    if (accentColor) accentColor.value = normalizeHex(hexDraft) ?? r.accent;
+    const accentNote = qs<HTMLElement>(el, '[data-accent-note] span');
+    if (accentNote) {
+      accentNote.textContent = s.customAccent
+        ? t('panel.accentUsing', { hex: s.customAccent })
+        : t('panel.accentUsingTheme', { theme: t(getTheme(s.themeId)?.nameKey ?? 'theme.solar') });
+    }
+    const contrast = qs<HTMLElement>(el, '.lu-contrast');
+    if (!contrast) return;
+    contrast.dataset.pass = String(report.passes);
+    const summary = contrast.querySelector<HTMLElement>('.lu-contrast__summary');
+    if (summary) {
+      summary.dataset.pass = String(report.passes);
+      const mark = summary.querySelector('.lu-contrast__mark');
+      if (mark) mark.innerHTML = icon(report.passes ? 'check' : 'cross');
+      const text = summary.querySelector('span:last-child');
+      if (text) {
+        text.textContent = report.passes
+          ? t('panel.contrastPass', { ratio: formatRatio(report.bodyRatio, lang, 2) })
+          : t('panel.contrastFail', { ratio: formatRatio(report.bodyRatio, lang, 2) });
+      }
+    }
+    const rows = Array.from(contrast.querySelectorAll<HTMLElement>('.lu-contrast__row'));
+    report.checks.forEach((c, i) => {
+      const row = rows[i];
+      if (!row) return;
+      row.dataset.pass = String(c.passes);
+      const ratio = row.querySelector('.lu-contrast__ratio');
+      if (ratio) ratio.textContent = formatRatio(c.ratio, lang, 2);
+      const mark = row.querySelector('.lu-contrast__mark');
+      if (mark) mark.innerHTML = icon(c.passes ? 'check' : 'cross');
+      const sr = row.querySelector('.lu-sr');
+      if (sr) sr.textContent = t(c.passes ? 'panel.pass' : 'panel.fail');
+    });
+  };
+
   const onClick = (event: MouseEvent): void => {
     const target = event.target as HTMLElement | null;
     if (!target || typeof target.closest !== 'function') return;
@@ -200,11 +266,15 @@ export function mountThemePanel(el: HTMLElement, area: DesignArea): ThemePanelVi
       const id = themeBtn.dataset.themeId ?? '';
       hexDraft = themeAccent(id, area.settings.mode);
       hexError = false;
+      const canPatch = area.settings.customAccent === null && area.settings.themeId !== id;
+      if (canPatch) pendingThemeSelect = id;
       const result = area.update({ themeId: id });
+      pendingThemeSelect = null;
       if (!result.applied) {
         area.announce(area.t('panel.refused', { theme: area.t(getTheme(id)?.nameKey ?? 'theme.solar') }));
         return;
       }
+      if (canPatch) applyThemeSelectionDom(id);
       area.pulse('press');
       area.announce(
         area.t('panel.themeChanged', {
@@ -348,6 +418,7 @@ export function mountThemePanel(el: HTMLElement, area: DesignArea): ThemePanelVi
 
   const unsubscribe = area.subscribe((change) => {
     if (change.reason === 'none') return;
+    if (pendingThemeSelect) return;
     render();
   });
 

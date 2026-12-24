@@ -1,7 +1,7 @@
 {
-  "ranAt": "2026-12-24T14:29:46.332Z",
+  "ranAt": "2026-12-24T14:44:50.996Z",
   "base": "http://localhost:4173",
-  "durationSec": 107,
+  "durationSec": 108,
   "passed": 62,
   "failed": 0,
   "checks": [
@@ -58,12 +58,12 @@
     {
       "name": "Audio actually streams and advances (real MP3 decode)",
       "ok": true,
-      "detail": "position 1.42 s"
+      "detail": "position 1.43 s"
     },
     {
       "name": "Internet Archive answered with HTTP 206 partial content",
       "ok": true,
-      "detail": "206 audio/mpeg bytes 0-5849599/5849600"
+      "detail": "206 audio/mpeg bytes 0-2637823/2637824"
     },
     {
       "name": "Media Session lock-screen metadata is set",
@@ -83,12 +83,12 @@
     {
       "name": "Waveform seek bar jumps forward from the keyboard",
       "ok": true,
-      "detail": "5.68 s → 11.13 s"
+      "detail": "5.38 s → 10.84 s"
     },
     {
       "name": "Seek bar exposes slider role and time text to screen readers",
       "ok": true,
-      "detail": "0:11 of 4:59"
+      "detail": "0:10 of 4:59"
     },
     {
       "name": "Repeat cycles off → all → one → off",
@@ -338,6 +338,24 @@
     },
     {
       "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 302,
+      "contentType": "text/html; charset=UTF-8",
+      "contentRange": ""
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 302,
+      "contentType": "text/html; charset=UTF-8",
+      "contentRange": ""
+    },
+    {
+      "url": "https://dn601704.us.archive.org/0/items/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BW",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-2637823/2637824"
+    },
+    {
+      "url": "https://dn710308.ca.archive.org/0/items/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BW",
       "status": 206,
       "contentType": "audio/mpeg",
       "contentRange": "bytes 0-5849599/5849600"
@@ -352,13 +370,19 @@
       "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
       "status": 206,
       "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-2637823/2637824"
+      "contentRange": "bytes 0-5849599/5849600"
     },
     {
       "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
       "status": 206,
       "contentType": "audio/mpeg",
       "contentRange": "bytes 0-2637823/2637824"
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 302,
+      "contentType": "text/html; charset=UTF-8",
+      "contentRange": ""
     },
     {
       "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
@@ -367,28 +391,16 @@
       "contentRange": "bytes 0-5849599/5849600"
     },
     {
-      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "url": "https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-19Variatio18A1Clav.CanoneAll",
       "status": 206,
       "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-5849599/5849600"
-    },
-    {
-      "url": "https://archive.org/download/sb_reverie/sb_reverie.mp3",
-      "status": 206,
-      "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-8950767/8950768"
+      "contentRange": "bytes 0-2173951/2173952"
     },
     {
       "url": "https://archive.org/download/kglw2024-08-16.mysteryjackofficial/08%20Boogieman%20Sam.mp3",
       "status": 302,
       "contentType": "text/html; charset=UTF-8",
       "contentRange": ""
-    },
-    {
-      "url": "https://archive.org/download/DWK149/Boogie_Belgique_-_02_-_Stairway_To_The_USSR.mp3",
-      "status": 206,
-      "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-6682208/6682209"
     }
   ],
   "consoleErrors": []
