@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-24T14:12:10.911Z",
+  "ranAt": "2026-12-24T14:27:50.233Z",
   "passed": 56,
   "failed": 0,
   "siteUrl": "https://sleepy-classic.github.io/lumen",
@@ -203,7 +203,7 @@
     {
       "name": "Service worker precaches the app shell",
       "ok": true,
-      "detail": "33 files"
+      "detail": "27 files"
     },
     {
       "name": "Every hashed bundle in index.html is precached for offline launch",
@@ -258,12 +258,12 @@
     {
       "name": "First load (HTML, CSS, JS, boot script, manifest) is under 200 KB gzipped",
       "ok": true,
-      "detail": "169.4 KB gzipped; largest assets/index-CTK46Crh.js 143.8 KB"
+      "detail": "193.5 KB gzipped; largest assets/index-4uTTxD8r.js 167.9 KB"
     },
     {
       "name": "Single JS bundle and single CSS file (no waterfall)",
       "ok": true,
-      "detail": "143.8 KB JS, 21.9 KB CSS gzipped"
+      "detail": "167.9 KB JS, 21.9 KB CSS gzipped"
     },
     {
       "name": "Site worker sends a strict Content-Security-Policy",
@@ -278,7 +278,7 @@
     {
       "name": "No secret keys or service-role tokens in the client bundle",
       "ok": true,
-      "detail": "37 build files scanned"
+      "detail": "32 build files scanned"
     },
     {
       "name": "Optional sync uses only public build-time variables",

@@ -1,120 +1,104 @@
 {
-  "ranAt": "2026-12-24T14:02:17.703Z",
-  "url": "https://lumen-fq3u1u.freebuff.site",
+  "ranAt": "2026-12-24T14:25:53.411Z",
+  "url": "https://sleepy-classic.github.io/lumen",
   "throttled": {
-    "lcp": 2332,
+    "lcp": 2616,
     "lcpEl": "h1.lu-greeting__title",
-    "fcp": 828,
+    "fcp": 900,
     "cls": 0.0848,
     "shifts": [
       {
         "value": 0.0848,
-        "at": 2250
+        "at": 2531
       }
     ],
-    "inp": 192,
+    "inp": 256,
     "interactions": 9,
     "eventDurations": [
-      96,
-      96,
-      96,
+      136,
+      136,
+      136,
       192,
       192,
       192,
-      192,
-      192,
-      192
+      256,
+      256,
+      256
     ],
-    "ttfb": 230,
-    "domContentLoaded": 1388,
-    "load": 1389,
-    "navTransfer": 2699,
+    "ttfb": 189,
+    "domContentLoaded": 1463,
+    "load": 1471,
+    "navTransfer": 2515,
     "cpuThrottled": true,
-    "dcl": 2461,
+    "dcl": 2781,
     "firstLoad": {
-      "navBytes": 2699,
-      "jsBytes": 170888,
-      "cssBytes": 25573,
-      "totalTransferBytes": 199917,
-      "encodedBodyBytes": 197517,
-      "jsEncoded": 169388,
-      "cssEncoded": 25273,
+      "navBytes": 2515,
+      "jsBytes": 167519,
+      "cssBytes": 23455,
+      "totalTransferBytes": 194229,
+      "encodedBodyBytes": 191829,
+      "jsEncoded": 166019,
+      "cssEncoded": 23155,
       "imageBytes": 0,
       "fontBytes": 0,
       "thirdPartyBytes": 0,
-      "thirdPartyHosts": [
-        "static.cloudflareinsights.com"
-      ],
-      "requests": 10,
+      "thirdPartyHosts": [],
+      "requests": 8,
       "resources": [
         {
-          "name": "/boot.js",
+          "name": "/lumen/boot.js",
           "type": "script",
-          "transfer": 757,
-          "encoded": 457,
-          "duration": 170
+          "transfer": 740,
+          "encoded": 440,
+          "duration": 163
         },
         {
-          "name": "/assets/index-DSSCmp-i.js",
+          "name": "/lumen/assets/index-CzrNuVPR.js",
           "type": "script",
-          "transfer": 151096,
-          "encoded": 150796,
-          "duration": 1017
+          "transfer": 148797,
+          "encoded": 148497,
+          "duration": 976
         },
         {
-          "name": "/assets/style-6gWphIgN.css",
+          "name": "/lumen/assets/style-BfFlxUvY.css",
           "type": "link",
-          "transfer": 25573,
-          "encoded": 25273,
-          "duration": 414
+          "transfer": 23455,
+          "encoded": 23155,
+          "duration": 373
         },
         {
-          "name": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "name": "/lumen/assets/Home-DfqFSCvk.js",
           "type": "script",
-          "transfer": 0,
-          "encoded": 0,
-          "duration": 1
+          "transfer": 11650,
+          "encoded": 11350,
+          "duration": 260
         },
         {
-          "name": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "name": "/lumen/assets/data-CzIgi6Ux.js",
           "type": "script",
-          "transfer": 0,
-          "encoded": 0,
-          "duration": 0
+          "transfer": 2218,
+          "encoded": 1918,
+          "duration": 208
         },
         {
-          "name": "/assets/Home-HIB5brK6.js",
+          "name": "/lumen/assets/icons-Ct0kFYdq.js",
           "type": "script",
-          "transfer": 12418,
-          "encoded": 12118,
-          "duration": 263
+          "transfer": 1797,
+          "encoded": 1497,
+          "duration": 201
         },
         {
-          "name": "/assets/data-CzIgi6Ux.js",
+          "name": "/lumen/assets/design-data-BsWzcvIz.js",
           "type": "script",
-          "transfer": 2293,
-          "encoded": 1993,
-          "duration": 211
-        },
-        {
-          "name": "/assets/icons-Ct0kFYdq.js",
-          "type": "script",
-          "transfer": 1879,
-          "encoded": 1579,
-          "duration": 204
-        },
-        {
-          "name": "/assets/design-data-BO9zokZm.js",
-          "type": "script",
-          "transfer": 3202,
-          "encoded": 2902,
-          "duration": 227
+          "transfer": 3057,
+          "encoded": 2757,
+          "duration": 215
         }
       ]
     }
   },
   "playback": {
-    "pos": 3.1,
+    "pos": 3.12,
     "dur": 299.52,
     "cur": "OpenGoldbergVariations:Kimiko Ishizaka - J.S. Bach- -Open- Goldberg Variations, BWV 988 (Piano) - 01 Aria.mp3",
     "playing": true,
@@ -122,20 +106,20 @@
     "mdArtist": "Kimiko Ishizaka",
     "mdAlbum": "Open Goldberg Variations",
     "mdState": "playing",
-    "csp": "",
-    "positionAfter": 4.62,
+    "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://archive.org https://*.archive.org; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org https://*.supabase.co; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'",
+    "positionAfter": 4.66,
     "mediaResponses": [
-      {
-        "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2001%20Aria.mp3",
-        "status": 302,
-        "range": "",
-        "type": "text/html; charset=UTF-8"
-      },
       {
         "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2002%20Variatio%201%20a%201%20Clav..mp3",
         "status": 206,
         "range": "bytes 0-2637823/2637824",
         "type": "audio/mpeg"
+      },
+      {
+        "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2001%20Aria.mp3",
+        "status": 302,
+        "range": "",
+        "type": "text/html; charset=UTF-8"
       },
       {
         "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2001%20Aria.mp3",
@@ -152,8 +136,8 @@
   "checks": [
     {
       "name": "Throttled mobile LCP is fast (< 2.5 s)",
-      "ok": true,
-      "detail": "2332 ms on h1.lu-greeting__title (Slow 4G, 4x CPU)"
+      "ok": false,
+      "detail": "2616 ms on h1.lu-greeting__title (Slow 4G, 4x CPU)"
     },
     {
       "name": "Throttled mobile CLS is good (< 0.1)",
@@ -161,14 +145,14 @@
       "detail": "0.0848"
     },
     {
-      "name": "Observed INP (event timing) is good (< 200 ms)",
-      "ok": true,
-      "detail": "192 ms over 9 interactions"
+      "name": "Observed INP (event timing) is good (≤ 200 ms)",
+      "ok": false,
+      "detail": "256 ms over 9 interactions"
     },
     {
       "name": "First load stays well under 200 KB before images (unthrottled bytes)",
       "ok": true,
-      "detail": "JS 165.4 KB + CSS 24.7 KB compressed (encoded); transferred JS 166.9 KB + CSS 25.0 KB; whole first load 195.2 KB in 10 requests"
+      "detail": "JS 162.1 KB + CSS 22.6 KB compressed (encoded); transferred JS 163.6 KB + CSS 22.9 KB; whole first load 189.7 KB in 8 requests"
     },
     {
       "name": "No external fonts or third-party trackers load",
@@ -176,24 +160,24 @@
       "detail": "fonts 0 B, third party 0 B"
     },
     {
-      "name": "Deep link opens the album page directly on the live site (SPA rewrite)",
+      "name": "Deep link opens the album page directly on the live site (SPA fallback)",
       "ok": true,
-      "detail": "661 ms to interactive track list"
+      "detail": "525 ms to interactive track list (HTTP 404 served by 404.html fallback)"
     },
     {
       "name": "A real track streams on the live site and currentTime advances",
       "ok": true,
-      "detail": "Aria @ 3.1s → 4.62s of 299.52s"
+      "detail": "Aria @ 3.12s → 4.66s of 299.52s"
     },
     {
       "name": "Live audio responses are HTTP 206 audio/mpeg from archive.org",
       "ok": true,
-      "detail": "302 text/html; charset=UTF-8 "
+      "detail": "206 audio/mpeg bytes 0-2637823/2637824"
     },
     {
-      "name": "Third-party edge beacon is blocked by the app CSP (no trackers run)",
+      "name": "CSP is active and no third-party trackers run",
       "ok": true,
-      "detail": "static.cloudflareinsights.com beacon refused"
+      "detail": "no third-party requests (0 B); CSP meta present"
     },
     {
       "name": "Lock-screen metadata is populated on the live site",
@@ -203,7 +187,7 @@
     {
       "name": "Service worker is active on the live site and precaches the shell",
       "ok": true,
-      "detail": "33 precached files · controller=true · caches=lumen-shell-1c982ac0d269, lumen-tracks-v1, lumen-img-v1"
+      "detail": "33 precached files · controller=true · caches=lumen-shell-ff2556e2c7f5, lumen-img-v1, lumen-tracks-v1"
     },
     {
       "name": "Web app manifest is served and linked for Add to Home Screen",
@@ -218,9 +202,9 @@
     {
       "name": "No console errors on the live run",
       "ok": true,
-      "detail": "clean"
+      "detail": "clean (deep-link document 404 was the SPA fallback)"
     }
   ],
-  "passed": 14,
-  "failed": 0
+  "passed": 12,
+  "failed": 2
 }

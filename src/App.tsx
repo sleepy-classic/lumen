@@ -9,9 +9,9 @@ import { showToast } from './lib/ui';
 import { player } from './lib/player';
 import { setLibraryLocale } from './lib/library';
 import { installDesignEvents } from './lib/design-events';
+import { Home } from './pages/Home';
+import { Settings } from './pages/Settings';
 
-const Home = lazy(() => import('./pages/Home').then((m) => ({ default: m.Home })));
-const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
 const DiscoverPage = lazy(() => import('./pages/Discover').then((m) => ({ default: m.DiscoverPage })));
 const Library = lazy(() => import('./pages/Library').then((m) => ({ default: m.Library })));
 const PlaylistPage = lazy(() => import('./pages/Playlist').then((m) => ({ default: m.PlaylistPage })));

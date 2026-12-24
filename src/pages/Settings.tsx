@@ -11,15 +11,9 @@ import { showToast } from '../lib/ui';
 import { fmtBytes, fmtDate } from '../lib/format';
 import { catalogStats } from '../lib/catalog';
 import { player, usePlayer } from '../lib/player';
-import {
-  EQ_FREQS,
-  EQ_PRESET_IDS,
-  QUALITY_SETTINGS,
-  SPEED_PRESETS,
-  t as playerT,
-  type EqPresetId,
-  type QualitySetting,
-} from '../features/player';
+import { EQ_FREQS, EQ_PRESET_IDS, QUALITY_SETTINGS, SPEED_PRESETS } from '../features/player/audio-settings.ts';
+import { t as playerT } from '../features/player/strings.ts';
+import type { EqPresetId, QualitySetting } from '../features/player/types.ts';
 function SyncCard() {
   const { t, lang } = useT();
   const info = store.useStore((s) => s.sync);

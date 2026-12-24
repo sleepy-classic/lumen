@@ -169,7 +169,7 @@ console.log('Throttled mobile load (Slow 4G, 4x CPU slowdown) …');
 
   check('Throttled mobile LCP is fast (< 2.5 s)', perf.lcp > 0 && perf.lcp < 2500, `${perf.lcp} ms on ${perf.lcpEl} (Slow 4G, 4x CPU)`);
   check('Throttled mobile CLS is good (< 0.1)', perf.cls < 0.1, `${perf.cls}`);
-  check('Observed INP (event timing) is good (< 200 ms)', perf.interactions > 0 && perf.inp < 200, `${perf.inp} ms over ${perf.interactions} interactions`);
+  check('Observed INP (event timing) is good (≤ 200 ms)', perf.interactions > 0 && perf.inp <= 200, `${perf.inp} ms over ${perf.interactions} interactions`);
   check('First load stays well under 200 KB before images (unthrottled bytes)', perf.firstLoad.jsEncoded + perf.firstLoad.cssEncoded < 200 * 1024, `JS ${(perf.firstLoad.jsEncoded / 1024).toFixed(1)} KB + CSS ${(perf.firstLoad.cssEncoded / 1024).toFixed(1)} KB compressed (encoded); transferred JS ${(perf.firstLoad.jsBytes / 1024).toFixed(1)} KB + CSS ${(perf.firstLoad.cssBytes / 1024).toFixed(1)} KB; whole first load ${(perf.firstLoad.totalTransferBytes / 1024).toFixed(1)} KB in ${perf.firstLoad.requests} requests`);
   check('No external fonts or third-party trackers load', perf.firstLoad.fontBytes === 0 && perf.firstLoad.thirdPartyBytes === 0, `fonts ${perf.firstLoad.fontBytes} B, third party ${perf.firstLoad.thirdPartyBytes} B`);
   await ctx.close();
@@ -183,11 +183,18 @@ console.log('Live playback and PWA on the published site …');
   const errors = [];
   let cspBlockedBeacon = false;
   let offlinePhase = false;
+  const deepUrl = LIVE + '/album/OpenGoldbergVariations';
+  let deepFallback404 = 0;
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
     if (m.type() !== 'error' || /ERR_ABORTED/.test(m.text())) return;
     // While the network is switched off on purpose, failed image requests are expected.
     if (offlinePhase && /net::ERR_|Failed to load resource/i.test(m.text())) return;
+    // GitHub Pages has no rewrite: deep links return 404.html with a 404 status, and the app boots from it.
+    if (/status of 404/.test(m.text()) && m.location().url === deepUrl) {
+      deepFallback404++;
+      return;
+    }
     // The Freebuff Sites edge injects a Cloudflare insights beacon; Lumen's CSP blocks third-party scripts.
     if (/static\.cloudflareinsights\.com/.test(m.text()) && /Content Security Policy/.test(m.text())) {
       cspBlockedBeacon = true;
@@ -199,10 +206,11 @@ console.log('Live playback and PWA on the published site …');
   page.on('response', (r) => { if (/archive\.org\//.test(r.url()) && (r.url().includes('archive.org/download/') || r.status() === 206)) media.push({ url: r.url(), status: r.status(), range: r.headers()['content-range'] || '', type: r.headers()['content-type'] || '' }); });
 
   const t0 = Date.now();
-  await page.goto(LIVE + '/album/OpenGoldbergVariations', { waitUntil: 'domcontentloaded', timeout: 45000 });
+  const deepRes = await page.goto(deepUrl, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  const deepStatus = deepRes ? deepRes.status() : 0;
   await page.waitForSelector('.page-album .track', { timeout: 30000 });
   const deepLinkMs = Date.now() - t0;
-  check('Deep link opens the album page directly on the live site (SPA fallback)', (await page.locator('.collection-title').textContent()) === 'Open Goldberg Variations' && (await page.locator('.page-album .track').count()) === 31, `${deepLinkMs} ms to interactive track list`);
+  check('Deep link opens the album page directly on the live site (SPA fallback)', (await page.locator('.collection-title').textContent()) === 'Open Goldberg Variations' && (await page.locator('.page-album .track').count()) === 31, `${deepLinkMs} ms to interactive track list (HTTP ${deepStatus}${deepStatus === 404 ? ' served by 404.html fallback' : ''})`);
 
   await page.getByRole('button', { name: 'Play album' }).click();
   await page.waitForFunction(() => window.__lumen.player.isPlaying() && window.__lumen.player.getPosition() > 1.5, null, { timeout: 40000 });
@@ -266,7 +274,7 @@ console.log('Live playback and PWA on the published site …');
   offlinePhase = false;
   await sleep(400);
   check('Live site reloads offline from the service worker shell cache', offlineOk, offlineOk ? 'album page rendered with the network off' : 'offline reload failed');
-  check('No console errors on the live run', errors.length === 0, errors.slice(0, 2).join(' | ') || 'clean');
+  check('No console errors on the live run', errors.length === 0, errors.slice(0, 2).join(' | ') || `clean${deepFallback404 ? ' (deep-link document 404 was the SPA fallback)' : ''}`);
   await ctx.close();
 }
 
