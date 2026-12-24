@@ -1,3 +1,4 @@
+# import-trigger: basefix-20261224-b1
 name: Import Lumen source
 
 on:
