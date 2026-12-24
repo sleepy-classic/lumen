@@ -3,8 +3,10 @@ import { Link } from './Link';
 import { Icon } from './Icon';
 import { Art } from './Art';
 import { useT, translate } from '../lib/i18n';
-import { player, usePlayer, subscribePosition } from '../lib/player';
+import { player, usePlayer, subscribePosition, type Palette } from '../lib/player';
+import { WaveformSeekBar, rgbToHex, t as playerT, type WaveformColors } from '../features/player';
 import * as store from '../lib/store';
+import { getPlaylistName, isLiked, playlistCount, useLibraryVersion } from '../lib/library';
 import { albumMap, artistBySlug, artPalette, mixMap, slugify } from '../lib/catalog';
 import { clamp, fmtTime, locale } from '../lib/format';
 import { openOverlay } from '../lib/ui';
@@ -26,8 +28,8 @@ export function sourceParts(source: string, sourceId: string, lang: Lang): { kin
       return { kind: T('sourceAlbum'), name: a ? a.title : T('sourceAlbum') };
     }
     case 'playlist': {
-      const p = store.getState().playlists.find((x) => x.id === sourceId);
-      return { kind: T('sourcePlaylist'), name: p ? p.name : T('sourcePlaylist') };
+      const name = getPlaylistName(sourceId);
+      return { kind: T('sourcePlaylist'), name: name || T('sourcePlaylist') };
     }
     case 'artist': {
       const a = artistBySlug.get(sourceId);
@@ -56,100 +58,82 @@ export function sourceParts(source: string, sourceId: string, lang: Lang): { kin
 
 /* ---------- scrubber ---------- */
 
-function Scrubber({ trackId }: { trackId: string }) {
-  const { t } = useT();
-  const playing = usePlayer((s) => s.playing);
+function waveColorsFor(palette: Palette | null): Partial<WaveformColors> | undefined {
+  if (!palette) return undefined;
+  return {
+    played: rgbToHex(palette.wavePlayed),
+    unplayed: rgbToHex(palette.waveUnplayed),
+    thumb: rgbToHex(palette.text),
+    loopRegion: `rgba(${palette.accent.r}, ${palette.accent.g}, ${palette.accent.b}, 0.2)`,
+    loopMarker: rgbToHex(palette.accent),
+  };
+}
+
+function Scrubber({ track }: { track: Track }) {
+  const { lang } = useT();
   const version = usePlayer((s) => s.trackVersion);
+  const loop = usePlayer((s) => s.loop);
+  const palette = usePlayer((s) => s.palette);
+  const mountRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<WaveformSeekBar | null>(null);
   const [pos, setPos] = useState(0);
-  const [drag, setDrag] = useState<number | null>(null);
-  const [, setTick] = useState(0);
-  const barRef = useRef<HTMLDivElement>(null);
-  const duration = player.getDuration();
+  const [dur, setDur] = useState(0);
+  const colors = useMemo(() => waveColorsFor(palette), [palette]);
 
   useEffect(() => {
+    const mount = mountRef.current;
+    if (!mount) return;
+    const bar = new WaveformSeekBar({
+      doc: document,
+      locale: lang,
+      title: track.title,
+      height: 56,
+      colors,
+      onChange: (seconds) => player.seek(seconds),
+    });
+    barRef.current = bar;
+    mount.replaceChildren(bar.element);
+    bar.setLoop(player.getSnapshot().loop);
+    bar.setDuration(player.getDuration());
+    bar.setPosition(player.getPosition());
     setPos(player.getPosition());
-    setDrag(null);
-    return subscribePosition(() => setPos(player.getPosition()));
-  }, [trackId, version]);
+    setDur(player.getDuration());
+    let alive = true;
+    void player.loadWaveformPeaks(track).then((peaks) => {
+      if (alive && peaks) bar.setPeaks(peaks);
+    });
+    const unsub = subscribePosition(() => {
+      setPos(player.getPosition());
+      setDur(player.getDuration());
+      bar.setDuration(player.getDuration());
+      bar.setPosition(player.getPosition());
+    });
+    return () => {
+      alive = false;
+      unsub();
+      bar.destroy();
+      if (barRef.current === bar) barRef.current = null;
+    };
+    // The bar is rebuilt for a new track, language or track version only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [track.id, track.title, version, lang]);
 
   useEffect(() => {
-    if (!playing) return;
-    let raf = 0;
-    let last = 0;
-    const loop = (now: number) => {
-      if (now - last > 70) {
-        last = now;
-        setTick((x) => (x + 1) % 1000);
-      }
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [playing, version]);
+    if (colors) barRef.current?.setColors(colors);
+  }, [colors]);
 
-  const live = playing && drag == null ? clamp(pos + Math.max(0, performance.now() - player.getPositionAt()) / 1000, 0, Math.max(0, duration)) : pos;
-  const shown = clamp(drag != null ? drag : live, 0, Math.max(0, duration || 1));
-  const frac = duration > 0 ? shown / duration : 0;
-
-  const fracAt = (clientX: number) => {
-    const r = barRef.current?.getBoundingClientRect();
-    if (!r || r.width <= 0) return 0;
-    return clamp((clientX - r.left) / r.width, 0, 1);
-  };
-
-  const onKey = (e: React.KeyboardEvent) => {
-    let next: number | null = null;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = shown + 5;
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = shown - 5;
-    else if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = duration - 1;
-    else if (e.key === 'PageUp') next = shown + 15;
-    else if (e.key === 'PageDown') next = shown - 15;
-    if (next != null) {
-      e.preventDefault();
-      player.seek(clamp(next, 0, Math.max(0, duration - 0.1)));
-    }
-  };
+  useEffect(() => {
+    barRef.current?.setLoop(loop);
+  }, [loop]);
 
   return (
-    <div className="scrub-wrap">
+    <div className="scrub-wrap np-wave-wrap">
       <span className="scrub-time" aria-hidden="true">
-        {fmtTime(shown)}
+        {fmtTime(pos)}
       </span>
-      <div
-        className={`scrub ${drag != null ? 'is-drag' : ''}`}
-        ref={barRef}
-        role="slider"
-        tabIndex={0}
-        aria-label={t('playerScrub')}
-        aria-valuemin={0}
-        aria-valuemax={Math.round(duration)}
-        aria-valuenow={Math.round(shown)}
-        aria-valuetext={`${fmtTime(shown)} / ${fmtTime(duration)}`}
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId);
-          setDrag(fracAt(e.clientX) * duration);
-        }}
-        onPointerMove={(e) => {
-          if (drag == null) return;
-          setDrag(fracAt(e.clientX) * duration);
-        }}
-        onPointerUp={(e) => {
-          if (drag == null) return;
-          const target = fracAt(e.clientX) * duration;
-          setDrag(null);
-          player.seek(target);
-        }}
-        onPointerCancel={() => setDrag(null)}
-        onKeyDown={onKey}
-      >
-        <span className="scrub-track">
-          <span className="scrub-fill" style={{ transform: `scaleX(${frac})` }} />
-          <span className="scrub-thumb" style={{ left: `${frac * 100}%` }} />
-        </span>
-      </div>
+      <div className="np-wave" ref={mountRef} />
       <span className="scrub-time is-end" aria-hidden="true">
-        {fmtTime(duration)}
+        {fmtTime(dur)}
       </span>
     </div>
   );
@@ -385,9 +369,12 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
   const muted = usePlayer((s) => s.muted);
   const sleep = usePlayer((s) => s.sleep);
   const cache = store.useStore((s) => s.trackCache);
-  const liked = store.useStore((s) => (currentId ? s.likes.includes(currentId) : false));
+  useLibraryVersion();
+  const liked = isLiked(currentId);
   const pinned = store.useStore((s) => (currentId ? s.pinned.includes(currentId) : false));
-  const playlistsLen = store.useStore((s) => s.playlists.length);
+  const playlistsLen = playlistCount();
+  const loop = usePlayer((s) => s.loop);
+  const palette = usePlayer((s) => s.palette);
   const [pinBusy, setPinBusy] = useState(false);
   const [queueOpen, setQueueOpen] = useState(false);
   const [queueSnap, setQueueSnap] = useState<'half' | 'full' | 'closed'>('closed');
@@ -498,7 +485,14 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
         aria-modal="true"
         aria-label={`${t('playerKinetic')}: ${track.title} — ${track.artist}`}
       >
-        <div className="np-glow" aria-hidden="true" style={{ ['--g1' as string]: artPalette(track.albumId)[0], ['--g2' as string]: artPalette(track.albumId)[1] }} />
+        <div
+          className="np-glow"
+          aria-hidden="true"
+          style={{
+            ['--g1' as string]: palette ? rgbToHex(palette.accent) : artPalette(track.albumId)[0],
+            ['--g2' as string]: palette ? rgbToHex(palette.visualizer[1] ?? palette.accent) : artPalette(track.albumId)[1],
+          }}
+        />
         <header className="np-head" ref={bindHeaderDrag}>
           <span className="np-grab" aria-hidden="true">
             <span />
@@ -539,13 +533,24 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
               ))}
             </h1>
             <div className="np-byline">
-              <Link to={`/artist/${artistSlug}`} className="np-artist" onClick={requestClose}>
-                {track.artist}
-              </Link>
-              <a className="np-licence" href={lic.url} target="_blank" rel="noopener noreferrer" title={lic.name}>
-                {lic.code}
-                <Icon name="external" size={13} />
-              </a>
+              {track.source === 'local' ? (
+                <span className="np-artist">{track.artist}</span>
+              ) : (
+                <Link to={`/artist/${artistSlug}`} className="np-artist" onClick={requestClose}>
+                  {track.artist}
+                </Link>
+              )}
+              {lic.url ? (
+                <a className="np-licence" href={lic.url} target="_blank" rel="noopener noreferrer" title={lic.name}>
+                  {lic.code}
+                  <Icon name="external" size={13} />
+                </a>
+              ) : (
+                <span className="np-licence" title={lic.name}>
+                  {lic.code}
+                  <Icon name="music" size={13} />
+                </span>
+              )}
             </div>
           </div>
 
@@ -558,7 +563,26 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
             </div>
           )}
 
-          <Scrubber trackId={track.id} />
+          <Scrubber track={track} />
+
+          <div className="np-loop" role="group" aria-label={playerT(lang, 'abLoop')}>
+            <button type="button" className={`np-loop-btn ${loop.a !== null ? 'is-on' : ''}`} onClick={() => player.setLoopA()} title={playerT(lang, 'loopIdle')}>
+              {playerT(lang, 'setA')}
+            </button>
+            <button type="button" className="np-loop-btn" onClick={() => player.setLoopB()} disabled={loop.a === null} title={playerT(lang, 'loopNeedsB', { a: fmtTime(loop.a ?? 0) })}>
+              {playerT(lang, 'setB')}
+            </button>
+            <button type="button" className="np-loop-btn" onClick={() => player.clearLoop()} disabled={loop.a === null}>
+              {playerT(lang, 'clearLoop')}
+            </button>
+            <span className="np-loop-state">
+              {loop.a === null
+                ? playerT(lang, 'loopIdle')
+                : loop.b === null
+                  ? playerT(lang, 'loopNeedsB', { a: fmtTime(loop.a) })
+                  : playerT(lang, 'loopActive', { a: fmtTime(loop.a), b: fmtTime(loop.b) })}
+            </span>
+          </div>
 
           <div className="np-controls">
             <button type="button" className={`icon-btn np-ctl ${shuffle ? 'is-on' : ''}`} onClick={() => player.toggleShuffle()} aria-label={t('playerShuffle')} aria-pressed={shuffle}>
@@ -589,7 +613,7 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
           </div>
 
           <div className="np-secondary">
-            <button type="button" className={`icon-btn np-mini ${liked ? 'is-liked' : ''}`} onClick={() => toggleLikeWithToast(track)} aria-label={liked ? t('playerUnlike') : t('playerLike')} aria-pressed={liked}>
+            <button type="button" className={`icon-btn np-mini ${liked ? 'is-liked' : ''}`} onClick={() => void toggleLikeWithToast(track)} aria-label={liked ? t('playerUnlike') : t('playerLike')} aria-pressed={liked}>
               <Icon name="heart" size={22} filled={liked} />
             </button>
             <button
@@ -628,9 +652,13 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
           </div>
 
           <p className="np-credit">
-            <a href={track.sourceUrl} target="_blank" rel="noopener noreferrer">
-              {track.album} · Internet Archive
-            </a>
+            {track.sourceUrl ? (
+              <a href={track.sourceUrl} target="_blank" rel="noopener noreferrer">
+                {track.album} · Internet Archive
+              </a>
+            ) : (
+              <span>{track.album}</span>
+            )}
             <span aria-hidden="true"> · </span>
             <button type="button" className="link-btn" onClick={() => openOverlay({ kind: 'addToPlaylist', track })}>
               {t('menuAddPlaylist')}

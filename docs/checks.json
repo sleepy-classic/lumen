@@ -1,88 +1,154 @@
 {
-  "ranAt": "2026-12-24T12:44:12.658Z",
-  "passed": 43,
+  "ranAt": "2026-12-24T14:05:56.609Z",
+  "passed": 56,
   "failed": 0,
-  "siteUrl": "https://sleepy-classic.github.io/lumen",
+  "siteUrl": "https://lumen-fq3u1u.freebuff.site",
   "worstTextContrast": {
-    "ratio": 5.152250961824166,
-    "ink": "--danger",
-    "where": "glass-1 (thin) over #ffffff"
+    "ratio": 4.51639963936449,
+    "theme": "solar",
+    "mode": "light",
+    "pair": "accent-text-bg"
   },
   "results": [
     {
-      "name": "Five themes exist: Midnight, Ember, Mint, Ice, Sunset",
+      "name": "Five design themes exist: Solar, Tide, Bloom, Grove, Iris",
       "ok": true,
-      "detail": "midnight, ember, mint, ice, sunset"
+      "detail": "solar, tide, bloom, grove, iris"
     },
     {
-      "name": "Themes cover both dark and light modes",
+      "name": "Every design theme covers dark and light modes",
       "ok": true,
-      "detail": "midnight:dark ember:dark mint:light ice:light sunset:dark"
+      "detail": "solar:dark/light tide:dark/light bloom:dark/light grove:dark/light iris:dark/light"
     },
     {
-      "name": "Theme midnight: all design tokens defined",
+      "name": "Theme solar/dark: all 33 --lu-* tokens defined",
       "ok": true,
-      "detail": "29 tokens"
+      "detail": "33 tokens"
     },
     {
-      "name": "Theme midnight: text on glass, solid and background surfaces ≥ 4.5:1",
+      "name": "Theme solar/dark: all 9 contrast pairs ≥ 4.5:1",
       "ok": true,
-      "detail": "worst 5.15:1 (--danger on glass-1 (thin) over #ffffff); accent 12.19:1"
+      "detail": "body 16.43:1, lowest 8.85:1 (muted-surface-strong)"
     },
     {
-      "name": "Theme ember: all design tokens defined",
+      "name": "Theme solar/light: all 33 --lu-* tokens defined",
       "ok": true,
-      "detail": "29 tokens"
+      "detail": "33 tokens"
     },
     {
-      "name": "Theme ember: text on glass, solid and background surfaces ≥ 4.5:1",
+      "name": "Theme solar/light: all 9 contrast pairs ≥ 4.5:1",
       "ok": true,
-      "detail": "worst 5.49:1 (--danger on glass-1 (thin) over #ffffff); accent 9.92:1"
+      "detail": "body 15.58:1, lowest 4.52:1 (accent-text-bg)"
     },
     {
-      "name": "Theme mint: all design tokens defined",
+      "name": "Theme tide/dark: all 33 --lu-* tokens defined",
       "ok": true,
-      "detail": "29 tokens"
+      "detail": "33 tokens"
     },
     {
-      "name": "Theme mint: text on glass, solid and background surfaces ≥ 4.5:1",
+      "name": "Theme tide/dark: all 9 contrast pairs ≥ 4.5:1",
       "ok": true,
-      "detail": "worst 5.47:1 (--accent-deep on glass-5 over #000000); accent 5.30:1"
+      "detail": "body 15.86:1, lowest 7.81:1 (muted-surface-strong)"
     },
     {
-      "name": "Theme ice: all design tokens defined",
+      "name": "Theme tide/light: all 33 --lu-* tokens defined",
       "ok": true,
-      "detail": "29 tokens"
+      "detail": "33 tokens"
     },
     {
-      "name": "Theme ice: text on glass, solid and background surfaces ≥ 4.5:1",
+      "name": "Theme tide/light: all 9 contrast pairs ≥ 4.5:1",
       "ok": true,
-      "detail": "worst 5.52:1 (--accent-deep on glass-5 over #000000); accent 5.83:1"
+      "detail": "body 15.18:1, lowest 4.54:1 (accent-text-bg)"
     },
     {
-      "name": "Theme sunset: all design tokens defined",
+      "name": "Theme bloom/dark: all 33 --lu-* tokens defined",
       "ok": true,
-      "detail": "29 tokens"
+      "detail": "33 tokens"
     },
     {
-      "name": "Theme sunset: text on glass, solid and background surfaces ≥ 4.5:1",
+      "name": "Theme bloom/dark: all 9 contrast pairs ≥ 4.5:1",
       "ok": true,
-      "detail": "worst 5.20:1 (--danger on glass-1 (thin) over #ffffff); accent 7.80:1"
+      "detail": "body 16.11:1, lowest 7.43:1 (accent-text-surface)"
     },
     {
-      "name": "Custom accent colours stay ≥ 4.5:1 on every theme and glass level",
+      "name": "Theme bloom/light: all 33 --lu-* tokens defined",
       "ok": true,
-      "detail": "tested 11 colours × 5 themes, worst 4.68:1"
+      "detail": "33 tokens"
+    },
+    {
+      "name": "Theme bloom/light: all 9 contrast pairs ≥ 4.5:1",
+      "ok": true,
+      "detail": "body 15.65:1, lowest 4.74:1 (accent-text-bg)"
+    },
+    {
+      "name": "Theme grove/dark: all 33 --lu-* tokens defined",
+      "ok": true,
+      "detail": "33 tokens"
+    },
+    {
+      "name": "Theme grove/dark: all 9 contrast pairs ≥ 4.5:1",
+      "ok": true,
+      "detail": "body 15.45:1, lowest 8.03:1 (muted-surface-strong)"
+    },
+    {
+      "name": "Theme grove/light: all 33 --lu-* tokens defined",
+      "ok": true,
+      "detail": "33 tokens"
+    },
+    {
+      "name": "Theme grove/light: all 9 contrast pairs ≥ 4.5:1",
+      "ok": true,
+      "detail": "body 15.14:1, lowest 4.61:1 (accent-text-bg)"
+    },
+    {
+      "name": "Theme iris/dark: all 33 --lu-* tokens defined",
+      "ok": true,
+      "detail": "33 tokens"
+    },
+    {
+      "name": "Theme iris/dark: all 9 contrast pairs ≥ 4.5:1",
+      "ok": true,
+      "detail": "body 15.82:1, lowest 7.10:1 (accent-text-surface)"
+    },
+    {
+      "name": "Theme iris/light: all 33 --lu-* tokens defined",
+      "ok": true,
+      "detail": "33 tokens"
+    },
+    {
+      "name": "Theme iris/light: all 9 contrast pairs ≥ 4.5:1",
+      "ok": true,
+      "detail": "body 16.01:1, lowest 6.07:1 (accent-text-bg)"
+    },
+    {
+      "name": "Custom accent contrast gate accepts readable colours and rejects low-contrast ones on every theme and mode",
+      "ok": true,
+      "detail": "12 accepted (worst 4.50:1), 1 rejected × 5 themes × 2 modes"
+    },
+    {
+      "name": "Single theme token source: shell tokens map onto --lu-* and --lm-player-* onto the same set",
+      "ok": true,
+      "detail": "app.css maps shell + player variables to --lu-*"
+    },
+    {
+      "name": "Old shell theme engine and theme data are removed",
+      "ok": true,
+      "detail": "src/lib/theme.ts and src/data/themes.json absent"
+    },
+    {
+      "name": "Player and design stylesheets are imported once each",
+      "ok": true,
+      "detail": "base.css, widgets.css, screens.css, player.css"
     },
     {
       "name": "English and German dictionaries have the same keys",
       "ok": true,
-      "detail": "300 keys each"
+      "detail": "306 keys each"
     },
     {
       "name": "Every translation key used in code exists in the dictionary",
       "ok": true,
-      "detail": "229 keys referenced"
+      "detail": "199 keys referenced"
     },
     {
       "name": "German dictionary is real German (not just copied English)",
@@ -92,7 +158,7 @@
     {
       "name": "No emoji in UI source or static files",
       "ok": true,
-      "detail": "187 files scanned, icons are drawn SVG"
+      "detail": "140 files scanned, icons are drawn SVG"
     },
     {
       "name": "No external font or stylesheet requests",
@@ -102,7 +168,7 @@
     {
       "name": "Display and body font stacks are local system fonts",
       "ok": true,
-      "detail": "Avenir Next / SF Pro / system-ui fallbacks"
+      "detail": "ui-serif serif display / ui-sans-serif system body"
     },
     {
       "name": "External links use rel=\"noopener\"",
@@ -137,7 +203,7 @@
     {
       "name": "Service worker precaches the app shell",
       "ok": true,
-      "detail": "10 files"
+      "detail": "33 files"
     },
     {
       "name": "Every hashed bundle in index.html is precached for offline launch",
@@ -162,12 +228,12 @@
     {
       "name": "robots.txt allows crawling and points to the sitemap",
       "ok": true,
-      "detail": "Sitemap: https://sleepy-classic.github.io/lumen/sitemap.xml"
+      "detail": "Sitemap: https://lumen-fq3u1u.freebuff.site/sitemap.xml"
     },
     {
       "name": "sitemap.xml lists every public route on the production URL",
       "ok": true,
-      "detail": "13 URLs, all under https://sleepy-classic.github.io/lumen"
+      "detail": "13 URLs, all under https://lumen-fq3u1u.freebuff.site"
     },
     {
       "name": "sitemap.xml mix routes exist in the catalog",
@@ -192,12 +258,12 @@
     {
       "name": "First load (HTML, CSS, JS, boot script, manifest) is under 200 KB gzipped",
       "ok": true,
-      "detail": "134.9 KB gzipped; largest assets/index-DZlluLvN.js 121.3 KB"
+      "detail": "169.0 KB gzipped; largest assets/index-DSSCmp-i.js 143.7 KB"
     },
     {
       "name": "Single JS bundle and single CSS file (no waterfall)",
       "ok": true,
-      "detail": "121.3 KB JS, 9.8 KB CSS gzipped"
+      "detail": "143.7 KB JS, 21.7 KB CSS gzipped"
     },
     {
       "name": "Site worker sends a strict Content-Security-Policy",
@@ -212,7 +278,7 @@
     {
       "name": "No secret keys or service-role tokens in the client bundle",
       "ok": true,
-      "detail": "14 build files scanned"
+      "detail": "36 build files scanned"
     },
     {
       "name": "Optional sync uses only public build-time variables",

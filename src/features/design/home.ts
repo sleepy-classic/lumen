@@ -111,14 +111,14 @@ function madeCardHtml(ctx: Ctx): string {
   const { t, data } = ctx;
   return data.mixes
     .map((mix, i) => {
-      const name = t(mix.nameKey);
+      const name = mix.name ?? t(mix.nameKey);
       return `<li class="lu-card lu-card--mix">
         <div class="lu-card__art">
           ${mosaicHtml(mix.covers, `mix-${mix.id}`)}
           <button type="button" class="lu-play lu-card__play" data-play="mix:${esc(mix.id)}" data-focus-key="made-play-${i}" aria-label="${esc(t('home.playMix', { name }))}">${icon('play')}</button>
         </div>
         <h3 class="lu-card__title">${esc(name)}</h3>
-        <p class="lu-card__meta lu-clamp-2">${esc(t(mix.descKey))}</p>
+        <p class="lu-card__meta lu-clamp-2">${esc(mix.desc ?? t(mix.descKey))}</p>
         <p class="lu-card__small">${esc(t.plural('count.songs_other', mix.count))}</p>
       </li>`;
     })
@@ -184,7 +184,7 @@ function pinnedHtml(ctx: Ctx): string {
   return data.playlists
     .filter((playlist) => playlist.pinned)
     .map((playlist, i) => {
-      const name = t(playlist.nameKey);
+      const name = playlist.name ?? t(playlist.nameKey);
       return `<li class="lu-pin">
         <span class="lu-cover lu-pin__art">${coverSvg(playlist.covers[0], `pin-${playlist.id}`)}</span>
         <div class="lu-pin__meta">
@@ -583,11 +583,11 @@ export function mountHomeScreen(
     }
     if (kind === 'mix') {
       const mix = data.mixes.find((m) => m.id === id);
-      return { title: mix ? t(mix.nameKey) : id, trackId: MIX_FIRST_TRACK[id] };
+      return { title: mix ? mix.name ?? t(mix.nameKey) : id, trackId: MIX_FIRST_TRACK[id] };
     }
     if (kind === 'playlist') {
       const playlist = data.playlists.find((p) => p.id === id);
-      return { title: playlist ? t(playlist.nameKey) : id, trackId: PLAYLIST_FIRST_TRACK[id] };
+      return { title: playlist ? playlist.name ?? t(playlist.nameKey) : id, trackId: PLAYLIST_FIRST_TRACK[id] };
     }
     const item = data.continueItems.find((c) => c.id === id);
     if (item) {

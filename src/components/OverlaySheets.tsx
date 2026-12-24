@@ -3,6 +3,7 @@ import { Sheet } from './Sheet';
 import { Icon } from './Icon';
 import { useT, translate } from '../lib/i18n';
 import * as store from '../lib/store';
+import * as library from '../lib/library';
 import { player, usePlayer } from '../lib/player';
 import { closeOverlay, useOverlay, showToast, useToast } from '../lib/ui';
 import { togglePin } from '../lib/actions';
@@ -31,9 +32,9 @@ export function OverlaySheets() {
   const addTrack: Track | null = overlay?.kind === 'addToPlaylist' ? overlay.track : null;
   const queuePos = overlay?.kind === 'trackMenu' ? overlay.queuePos : undefined;
 
-  const likes = store.useStore((s) => s.likes);
+  library.useLibraryVersion();
   const pinned = store.useStore((s) => s.pinned);
-  const playlists = store.useStore((s) => s.playlists);
+  const playlists = library.listManualPlaylists();
   const [newName, setNewName] = useState('');
   const [pinBusy, setPinBusy] = useState(false);
 
@@ -41,14 +42,18 @@ export function OverlaySheets() {
     if (overlay?.kind === 'addToPlaylist') setNewName('');
   }, [overlay]);
 
-  const liked = menuTrack ? likes.includes(menuTrack.id) : false;
+  const liked = menuTrack ? library.isLiked(menuTrack.id) : false;
   const isPinned = menuTrack ? pinned.includes(menuTrack.id) : false;
 
-  const createAndAdd = () => {
+  const createAndAdd = async () => {
     if (!addTrack || !newName.trim()) return;
-    const pl = store.createPlaylist(newName, [addTrack.id]);
-    showToast(T('toastAdded', { name: pl.name }));
-    closeOverlay();
+    try {
+      const pl = await library.createPlaylist(newName, [addTrack.id]);
+      showToast(T('toastAdded', { name: pl.name }));
+      closeOverlay();
+    } catch (error) {
+      showToast(library.libraryErrorMessage(error));
+    }
   };
 
   const sleepActive = (value: number | 'track' | null): boolean => {
@@ -91,8 +96,10 @@ export function OverlaySheets() {
                 filled={liked}
                 on={liked}
                 onClick={() => {
-                  store.toggleLike(menuTrack);
-                  showToast(liked ? T('toastUnliked') : T('toastLiked'));
+                  void library
+                    .toggleLike(menuTrack)
+                    .then((nowLiked) => showToast(nowLiked ? T('toastLiked') : T('toastUnliked')))
+                    .catch(() => showToast(T('toastGenericError')));
                 }}
               />
               <MenuItem
@@ -175,14 +182,18 @@ export function OverlaySheets() {
                         type="button"
                         className="menu-item"
                         onClick={() => {
-                          const res = store.addToPlaylist(p.id, addTrack);
-                          showToast(res === 'added' ? T('toastAdded', { name: p.name }) : T('toastExists', { name: p.name }));
-                          closeOverlay();
+                          void library
+                            .addToPlaylist(p.id, addTrack)
+                            .then((res) => {
+                              showToast(res === 'added' ? T('toastAdded', { name: p.name }) : res === 'exists' ? T('toastExists', { name: p.name }) : T('toastGenericError'));
+                              closeOverlay();
+                            })
+                            .catch(() => showToast(T('toastGenericError')));
                         }}
                       >
                         <Icon name={has ? 'check' : 'plus'} size={20} />
                         <span className="menu-grow">{p.name}</span>
-                        <span className="menu-meta">{has ? T('sheetAddedHere') : T('libraryTrackCount', { n: p.trackIds.length })}</span>
+                        <span className="menu-meta">{has ? T('sheetAddedHere') : T('libraryTrackCount', { n: p.trackCount })}</span>
                       </button>
                     </li>
                   );
@@ -193,7 +204,7 @@ export function OverlaySheets() {
               className="inline-form"
               onSubmit={(e) => {
                 e.preventDefault();
-                createAndAdd();
+                void createAndAdd();
               }}
             >
               <input className="input" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={T('sheetNewName')} aria-label={T('sheetNewName')} maxLength={60} autoComplete="off" />

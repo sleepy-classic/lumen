@@ -241,6 +241,19 @@ export interface AudioImportDefaults {
   explicit?: boolean;
 }
 
+/** Track metadata the host app adds to the library (for example its own catalog). */
+export interface CatalogTrackInput {
+  id: string;
+  title: string;
+  artist?: string;
+  album?: string;
+  genre?: string;
+  year?: number | null;
+  durationSec?: number | null;
+  explicit?: boolean;
+  addedAt?: number;
+}
+
 export type AudioRejectReason =
   | 'too-large'
   | 'unsupported-type'

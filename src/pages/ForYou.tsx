@@ -4,6 +4,7 @@ import { Art } from '../components/Art';
 import { TrackRow } from '../components/TrackRow';
 import { useT } from '../lib/i18n';
 import * as store from '../lib/store';
+import * as library from '../lib/library';
 import { player } from '../lib/player';
 import { buildForYou } from '../lib/mixes';
 import { fmtDuration, fmtNumber } from '../lib/format';
@@ -13,11 +14,13 @@ const PALETTE: [string, string, string] = ['#ffd27d', '#ff8a66', '#7c8cff'];
 
 export function ForYouPage() {
   const { t, lang } = useT();
-  const appState = store.useStore((s) => s);
-  const forYou = useMemo(() => buildForYou(appState), [appState.history, appState.trackCache, appState.likes]);
+  const version = library.useLibraryVersion();
+  const cache = store.useStore((s) => s.trackCache);
+  const events = useMemo(() => library.getPlayEvents(), [version]);
+  const forYou = useMemo(() => buildForYou(events, library.listLiked().map((tr) => tr.id), cache), [events, cache]);
   const list = forYou.trackIds.map((id) => store.resolveTrack(id)).filter((x): x is Track => Boolean(x));
   const ids = list.map((x) => x.id);
-  const totalMs = appState.history.reduce((a, e) => a + e.ms, 0);
+  const totalMs = events.reduce((a, e) => a + e.msPlayed, 0);
   const total = list.reduce((a, x) => a + x.duration, 0);
 
   const sub =
@@ -69,7 +72,7 @@ export function ForYouPage() {
           <span className="stat-label">{t('tabRecent')}</span>
           <strong className="stat-value">{fmtDuration(totalMs / 1000, lang)}</strong>
           <span className="stat-foot">
-            {fmtNumber(appState.history.length, lang)} {t('recapPlays')}
+            {fmtNumber(events.length, lang)} {t('recapPlays')}
           </span>
         </div>
       </div>

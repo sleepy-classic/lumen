@@ -8,6 +8,7 @@ import type {
   AudioRejection,
   Badge,
   BinEntry,
+  CatalogTrackInput,
   CollectionName,
   CoverPalette,
   DailyMix,
@@ -585,6 +586,43 @@ export class Library {
   // -------------------------------------------------------------------------
   // Tracks and likes
   // -------------------------------------------------------------------------
+
+  /**
+   * Adds host-app catalog tracks (fixed ids, no stored audio) that are not in the library yet.
+   * Existing records are left untouched so likes and play stats survive catalog updates.
+   */
+  async ensureCatalogTracks(entries: readonly CatalogTrackInput[]): Promise<number> {
+    const idSet = new Set(this.tracks.map((track) => track.id));
+    const now = this.now();
+    const fresh: Track[] = [];
+    for (const entry of entries) {
+      const id = typeof entry.id === 'string' ? entry.id : '';
+      if (!id || idSet.has(id)) continue;
+      const addedAt =
+        typeof entry.addedAt === 'number' && Number.isFinite(entry.addedAt) ? entry.addedAt : now;
+      const track: Track = {
+        id,
+        title: (entry.title || 'Untitled').trim() || 'Untitled',
+        artist: (entry.artist || '').trim(),
+        album: (entry.album || '').trim(),
+        genre: (entry.genre || '').trim(),
+        year: typeof entry.year === 'number' ? entry.year : null,
+        durationSec: typeof entry.durationSec === 'number' && Number.isFinite(entry.durationSec) ? entry.durationSec : null,
+        explicit: entry.explicit === true,
+        addedAt,
+        likedAt: null,
+        source: 'placeholder',
+        audio: null,
+      };
+      idSet.add(id);
+      fresh.push(track);
+    }
+    if (fresh.length === 0) return 0;
+    await Promise.all(fresh.map((track) => this.backend.put('tracks', track)));
+    this.tracks.push(...fresh);
+    this.tracks.sort((a, b) => a.addedAt - b.addedAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    return fresh.length;
+  }
 
   getTrack(trackId: string): Track | undefined {
     const track = this.trackById(trackId);

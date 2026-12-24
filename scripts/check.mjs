@@ -51,102 +51,70 @@ const siteConfig = (await exists('site.config.json')) ? JSON.parse(await readFil
 const SITE_URL = (process.env.SITE_URL || siteConfig.url || 'https://lumen.buff.site').replace(/\/+$/, '');
 
 /* ------------------------------------------------------------------ themes */
-section('Themes and contrast');
+section('Design themes, tokens and contrast');
 
-const theme = await bundleTs('src/lib/theme.ts');
+const design = await bundleTs('src/features/design/themes.ts');
 const REQUIRED_TOKENS = [
-  '--bg-0', '--bg-1', '--bg-2', '--ink', '--ink-2', '--ink-3', '--accent', '--accent-ink', '--accent-deep',
-  '--accent-soft', '--glass-tint', '--glass-tint-thin', '--glass-tint-5', '--glass-hi', '--glass-hi-2', '--glass-lo',
-  '--glass-edge', '--glass-edge-soft', '--shadow-a', '--shadow-b', '--solid', '--solid-2', '--scrim', '--danger',
-  '--focus', '--track', '--art-1', '--art-2', '--art-3',
+  '--lu-bg', '--lu-surface', '--lu-surface-strong', '--lu-text', '--lu-text-muted', '--lu-accent', '--lu-accent-2',
+  '--lu-accent-3', '--lu-on-accent', '--lu-accent-text', '--lu-aura-1', '--lu-aura-2', '--lu-aura-3', '--lu-aura-4',
+  '--lu-border', '--lu-glass-hi', '--lu-glass-lo', '--lu-glass-inset', '--lu-glass-inset-strong', '--lu-edge-hi',
+  '--lu-edge-lo', '--lu-edge-shade', '--lu-sheen', '--lu-shadow', '--lu-shadow-soft', '--lu-focus', '--lu-selection',
+  '--lu-scrim', '--lu-track', '--lu-chip', '--lu-chip-hover', '--lu-danger', '--lu-success',
 ];
-const GLASS = [
-  ['1 (thin)', '--glass-tint-thin'],
-  ['2–4', '--glass-tint'],
-  ['5', '--glass-tint-5'],
-];
-const INKS = ['--ink', '--ink-2', '--ink-3', '--accent-deep', '--danger'];
-const hexOf = (rgb) => '#' + rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
-
 {
-  const ids = theme.THEMES.map((t) => t.id);
-  check('Five themes exist: Midnight, Ember, Mint, Ice, Sunset', ids.length === 5 && ['midnight', 'ember', 'mint', 'ice', 'sunset'].every((id) => ids.includes(id)), ids.join(', '));
-  check('Themes cover both dark and light modes', theme.THEMES.some((t) => t.mode === 'dark') && theme.THEMES.some((t) => t.mode === 'light'), theme.THEMES.map((t) => `${t.id}:${t.mode}`).join(' '));
+  const ids = design.THEMES.map((t) => t.id);
+  check('Five design themes exist: Solar, Tide, Bloom, Grove, Iris', ids.length === 5 && ['solar', 'tide', 'bloom', 'grove', 'iris'].every((id) => ids.includes(id)), ids.join(', '));
+  check('Every design theme covers dark and light modes', design.THEMES.every((t) => Boolean(t.modes?.dark) && Boolean(t.modes?.light)), design.THEMES.map((t) => `${t.id}:${Object.keys(t.modes).join('/')}`).join(' '));
 }
 
 let worstOverall = { ratio: 99 };
-for (const t of theme.THEMES) {
-  const v = t.vars;
-  const missing = REQUIRED_TOKENS.filter((k) => !v[k]);
-  check(`Theme ${t.id}: all design tokens defined`, missing.length === 0, missing.length ? `missing ${missing.join(', ')}` : `${Object.keys(v).length} tokens`);
-
-  const probe = t.probe;
-  const darkCover = ['#0b0d12', '#000000', '#ffffff'];
-  const rows = [];
-  let worst = { ratio: 99 };
-  for (const [label, key] of GLASS) {
-    // Light glass 1–4 only sits over the light living background; level 5 (sheets)
-    // and every dark glass level are also tested over bright or dark cover art.
-    const bds = t.mode === 'light' && label !== '5' ? probe : [...probe, ...darkCover];
-    for (const bd of bds) {
-      const comp = theme.composite(theme.parseColor(v[key]), theme.hexToRgb(bd));
-      for (const ink of INKS) {
-        const c = theme.contrast(theme.hexToRgb(v[ink]), comp);
-        if (c < worst.ratio) worst = { ratio: c, ink, where: `glass-${label} over ${bd}` };
-        if (c < 4.5) rows.push(`${ink} on glass-${label} over ${bd}: ${c.toFixed(2)}:1`);
-      }
-    }
+for (const t of design.THEMES) {
+  for (const mode of ['dark', 'light']) {
+    const resolved = design.resolveTheme({ themeId: t.id, mode, customAccent: null });
+    const tokens = design.tokensFromTheme(resolved);
+    const missing = REQUIRED_TOKENS.filter((k) => !tokens[k]);
+    const report = design.themeContrast(resolved);
+    const lowest = report.checks.reduce((a, c) => (c.ratio < a.ratio ? c : a), report.checks[0]);
+    check(`Theme ${t.id}/${mode}: all 33 --lu-* tokens defined`, missing.length === 0, missing.length ? `missing ${missing.join(', ')}` : `${Object.keys(tokens).length} tokens`);
+    check(
+      `Theme ${t.id}/${mode}: all 9 contrast pairs ≥ 4.5:1`,
+      report.passes && report.checks.every((c) => c.passes && c.ratio >= 4.5),
+      `body ${report.bodyRatio.toFixed(2)}:1, lowest ${lowest.ratio.toFixed(2)}:1 (${lowest.id})`,
+    );
+    if (lowest.ratio < worstOverall.ratio) worstOverall = { ratio: lowest.ratio, theme: t.id, mode, pair: lowest.id };
   }
-  for (const surf of ['--solid', '--solid-2']) {
-    for (const bd of [...probe, ...darkCover]) {
-      const comp = theme.composite(theme.parseColor(v[surf]), theme.hexToRgb(bd));
-      for (const ink of ['--ink', '--ink-2', '--ink-3', '--accent-deep']) {
-        const c = theme.contrast(theme.hexToRgb(v[ink]), comp);
-        if (c < 4.5) rows.push(`${ink} on ${surf} over ${bd}: ${c.toFixed(2)}:1`);
-      }
-    }
-  }
-  for (const bgKey of ['--bg-0', '--bg-1', '--bg-2']) {
-    for (const ink of INKS) {
-      for (const bd of ['#000000', '#ffffff']) {
-        const comp = theme.composite(theme.parseColor(v[bgKey]), theme.hexToRgb(bd));
-        const c = theme.contrast(theme.hexToRgb(v[ink]), comp);
-        if (c < 4.5) rows.push(`${ink} on ${bgKey} over ${bd}: ${c.toFixed(2)}:1`);
-      }
-    }
-  }
-  const ai = theme.contrast(theme.hexToRgb(v['--accent-ink']), theme.hexToRgb(v['--accent']));
-  if (ai < 4.5) rows.push(`accent-ink on accent: ${ai.toFixed(2)}:1`);
-  check(
-    `Theme ${t.id}: text on glass, solid and background surfaces ≥ 4.5:1`,
-    rows.length === 0 && ai >= 4.5,
-    rows.length ? rows.slice(0, 3).join(' | ') + (rows.length > 3 ? ` (+${rows.length - 3})` : '') : `worst ${worst.ratio.toFixed(2)}:1 (${worst.ink} on ${worst.where}); accent ${ai.toFixed(2)}:1`,
-  );
-  if (worst.ratio < worstOverall.ratio) worstOverall = worst;
 }
 
 {
-  const CUSTOM = ['#ff7a59', '#ffd400', '#8a2be2', '#00ffcc', '#ff0055', '#3a7bd5', '#ffffff', '#000000', '#777777', '#e91e63', '#4caf50'];
+  const ACCEPTED = ['#ff7a59', '#ffd400', '#8a2be2', '#00ffcc', '#ff0055', '#3a7bd5', '#ffffff', '#000000', '#e91e63', '#4caf50', '#3366cc', '#0d8a84'];
+  const REJECTED = ['#777777'];
   const bad = [];
   let worst = 99;
-  for (const t of theme.THEMES) {
-    for (const hex of CUSTOM) {
-      const derived = theme.deriveAccent(hex, t.mode);
-      const ai = theme.contrast(theme.hexToRgb(derived['--accent-ink']), theme.hexToRgb(derived['--accent']));
-      if (ai < 4.5) bad.push(`${t.id}/${hex}: accent button ${ai.toFixed(2)}:1`);
-      worst = Math.min(worst, ai);
-      for (const [label, key] of GLASS) {
-        const bds = t.mode === 'light' && label !== '5' ? t.probe : [...t.probe, '#0b0d12', '#000000', '#ffffff'];
-        for (const bd of bds) {
-          const comp = theme.composite(theme.parseColor(t.vars[key]), theme.hexToRgb(bd));
-          const c = theme.contrast(theme.hexToRgb(derived['--accent-deep']), comp);
-          worst = Math.min(worst, c);
-          if (c < 4.5) bad.push(`${t.id}/${hex}: accent text on glass-${label} over ${bd} ${c.toFixed(2)}:1`);
-        }
+  for (const t of design.THEMES) {
+    for (const mode of ['dark', 'light']) {
+      for (const hex of ACCEPTED) {
+        const report = design.themeContrast(design.resolveTheme({ themeId: t.id, mode, customAccent: hex }));
+        const min = report.checks.reduce((m, c) => Math.min(m, c.ratio), 99);
+        if (!report.passes || min < 4.5) bad.push(`${t.id}/${mode}/${hex}: min ${min.toFixed(2)}:1`);
+        worst = Math.min(worst, min);
+      }
+      for (const hex of REJECTED) {
+        const report = design.themeContrast(design.resolveTheme({ themeId: t.id, mode, customAccent: hex }));
+        if (report.passes) bad.push(`${t.id}/${mode}/${hex}: low-contrast accent was not rejected`);
       }
     }
   }
-  check('Custom accent colours stay ≥ 4.5:1 on every theme and glass level', bad.length === 0, bad.length ? bad.slice(0, 3).join(' | ') + ` (+${bad.length - 3})` : `tested ${CUSTOM.length} colours × ${theme.THEMES.length} themes, worst ${worst.toFixed(2)}:1`);
+  check('Custom accent contrast gate accepts readable colours and rejects low-contrast ones on every theme and mode', bad.length === 0, bad.length ? bad.slice(0, 3).join(' | ') + ` (+${bad.length - 3})` : `${ACCEPTED.length} accepted (worst ${worst.toFixed(2)}:1), ${REJECTED.length} rejected × ${design.THEMES.length} themes × 2 modes`);
+}
+
+{
+  const appCss = await readFile(rel('src/styles/app.css'), 'utf8');
+  const mainSrc = await readFile(rel('src/main.tsx'), 'utf8');
+  const mapped = ['--bg-0: var(--lu-bg)', '--ink: var(--lu-text)', '--accent: var(--lu-accent)', '--focus: var(--lu-focus)', '--lm-player-bg: var(--lu-bg)'];
+  check('Single theme token source: shell tokens map onto --lu-* and --lm-player-* onto the same set', mapped.every((m) => appCss.includes(m)) && !/--bg-0:\s*#05081a/.test(appCss), 'app.css maps shell + player variables to --lu-*');
+  check('Old shell theme engine and theme data are removed', !(await exists('src/lib/theme.ts')) && !(await exists('src/data/themes.json')) && !/themes\.json/.test(mainSrc), 'src/lib/theme.ts and src/data/themes.json absent');
+  const imports = ['features/design/styles/base.css', 'features/design/styles/widgets.css', 'features/design/styles/screens.css', 'features/player/player.css'];
+  check('Player and design stylesheets are imported once each', imports.every((p) => mainSrc.split(p).length - 1 === 1), imports.map((p) => p.split('/').pop()).join(', '));
 }
 
 /* -------------------------------------------------------------------- i18n */
@@ -166,6 +134,7 @@ function dictKeys(name) {
   const missingEn = de.filter((k) => !en.includes(k));
   check('English and German dictionaries have the same keys', missingDe.length === 0 && missingEn.length === 0, `${en.length} keys each${missingDe.length ? `; missing de: ${missingDe.slice(0, 5).join(', ')}` : ''}${missingEn.length ? `; missing en: ${missingEn.slice(0, 5).join(', ')}` : ''}`);
   const enSet = new Set(en);
+  // Feature modules keep their own dictionaries; only shell files use src/lib/i18n.ts.
   const srcFiles = (await walk(rel('src'))).filter((f) => /\.(tsx?|ts)$/.test(f) && !f.endsWith('i18n.ts') && !f.startsWith('features/'));
   const used = new Set();
   for (const f of srcFiles) {
@@ -192,8 +161,7 @@ section('Content rules');
 const EMOJI = /\p{Extended_Pictographic}|\uFE0F|\u200D/u;
 {
   const scanFiles = [];
-  const BINARY = /\.(png|jpe?g|webp|gif|ico|woff2?|ttf|otf|mp3|zip|pdf)$/i;
-  for (const f of await walk(rel('src'))) if (!BINARY.test(f)) scanFiles.push(path.join('src', f));
+  for (const f of await walk(rel('src'))) scanFiles.push(path.join('src', f));
   for (const f of ['index.html', 'public/boot.js', 'public/manifest.webmanifest', 'public/robots.txt', 'public/sitemap.xml', 'worker/site-worker.js']) {
     if (await exists(f)) scanFiles.push(f);
   }
@@ -222,7 +190,7 @@ const EMOJI = /\p{Extended_Pictographic}|\uFE0F|\u200D/u;
   }
   const stack = await readFile(rel('src/styles/app.css'), 'utf8');
   check('No external font or stylesheet requests', hits.length === 0, hits.length ? hits.join(', ') : 'system font stacks only');
-  check('Display and body font stacks are local system fonts', /--font-display:[^;]*(Avenir Next|SF Pro Display|system-ui|sans-serif)/.test(stack) && /--font-body:[^;]*(system-ui|-apple-system|sans-serif)/.test(stack), 'Avenir Next / SF Pro / system-ui fallbacks');
+  check('Display and body font stacks are local system fonts', /--font-display:[^;]*(ui-serif|Georgia|serif)/.test(stack) && /--font-body:[^;]*(ui-sans-serif|system-ui|-apple-system|sans-serif)/.test(stack), 'ui-serif serif display / ui-sans-serif system body');
 }
 
 {

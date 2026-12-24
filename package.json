@@ -13,7 +13,12 @@
     "check": "node scripts/check.mjs",
     "check:e2e": "node scripts/e2e.mjs",
     "check:live": "node scripts/live.mjs",
-    "check:streams": "node scripts/verify-streams.mjs"
+    "check:streams": "node scripts/verify-streams.mjs",
+    "test:player": "bun test tests/player",
+    "test:library": "node --test \"tests/library/*.test.ts\"",
+    "test:discover": "node --test \"tests/discover/*.test.ts\"",
+    "test:design": "node --test \"tests/design/*.test.ts\"",
+    "test:modules": "npm run test:player && npm run test:library && npm run test:discover && npm run test:design"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -23,6 +28,8 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "bun-types": "^1.5.0",
+    "happy-dom": "^21.0.4",
     "playwright": "^1.66.1",
     "sharp": "^0.35.6",
     "typescript": "^7.1.2",

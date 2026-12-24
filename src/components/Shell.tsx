@@ -2,13 +2,14 @@ import { Link } from './Link';
 import { Icon, Logo, type IconName } from './Icon';
 import { useT } from '../lib/i18n';
 import { useStore } from '../lib/store';
+import { likedCount, useLibraryVersion } from '../lib/library';
 import { useRoute } from '../lib/router';
 import { PlayerBar } from './PlayerBar';
 import { catalogStats } from '../lib/catalog';
 
 const TABS: Array<{ to: string; key: string; icon: IconName; match: (p: string) => boolean }> = [
   { to: '/', key: 'navHome', icon: 'home', match: (p) => p === '/' || p.startsWith('/mix/') || p.startsWith('/album/') || p.startsWith('/artist/') || p.startsWith('/playlist/') },
-  { to: '/search', key: 'navSearch', icon: 'search', match: (p) => p === '/search' },
+  { to: '/search', key: 'navSearch', icon: 'search', match: (p) => p === '/search' || p.startsWith('/discover') },
   { to: '/library', key: 'navLibrary', icon: 'library', match: (p) => p === '/library' || p === '/recap' },
   { to: '/for-you', key: 'navForYou', icon: 'sparkles', match: (p) => p === '/for-you' },
 ];
@@ -52,10 +53,13 @@ export function Dock() {
 export function Rail() {
   const { t } = useT();
   const path = useRoute().path;
-  const counts = useStore((s) => `${s.likes.length}/${s.pinned.length}`);
+  useLibraryVersion();
+  const pinnedCount = useStore((s) => s.pinned.length);
+  const counts = `${likedCount()}/${pinnedCount}`;
   const items: Array<{ to: string; key: string; icon: IconName; active: boolean }> = [
     { to: '/', key: 'navHome', icon: 'home', active: path === '/' },
     { to: '/search', key: 'navSearch', icon: 'search', active: path === '/search' },
+    { to: '/discover', key: 'navDiscover', icon: 'disc', active: path.startsWith('/discover') },
     { to: '/library', key: 'navLibrary', icon: 'library', active: path === '/library' || path.startsWith('/playlist/') },
     { to: '/for-you', key: 'navForYou', icon: 'sparkles', active: path === '/for-you' },
     { to: '/recap', key: 'navRecap', icon: 'recap', active: path === '/recap' },

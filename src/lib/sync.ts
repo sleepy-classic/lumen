@@ -1,5 +1,6 @@
-import type { Playlist, Track } from './types';
+import type { Track } from './types';
 import * as store from './store';
+import { getSyncPlaylists, mergeRemotePlaylist, type SyncPlaylist } from './library';
 import { trackMap } from './catalog';
 
 /* Optional playlist sync through Supabase (email + password, anon key only).
@@ -109,32 +110,35 @@ interface RemoteRow {
   updated_at: string;
 }
 
-/** Pulls remote playlists and merges them with local ones (newest wins per id). */
-export async function pullPlaylists(): Promise<Playlist[]> {
+/** Pulls remote playlists and merges them into the on-device library (newest wins per id or name). */
+export async function pullPlaylists(): Promise<SyncPlaylist[]> {
   const s = loadSession();
   if (!s) throw new Error('signed-out');
   const res = await authedFetch(`/rest/v1/playlists?select=id,name,items,updated_at&user_id=eq.${encodeURIComponent(s.user.id)}`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const rows = (await res.json()) as RemoteRow[];
-  const local = store.getState().playlists;
-  const merged = new Map<string, Playlist>();
+  const local = getSyncPlaylists();
+  const merged = new Map<string, SyncPlaylist>();
   for (const p of local) merged.set(p.id, p);
   for (const r of rows) {
-    const remote: Playlist = {
+    const updatedAt = Date.parse(r.updated_at) || Date.now();
+    const remote: SyncPlaylist = {
       id: r.id,
       name: r.name,
       trackIds: (r.items || []).map((i) => i.id),
-      createdAt: Date.parse(r.updated_at) || Date.now(),
-      updatedAt: Date.parse(r.updated_at) || Date.now(),
+      createdAt: updatedAt,
+      updatedAt,
     };
     (r.items || []).forEach((i) => {
       if (i.t) store.cacheTrack(i.t);
     });
-    const mine = merged.get(r.id);
-    if (!mine || remote.updatedAt > mine.updatedAt) merged.set(r.id, remote);
+    const mine = merged.get(r.id) || local.find((p) => p.name === r.name);
+    if (!mine || remote.updatedAt > mine.updatedAt) {
+      merged.set(r.id, remote);
+      await mergeRemotePlaylist(remote);
+    }
   }
   const list = [...merged.values()].sort((a, b) => b.updatedAt - a.updatedAt);
-  store.replacePlaylists(list);
   store.setSync({ ...store.getState().sync, email: s.user.email, userId: s.user.id, lastSync: Date.now() });
   return list;
 }
@@ -143,7 +147,7 @@ export async function pullPlaylists(): Promise<Playlist[]> {
 export async function pushPlaylists(): Promise<void> {
   const s = loadSession();
   if (!s) throw new Error('signed-out');
-  const playlists = store.getState().playlists;
+  const playlists = getSyncPlaylists();
   const rows = playlists.map((p) => ({
     id: p.id,
     user_id: s.user.id,

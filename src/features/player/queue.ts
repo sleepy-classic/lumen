@@ -55,6 +55,63 @@ export class PlayQueue {
     return this.order[this.pos] ?? -1;
   }
 
+  /** Position of the current track in the play order. */
+  get currentOrderPosition(): number {
+    return this.pos;
+  }
+
+  /** Tracks in natural order (copies of the list, not the live array). */
+  get naturalTracks(): Track[] {
+    return [...this.tracks];
+  }
+
+  /** Natural track indexes in play order. */
+  get orderIndices(): number[] {
+    return [...this.order];
+  }
+
+  /** Adds a track after the current entry (next) or at the end of the play order. */
+  insert(track: Track, next = false): QueueEntry | null {
+    if (this.tracks.length === 0) {
+      this.setTracks([track], 0);
+      return this.peekCurrent();
+    }
+    const index = this.tracks.length;
+    this.tracks.push(track);
+    const target = next ? Math.min(this.order.length, this.pos + 1) : this.order.length;
+    this.order.splice(target, 0, index);
+    if (target <= this.pos) this.pos += 1;
+    return this.peekCurrent();
+  }
+
+  /** Removes the entry at a play-order position (never the current track). */
+  removeAt(orderPosition: number): boolean {
+    if (!Number.isInteger(orderPosition) || orderPosition < 0 || orderPosition >= this.order.length) return false;
+    if (orderPosition === this.pos) return false;
+    const removed = this.order[orderPosition];
+    this.order.splice(orderPosition, 1);
+    if (orderPosition < this.pos) this.pos -= 1;
+    this.tracks.splice(removed, 1);
+    for (let i = 0; i < this.order.length; i += 1) {
+      if (this.order[i] > removed) this.order[i] -= 1;
+    }
+    return true;
+  }
+
+  /** Moves to a play-order position without changing the order. */
+  jumpTo(orderPosition: number): QueueEntry | null {
+    if (!Number.isInteger(orderPosition) || orderPosition < 0 || orderPosition >= this.order.length) return null;
+    this.pos = orderPosition;
+    return this.peekCurrent();
+  }
+
+  private peekCurrent(): QueueEntry | null {
+    const index = this.order[this.pos];
+    const track = index === undefined ? undefined : this.tracks[index];
+    if (!track) return null;
+    return { track, index, orderPosition: this.pos, wrapped: false, same: false };
+  }
+
   get current(): Track | null {
     const index = this.currentIndex;
     return index >= 0 ? this.tracks[index] ?? null : null;

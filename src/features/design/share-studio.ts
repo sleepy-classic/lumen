@@ -16,6 +16,7 @@ import {
   type ShareFormatId,
   type ShareKind,
 } from './share.ts';
+import type { DemoData } from './data.ts';
 import type { MessageKey } from './i18n.ts';
 
 export interface ShareStudioView {
@@ -42,7 +43,7 @@ export function triggerDownload(blob: Blob, filename: string, doc: Document | nu
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-export function mountShareStudio(el: HTMLElement, area: DesignArea): ShareStudioView {
+export function mountShareStudio(el: HTMLElement, area: DesignArea, data?: DemoData): ShareStudioView {
   el.classList.add('lu-app', 'lu-share-root');
   let kind: ShareKind = 'lyric';
   let format: ShareFormatId = 'story';
@@ -55,7 +56,7 @@ export function mountShareStudio(el: HTMLElement, area: DesignArea): ShareStudio
       renderShareToCanvas(canvas, {
         format,
         theme: area.resolved,
-        content: buildShareCardContent(kind, area.language),
+        content: buildShareCardContent(kind, area.language, data),
       });
     } catch {
       /* A missing 2D context leaves the empty frame; the download reports the error. */

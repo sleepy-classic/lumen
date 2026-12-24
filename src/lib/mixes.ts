@@ -1,5 +1,6 @@
 import { mixes, trackMap, tracks } from './catalog';
-import type { AppState, Track } from './types';
+import type { Track } from './types';
+import type { PlayEvent } from '../features/library';
 
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -12,8 +13,8 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-function trackOf(state: AppState, id: string): Track | undefined {
-  return trackMap.get(id) || state.trackCache[id];
+function trackOf(id: string, cache: Record<string, Track>): Track | undefined {
+  return trackMap.get(id) || cache[id];
 }
 
 export interface ForYouResult {
@@ -23,20 +24,20 @@ export interface ForYouResult {
   reason: 'history' | 'fresh';
 }
 
-/** Builds the For You mix from the listening history stored on this device. */
-export function buildForYou(state: AppState): ForYouResult {
+/** Builds the For You mix from the library play history stored on this device. */
+export function buildForYou(events: PlayEvent[], likedIds: Iterable<string>, cache: Record<string, Track>): ForYouResult {
   const genreMs = new Map<string, number>();
   const artistMs = new Map<string, number>();
   const played = new Set<string>();
-  for (const e of state.history) {
+  for (const e of events) {
     played.add(e.trackId);
-    const t = trackOf(state, e.trackId);
+    const t = trackOf(e.trackId, cache);
     if (!t) continue;
-    const ms = Math.max(e.ms, 1000);
+    const ms = Math.max(e.msPlayed, 1000);
     genreMs.set(t.genre, (genreMs.get(t.genre) || 0) + ms);
     artistMs.set(t.artist, (artistMs.get(t.artist) || 0) + ms);
   }
-  if (!state.history.length || !genreMs.size) {
+  if (!events.length || !genreMs.size) {
     const out: string[] = [];
     const lists = mixes.map((m) => [...m.trackIds]);
     let i = 0;
@@ -54,7 +55,7 @@ export function buildForYou(state: AppState): ForYouResult {
   const topArtist = [...artistMs.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
   const now = new Date();
   const rand = mulberry32(now.getFullYear() * 372 + now.getMonth() * 31 + now.getDate() + 7);
-  const liked = new Set(state.likes);
+  const liked = new Set(likedIds);
   const scored = tracks
     .map((t) => {
       let s = rand() * 2.2;
@@ -98,19 +99,21 @@ export interface RecapData {
   hasData: boolean;
 }
 
-export function buildRecap(state: AppState): RecapData {
+export function buildRecap(events: PlayEvent[], cache: Record<string, Track>): RecapData {
   const now = new Date();
   const currentYear = now.getFullYear();
   const years = new Map<number, number>();
-  for (const e of state.history) {
-    const y = new Date(e.at).getFullYear();
-    years.set(y, (years.get(y) || 0) + Math.max(e.ms, 0));
+  for (const e of events) {
+    const y = new Date(e.startedAt).getFullYear();
+    years.set(y, (years.get(y) || 0) + Math.max(e.msPlayed, 0));
   }
   let year = currentYear;
   if (!years.has(currentYear) && years.size) {
     year = [...years.entries()].sort((a, b) => b[1] - a[1])[0][0];
   }
-  const events = state.history.filter((e) => new Date(e.at).getFullYear() === year);
+  const inYear = events
+    .filter((e) => new Date(e.startedAt).getFullYear() === year)
+    .sort((a, b) => a.startedAt - b.startedAt);
   const byTrack = new Map<string, { ms: number; plays: number }>();
   const byArtist = new Map<string, { ms: number; ids: Set<string> }>();
   const byGenre = new Map<string, number>();
@@ -118,14 +121,14 @@ export function buildRecap(state: AppState): RecapData {
   let totalMs = 0;
   let plays = 0;
   let firstTrack: Track | undefined;
-  for (const e of events) {
-    const t = trackOf(state, e.trackId);
-    const ms = Math.max(0, e.ms);
+  for (const e of inYear) {
+    const t = trackOf(e.trackId, cache);
+    const ms = Math.max(0, e.msPlayed);
     totalMs += ms;
-    byMonth[new Date(e.at).getMonth()] += ms;
-    if (!firstTrack) firstTrack = t;
+    byMonth[new Date(e.startedAt).getMonth()] += ms;
+    if (!firstTrack && t) firstTrack = t;
     if (!t) continue;
-    if (ms > 1000) plays += 1;
+    plays += 1;
     const pt = byTrack.get(t.id) || { ms: 0, plays: 0 };
     pt.ms += ms;
     pt.plays += 1;
@@ -137,7 +140,7 @@ export function buildRecap(state: AppState): RecapData {
     byGenre.set(t.genre, (byGenre.get(t.genre) || 0) + ms);
   }
   const topTracks = [...byTrack.entries()]
-    .map(([id, v]) => ({ track: trackOf(state, id), ms: v.ms, plays: v.plays }))
+    .map(([id, v]) => ({ track: trackOf(id, cache), ms: v.ms, plays: v.plays }))
     .filter((x): x is { track: Track; ms: number; plays: number } => Boolean(x.track))
     .sort((a, b) => b.ms - a.ms)
     .slice(0, 5);
@@ -156,7 +159,7 @@ export function buildRecap(state: AppState): RecapData {
   else if (['Beats', 'Jazz', 'Downtempo', 'Trip-Hop'].includes(g)) personality = 'groove';
   else if (['Live', 'Rock'].includes(g)) personality = 'stage';
   else if (['Ambient', 'Eclectic'].includes(g)) personality = 'cloud';
-  return { year, totalMs, plays, topTracks, topArtists, topGenres, byMonth, firstTrack, personality, hasData: events.length > 0 };
+  return { year, totalMs, plays, topTracks, topArtists, topGenres, byMonth, firstTrack, personality, hasData: inYear.length > 0 };
 }
 
 export interface SearchHit {

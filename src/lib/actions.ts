@@ -1,5 +1,6 @@
 import * as store from './store';
 import { player } from './player';
+import { toggleLike } from './library';
 import { showToast } from './ui';
 import { translate } from './i18n';
 import { offlineSupported, pinTrack, unpinTrack } from './offline';
@@ -32,10 +33,15 @@ export async function togglePin(track: Track): Promise<boolean> {
   }
 }
 
-export function toggleLikeWithToast(track: Track): boolean {
-  const liked = store.toggleLike(track);
-  say(liked ? 'toastLiked' : 'toastUnliked');
-  return liked;
+export async function toggleLikeWithToast(track: Track): Promise<boolean> {
+  try {
+    const liked = await toggleLike(track);
+    say(liked ? 'toastLiked' : 'toastUnliked');
+    return liked;
+  } catch {
+    say('toastGenericError');
+    return false;
+  }
 }
 
 export function playNext(track: Track): void {

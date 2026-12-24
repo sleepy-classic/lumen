@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sleepy-classic.github.io/lumen/sitemap.xml
+Sitemap: https://lumen-fq3u1u.freebuff.site/sitemap.xml

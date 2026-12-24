@@ -1,137 +1,87 @@
-import { useMemo } from 'react';
-import { Link } from '../components/Link';
-import { Icon } from '../components/Icon';
-import { Art } from '../components/Art';
-import { MixCard, SectionHead } from '../components/Cards';
-import { TrackRow } from '../components/TrackRow';
+import { useEffect, useMemo, useRef } from 'react';
+import { mountHomeScreen, type HomeView } from '../features/design/home.ts';
+import { mountWidgetBoard, type WidgetBoard } from '../features/design/widgets.ts';
+import { getDesignArea, setActiveBoard, useDesignVersion } from '../lib/design';
+import { buildDesignData } from '../lib/design-data';
+import { syncDesignBoard } from '../lib/design-events';
 import { useT } from '../lib/i18n';
+import * as library from '../lib/library';
+import { player, usePlayer } from '../lib/player';
 import * as store from '../lib/store';
-import { player } from '../lib/player';
-import { albums, albumTracks, genres, mixes, tracks, type MixDef } from '../lib/catalog';
-import { buildForYou } from '../lib/mixes';
-import { fmtDate, greetingKey } from '../lib/format';
-import type { Track } from '../lib/types';
 
-const HERO_PALETTE: [string, string, string] = ['#ffd27d', '#ff8a66', '#7c8cff'];
+/* Home is the design area's home screen: five reorderable shelves built from
+   the real catalog and library, plus the twelve glass widgets. Playback,
+   sleeps, shuffle and navigation are driven by the lumen:* events wired in
+   design-events.ts; the shell's player remains the only player. */
 
 export function Home() {
-  const { t, lang } = useT();
-  const appState = store.useStore((s) => s);
-  const forYou = useMemo(() => buildForYou(appState), [appState.history, appState.trackCache, appState.likes]);
-  const recent = useMemo(() => store.recentlyPlayed(5), [appState.history, appState.trackCache]);
-  const fresh = useMemo<Track[]>(() => {
-    const sorted = [...albums].sort((a, b) => (b.year || 0) - (a.year || 0) || b.duration - a.duration);
-    const out: Track[] = [];
-    for (const a of sorted) {
-      const first = albumTracks.get(a.id)?.[0];
-      if (first && !out.some((x) => x.genre === first.genre)) out.push(first);
-      if (out.length >= 6) break;
-    }
-    return out;
-  }, []);
+  const { t } = useT();
+  const version = library.useLibraryVersion();
+  const cache = store.useStore((s) => s.trackCache);
+  const designVersion = useDesignVersion();
+  const snap = usePlayer((s) => s);
+  const homeRef = useRef<HTMLDivElement>(null);
+  const widgetsRef = useRef<HTMLDivElement>(null);
 
-  const forYouTracks = forYou.trackIds.map((id) => store.resolveTrack(id)).filter((x): x is Track => Boolean(x));
-  const recentIds = recent.map((x) => x.id);
-  const freshIds = fresh.map((x) => x.id);
-  const greeting = t('greeting' + greetingKey(new Date().getHours()).replace(/^./, (c) => c.toUpperCase()));
-  const dateStr = fmtDate(Date.now(), lang, { weekday: 'long', day: 'numeric', month: 'long' });
-  const heroSub =
-    forYou.reason === 'fresh'
-      ? t('homeForYouSubFresh')
-      : forYou.topArtist && forYou.topGenre
-        ? t('forYouBoth', { genre: forYou.topGenre, artist: forYou.topArtist })
-        : forYou.topGenre
-          ? t('homeForYouSubGenre', { genre: forYou.topGenre })
-          : t('homeForYouSubArtist', { artist: forYou.topArtist || '' });
+  const data = useMemo(() => buildDesignData(), [version, cache, designVersion]);
 
-  const mixCards: MixDef[] = mixes;
+  /* Home shelves: remount when the adapted data changes (library or language). */
+  useEffect(() => {
+    const el = homeRef.current;
+    if (!el) return;
+    const view: HomeView = mountHomeScreen(el, getDesignArea(), data);
+    return () => view.destroy();
+  }, [data]);
+
+  /* Widget board: keep one live board registered for lumen:* events. */
+  useEffect(() => {
+    const el = widgetsRef.current;
+    if (!el) return;
+    const current = player.getSnapshot();
+    const bootTrack = current.currentId && data.tracks[current.currentId] ? current.currentId : data.songOfDayId;
+    const dur = player.getDuration() || data.tracks[bootTrack]?.duration || 1;
+    const board: WidgetBoard = mountWidgetBoard(el, getDesignArea(), {
+      data,
+      player: {
+        trackId: bootTrack,
+        playing: current.playing,
+        progress: current.currentId && data.tracks[current.currentId] ? Math.max(0, Math.min(1, player.getPosition() / dur)) : 0,
+        liked: library.isLiked(current.currentId ?? bootTrack),
+      },
+    });
+    setActiveBoard(board);
+    syncDesignBoard();
+    return () => {
+      setActiveBoard(null);
+      board.destroy();
+    };
+  }, [data]);
+
+  /* Feed the authoritative player state into the widgets when tracks or play state change. */
+  useEffect(() => {
+    syncDesignBoard();
+  }, [snap, data, version]);
+
+  /* Smooth progress ticks for the now-playing and lock-screen widgets. */
+  useEffect(() => {
+    const timer = window.setInterval(syncDesignBoard, 1000);
+    return () => window.clearInterval(timer);
+  }, [data, version]);
 
   return (
-    <div className="page page-home">
-      <header className="hello">
-        <p className="hello-date">{dateStr}</p>
-        <h1 className="hello-title">{greeting}</h1>
-      </header>
-
-      <section className="hero glass glass-3" aria-labelledby="hero-title">
-        <div className="hero-art" aria-hidden="true">
-          <Art seed="for-you" palette={HERO_PALETTE} variant="orb" eager />
-        </div>
-        <div className="hero-copy">
-          <p className="hero-kicker">{t('homeYourMix')}</p>
-          <h2 id="hero-title" className="hero-title">
-            {t('forYouTitle')}
-          </h2>
-          <p className="hero-sub">{heroSub}</p>
-          <div className="hero-actions">
-            <button type="button" className="btn btn-primary" onClick={() => player.playContext(forYou.trackIds, 0, 'foryou', '')} disabled={!forYouTracks.length}>
-              <Icon name="play" size={18} />
-              <span>{t('play')}</span>
-            </button>
-            <Link to="/for-you" className="btn btn-quiet">
-              {t('homeOpenMix')}
-            </Link>
+    <div className="page page-home design-home">
+      <div ref={homeRef} />
+      <section className="section home-widgets" aria-labelledby="home-widgets-title">
+        <div className="section-head">
+          <div>
+            <h2 className="section-title" id="home-widgets-title">
+              {t('designWidgetsTitle')}
+            </h2>
+            <p className="section-sub">{t('designWidgetsSub')}</p>
           </div>
         </div>
+        <div ref={widgetsRef} />
       </section>
-
-      <section className="section" aria-labelledby="mixes-title">
-        <SectionHead title={t('homeMixes')} sub={t('homeMixesSub')} />
-        <div className="hscroll" aria-label={t('homeMixes')}>
-          {mixCards.map((m) => (
-            <div className="hscroll-item" key={m.id}>
-              <MixCard mix={m} />
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {recent.length > 0 && (
-        <section className="section" aria-labelledby="recent-title">
-          <SectionHead
-            title={t('homeJumpBack')}
-            action={
-              <Link to="/library?tab=recent" className="text-link">
-                {t('tabRecent')}
-                <Icon name="chevronRight" size={16} />
-              </Link>
-            }
-          />
-          <ul className="list-card glass glass-2">
-            {recent.map((tr) => (
-              <TrackRow key={tr.id} track={tr} ids={recentIds} source="recent" />
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className="section" aria-labelledby="fresh-title">
-        <SectionHead title={t('homeFresh')} sub={`${tracks.length} ${t('homeStatTracks')} · ${albums.length} ${t('homeStatAlbums')}`} />
-        <ul className="list-card glass glass-2">
-          {fresh.map((tr) => (
-            <TrackRow key={tr.id} track={tr} ids={freshIds} source="catalog" />
-          ))}
-        </ul>
-      </section>
-
-      <section className="section" aria-labelledby="genres-title">
-        <SectionHead title={t('homeGenres')} />
-        <div className="chip-row">
-          {genres.map((g) => (
-            <Link key={g} to={`/search?q=${encodeURIComponent(g)}`} className="pill glass glass-1">
-              {g}
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <footer className="credit glass glass-1">
-        <p>{t('homeCredit')}</p>
-        <Link to="/settings" className="text-link">
-          {t('homeCreditLink')}
-          <Icon name="chevronRight" size={15} />
-        </Link>
-      </footer>
     </div>
   );
 }

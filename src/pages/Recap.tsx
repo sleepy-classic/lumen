@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Link } from '../components/Link';
 import { Icon } from '../components/Icon';
 import { Art } from '../components/Art';
@@ -6,10 +6,14 @@ import { EmptyState } from '../components/Cards';
 import { TrackRow } from '../components/TrackRow';
 import { useT } from '../lib/i18n';
 import * as store from '../lib/store';
+import * as library from '../lib/library';
 import { player } from '../lib/player';
 import { artPalette } from '../lib/catalog';
 import { buildRecap } from '../lib/mixes';
 import { fmtDate, fmtDuration, fmtMonth, fmtNumber } from '../lib/format';
+import { getDesignArea, useDesignVersion } from '../lib/design';
+import { buildDesignData } from '../lib/design-data';
+import type { ShareStudioView } from '../features/design/share-studio.ts';
 
 const PERSONALITY: Record<string, string> = {
   quiet: 'recapPersQuiet',
@@ -26,8 +30,36 @@ function topIds(recap: ReturnType<typeof buildRecap>): string[] {
 
 export function RecapPage() {
   const { t, lang } = useT();
-  const appState = store.useStore((s) => s);
-  const recap = useMemo(() => buildRecap(appState), [appState.history, appState.trackCache]);
+  const version = library.useLibraryVersion();
+  const cache = store.useStore((s) => s.trackCache);
+  const designVersion = useDesignVersion();
+  const shareRef = useRef<HTMLDivElement>(null);
+  const shareData = useMemo(() => buildDesignData(), [version, cache, designVersion]);
+  const events = useMemo(() => library.getPlayEvents(), [version]);
+
+  /* Share studio: lyric and recap cards drawn in the product's own themes. */
+  useEffect(() => {
+    const el = shareRef.current;
+    if (!el) return;
+    let view: ShareStudioView | null = null;
+    let cancelled = false;
+    import('../features/design/share-studio.ts').then(({ mountShareStudio }) => {
+      if (cancelled) return;
+      view = mountShareStudio(el, getDesignArea(), shareData);
+    });
+    return () => {
+      cancelled = true;
+      view?.destroy();
+    };
+  }, [shareData]);
+  const recap = useMemo(() => buildRecap(events, cache), [events, cache]);
+  const firstAt = useMemo(() => {
+    if (!recap.firstTrack) return Date.now();
+    const first = events
+      .filter((e) => e.trackId === recap.firstTrack!.id)
+      .sort((a, b) => a.startedAt - b.startedAt)[0];
+    return first?.startedAt ?? Date.now();
+  }, [events, recap.firstTrack]);
 
   if (!recap.hasData) {
     return (
@@ -47,6 +79,9 @@ export function RecapPage() {
             </Link>
           }
         />
+        <section className="section recap-share" aria-label={t('shareStudio')}>
+          <div ref={shareRef} />
+        </section>
       </div>
     );
   }
@@ -162,12 +197,16 @@ export function RecapPage() {
               <strong>{recap.firstTrack.title}</strong>
               <span>{recap.firstTrack.artist}</span>
               <span className="first-play-date">
-                {fmtDate(recap.firstTrack ? (appState.history.find((e) => e.trackId === recap.firstTrack!.id)?.at ?? Date.now()) : Date.now(), lang, { day: 'numeric', month: 'long', year: 'numeric' })}
+                {fmtDate(firstAt, lang, { day: 'numeric', month: 'long', year: 'numeric' })}
               </span>
             </div>
           </div>
         </section>
       )}
+
+      <section className="section recap-share" aria-label={t('shareStudio')}>
+        <div ref={shareRef} />
+      </section>
 
       <p className="section-foot center">{t('recapShareNote')}</p>
     </div>

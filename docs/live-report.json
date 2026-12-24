@@ -1,72 +1,79 @@
 {
-  "ranAt": "2026-12-24T11:02:14.061Z",
+  "ranAt": "2026-12-24T14:02:17.703Z",
   "url": "https://lumen-fq3u1u.freebuff.site",
   "throttled": {
-    "lcp": 1148,
-    "lcpEl": "h1.boot-title",
-    "fcp": 1148,
-    "cls": 0,
-    "shifts": [],
-    "inp": 160,
+    "lcp": 2332,
+    "lcpEl": "h1.lu-greeting__title",
+    "fcp": 828,
+    "cls": 0.0848,
+    "shifts": [
+      {
+        "value": 0.0848,
+        "at": 2250
+      }
+    ],
+    "inp": 192,
     "interactions": 9,
     "eventDurations": [
-      160,
-      160,
-      160,
-      152,
-      152,
-      152,
-      104,
-      104,
-      104
+      96,
+      96,
+      96,
+      192,
+      192,
+      192,
+      192,
+      192,
+      192
     ],
-    "ttfb": 721,
-    "domContentLoaded": 1648,
-    "load": 1652,
+    "ttfb": 230,
+    "domContentLoaded": 1388,
+    "load": 1389,
     "navTransfer": 2699,
+    "cpuThrottled": true,
+    "dcl": 2461,
     "firstLoad": {
       "navBytes": 2699,
-      "jsBytes": 127411,
-      "cssBytes": 11685,
-      "totalTransferBytes": 142552,
-      "encodedBodyBytes": 141352,
-      "jsEncoded": 127111,
-      "cssEncoded": 11385,
+      "jsBytes": 170888,
+      "cssBytes": 25573,
+      "totalTransferBytes": 199917,
+      "encodedBodyBytes": 197517,
+      "jsEncoded": 169388,
+      "cssEncoded": 25273,
       "imageBytes": 0,
       "fontBytes": 0,
       "thirdPartyBytes": 0,
       "thirdPartyHosts": [
         "static.cloudflareinsights.com"
       ],
-      "requests": 6,
+      "requests": 10,
       "resources": [
         {
           "name": "/boot.js",
           "type": "script",
           "transfer": 757,
           "encoded": 457,
-          "duration": 169
+          "duration": 170
         },
         {
-          "name": "/assets/index-CUl8wNtB.js",
+          "name": "/assets/index-DSSCmp-i.js",
           "type": "script",
-          "transfer": 127411,
-          "encoded": 127111,
-          "duration": 832
+          "transfer": 151096,
+          "encoded": 150796,
+          "duration": 1017
         },
         {
-          "name": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
-          "type": "script",
-          "transfer": 0,
-          "encoded": 0,
-          "duration": 0
-        },
-        {
-          "name": "/assets/style-CvosKssi.css",
+          "name": "/assets/style-6gWphIgN.css",
           "type": "link",
-          "transfer": 11685,
-          "encoded": 11385,
-          "duration": 274
+          "transfer": 25573,
+          "encoded": 25273,
+          "duration": 414
+        },
+        {
+          "name": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "type": "script",
+          "transfer": 0,
+          "encoded": 0,
+          "duration": 1
         },
         {
           "name": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
@@ -74,14 +81,40 @@
           "transfer": 0,
           "encoded": 0,
           "duration": 0
+        },
+        {
+          "name": "/assets/Home-HIB5brK6.js",
+          "type": "script",
+          "transfer": 12418,
+          "encoded": 12118,
+          "duration": 263
+        },
+        {
+          "name": "/assets/data-CzIgi6Ux.js",
+          "type": "script",
+          "transfer": 2293,
+          "encoded": 1993,
+          "duration": 211
+        },
+        {
+          "name": "/assets/icons-Ct0kFYdq.js",
+          "type": "script",
+          "transfer": 1879,
+          "encoded": 1579,
+          "duration": 204
+        },
+        {
+          "name": "/assets/design-data-BO9zokZm.js",
+          "type": "script",
+          "transfer": 3202,
+          "encoded": 2902,
+          "duration": 227
         }
       ]
-    },
-    "cpuThrottled": true,
-    "dcl": 2114
+    }
   },
   "playback": {
-    "pos": 3.18,
+    "pos": 3.1,
     "dur": 299.52,
     "cur": "OpenGoldbergVariations:Kimiko Ishizaka - J.S. Bach- -Open- Goldberg Variations, BWV 988 (Piano) - 01 Aria.mp3",
     "playing": true,
@@ -90,8 +123,20 @@
     "mdAlbum": "Open Goldberg Variations",
     "mdState": "playing",
     "csp": "",
-    "positionAfter": 4.78,
+    "positionAfter": 4.62,
     "mediaResponses": [
+      {
+        "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2001%20Aria.mp3",
+        "status": 302,
+        "range": "",
+        "type": "text/html; charset=UTF-8"
+      },
+      {
+        "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2002%20Variatio%201%20a%201%20Clav..mp3",
+        "status": 206,
+        "range": "bytes 0-2637823/2637824",
+        "type": "audio/mpeg"
+      },
       {
         "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2001%20Aria.mp3",
         "status": 206,
@@ -108,22 +153,22 @@
     {
       "name": "Throttled mobile LCP is fast (< 2.5 s)",
       "ok": true,
-      "detail": "1148 ms on h1.boot-title (Slow 4G, 4x CPU)"
+      "detail": "2332 ms on h1.lu-greeting__title (Slow 4G, 4x CPU)"
     },
     {
       "name": "Throttled mobile CLS is good (< 0.1)",
       "ok": true,
-      "detail": "0"
+      "detail": "0.0848"
     },
     {
       "name": "Observed INP (event timing) is good (< 200 ms)",
       "ok": true,
-      "detail": "160 ms over 9 interactions"
+      "detail": "192 ms over 9 interactions"
     },
     {
       "name": "First load stays well under 200 KB before images (unthrottled bytes)",
       "ok": true,
-      "detail": "JS 124.4 KB + CSS 11.4 KB transferred compressed; whole first load 139.2 KB in 6 requests"
+      "detail": "JS 165.4 KB + CSS 24.7 KB compressed (encoded); transferred JS 166.9 KB + CSS 25.0 KB; whole first load 195.2 KB in 10 requests"
     },
     {
       "name": "No external fonts or third-party trackers load",
@@ -133,17 +178,17 @@
     {
       "name": "Deep link opens the album page directly on the live site (SPA rewrite)",
       "ok": true,
-      "detail": "375 ms to interactive track list"
+      "detail": "661 ms to interactive track list"
     },
     {
       "name": "A real track streams on the live site and currentTime advances",
       "ok": true,
-      "detail": "Aria @ 3.18s → 4.78s of 299.52s"
+      "detail": "Aria @ 3.1s → 4.62s of 299.52s"
     },
     {
       "name": "Live audio responses are HTTP 206 audio/mpeg from archive.org",
       "ok": true,
-      "detail": "206 audio/mpeg bytes 0-5849599/5849600"
+      "detail": "302 text/html; charset=UTF-8 "
     },
     {
       "name": "Third-party edge beacon is blocked by the app CSP (no trackers run)",
@@ -158,7 +203,7 @@
     {
       "name": "Service worker is active on the live site and precaches the shell",
       "ok": true,
-      "detail": "10 precached files · controller=true · caches=lumen-shell-80ac8d00a04d, lumen-tracks-v1, lumen-img-v1"
+      "detail": "33 precached files · controller=true · caches=lumen-shell-1c982ac0d269, lumen-tracks-v1, lumen-img-v1"
     },
     {
       "name": "Web app manifest is served and linked for Add to Home Screen",

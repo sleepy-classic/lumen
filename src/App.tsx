@@ -1,34 +1,43 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Background } from './components/Background';
 import { Shell } from './components/Shell';
-import { NowPlaying } from './components/NowPlaying';
 import { OverlaySheets, ToastHost } from './components/OverlaySheets';
-import { Home } from './pages/Home';
-import { Search } from './pages/Search';
-import { Library } from './pages/Library';
-import { PlaylistPage } from './pages/Playlist';
-import { AlbumPage } from './pages/Album';
-import { ArtistPage } from './pages/Artist';
-import { MixPage } from './pages/Mix';
-import { ForYouPage } from './pages/ForYou';
-import { RecapPage } from './pages/Recap';
-import { Settings } from './pages/Settings';
-import { NotFound } from './pages/NotFound';
 import { useRoute } from './lib/router';
 import { useStore } from './lib/store';
-import { applyTheme } from './lib/theme';
 import { translate } from './lib/i18n';
 import { showToast } from './lib/ui';
 import { player } from './lib/player';
+import { setLibraryLocale } from './lib/library';
+import { installDesignEvents } from './lib/design-events';
+
+const Home = lazy(() => import('./pages/Home').then((m) => ({ default: m.Home })));
+const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
+const DiscoverPage = lazy(() => import('./pages/Discover').then((m) => ({ default: m.DiscoverPage })));
+const Library = lazy(() => import('./pages/Library').then((m) => ({ default: m.Library })));
+const PlaylistPage = lazy(() => import('./pages/Playlist').then((m) => ({ default: m.PlaylistPage })));
+const AlbumPage = lazy(() => import('./pages/Album').then((m) => ({ default: m.AlbumPage })));
+const ArtistPage = lazy(() => import('./pages/Artist').then((m) => ({ default: m.ArtistPage })));
+const MixPage = lazy(() => import('./pages/Mix').then((m) => ({ default: m.MixPage })));
+const ForYouPage = lazy(() => import('./pages/ForYou').then((m) => ({ default: m.ForYouPage })));
+const RecapPage = lazy(() => import('./pages/Recap').then((m) => ({ default: m.RecapPage })));
+const NotFound = lazy(() => import('./pages/NotFound').then((m) => ({ default: m.NotFound })));
+const NowPlaying = lazy(() => import('./components/NowPlaying').then((m) => ({ default: m.NowPlaying })));
 
 function renderRoute(path: string) {
   if (path === '/') return <Home />;
-  if (path === '/search') return <Search />;
+  if (path === '/search' || path === '/discover/search') return <DiscoverPage view="search" />;
+  if (path === '/discover' || path === '/discover/home') return <DiscoverPage view="home" />;
+  if (path === '/discover/browse') return <DiscoverPage view="browse" />;
+  if (path === '/discover/mixes') return <DiscoverPage view="mixes" />;
+  if (path === '/discover/radio') return <DiscoverPage view="radio" />;
+  if (path === '/discover/prompt') return <DiscoverPage view="prompt" />;
+  let m = path.match(/^\/discover\/(genre|mood|collection|country)\/([^/]+)$/);
+  if (m) return <DiscoverPage view="browse" browseKind={m[1] as 'genre' | 'mood' | 'collection' | 'country'} browseId={decodeURIComponent(m[2])} />;
   if (path === '/library') return <Library />;
   if (path === '/for-you') return <ForYouPage />;
   if (path === '/recap') return <RecapPage />;
   if (path === '/settings') return <Settings />;
-  let m = path.match(/^\/playlist\/([^/]+)$/);
+  m = path.match(/^\/playlist\/([^/]+)$/);
   if (m) return <PlaylistPage id={decodeURIComponent(m[1])} />;
   m = path.match(/^\/album\/([^/]+)$/);
   if (m) return <AlbumPage id={decodeURIComponent(m[1])} />;
@@ -43,14 +52,24 @@ export function App() {
   const route = useRoute();
   const settings = useStore((s) => s.settings);
   const [npOpen, setNpOpen] = useState(false);
+  const [npMounted, setNpMounted] = useState(false);
+
+  	useEffect(() => {
+		player.init();
+	}, []);
+
+	/* The audio engine is split out of the initial home load; other pages use it at once. */
+	useEffect(() => {
+		if (route.path !== '/') player.prepare();
+	}, [route.path]);
+
 
   useEffect(() => {
-    player.init();
-  }, []);
+    player.setLocale(settings.lang);
+    void setLibraryLocale(settings.lang);
+  }, [settings.lang]);
 
-  useEffect(() => {
-    applyTheme(settings.theme, settings.customAccent);
-  }, [settings.theme, settings.customAccent]);
+  useEffect(() => installDesignEvents(), []);
 
   useEffect(() => {
     document.documentElement.lang = settings.lang;
@@ -86,12 +105,21 @@ export function App() {
         {translate(settings.lang, 'skipToContent')}
       </a>
       <Background />
-      <Shell onOpenNowPlaying={() => setNpOpen(true)}>
+      <Shell
+        onOpenNowPlaying={() => {
+          setNpMounted(true);
+          setNpOpen(true);
+        }}
+      >
         <div className="page-transition" key={route.path}>
-          {renderRoute(route.path)}
+          <Suspense fallback={<div className="page" aria-busy="true" />}>{renderRoute(route.path)}</Suspense>
         </div>
       </Shell>
-      <NowPlaying open={npOpen} onClose={() => setNpOpen(false)} />
+      {npMounted && (
+        <Suspense fallback={null}>
+          <NowPlaying open={npOpen} onClose={() => setNpOpen(false)} />
+        </Suspense>
+      )}
       <OverlaySheets />
       <ToastHost />
     </>

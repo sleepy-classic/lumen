@@ -1,14 +1,11 @@
 import { useSyncExternalStore } from 'react';
-import type { Album, AppState, PlayEvent, Playlist, QueueState, Settings, SleepTimer, Track } from './types';
+import type { Album, AppState, QueueState, Settings, SleepTimer, Track } from './types';
 import { albumMap, albumTracks, registerExtraTracks, trackMap } from './catalog';
-import { DEFAULT_THEME, themeMap, normalizeHex } from './theme';
-import { uid } from './format';
 
 const KEY = 'lumen.v2';
 const LEGACY_KEYS = ['lumen.v1'];
 
 function freshState(): AppState {
-  const prefersReduced = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   let lang: 'en' | 'de' = 'en';
   try {
     const nav = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
@@ -17,10 +14,7 @@ function freshState(): AppState {
     /* ignore */
   }
   return {
-    settings: { theme: DEFAULT_THEME, customAccent: null, lang, crossfade: false, motion: prefersReduced ? 'calm' : 'full' },
-    likes: [],
-    playlists: [],
-    history: [],
+    settings: { lang, crossfade: false },
     pinned: [],
     recentSearches: [],
     queue: { ids: [], order: [], index: 0, source: '', sourceId: '', position: 0, shuffle: false, repeat: 'off', volume: 1, muted: false },
@@ -35,10 +29,8 @@ function sanitize(raw: unknown): AppState {
   if (!raw || typeof raw !== 'object') return base;
   const r = raw as Partial<AppState>;
   const s: Settings = { ...base.settings, ...(r.settings || {}) };
-  if (!themeMap.has(s.theme)) s.theme = base.settings.theme;
-  s.customAccent = s.customAccent ? normalizeHex(s.customAccent) : null;
   if (s.lang !== 'en' && s.lang !== 'de') s.lang = 'en';
-  if (!['full', 'calm', 'off'].includes(s.motion)) s.motion = 'full';
+  s.crossfade = s.crossfade === true;
   const q: QueueState = { ...base.queue, ...(r.queue || {}) };
   if (!Array.isArray(q.ids)) q.ids = [];
   if (!Array.isArray(q.order) || q.order.length !== q.ids.length) q.order = q.ids.map((_, i) => i);
@@ -47,15 +39,6 @@ function sanitize(raw: unknown): AppState {
   q.repeat = ['off', 'all', 'one'].includes(q.repeat) ? q.repeat : 'off';
   return {
     settings: s,
-    likes: Array.isArray(r.likes) ? r.likes.filter((x) => typeof x === 'string') : [],
-    playlists: Array.isArray(r.playlists)
-      ? r.playlists
-          .filter((p) => p && typeof p.id === 'string' && typeof p.name === 'string' && Array.isArray(p.trackIds))
-          .map((p) => ({ id: p.id, name: p.name, trackIds: p.trackIds.filter((x) => typeof x === 'string'), createdAt: p.createdAt || Date.now(), updatedAt: p.updatedAt || Date.now() }))
-      : [],
-    history: Array.isArray(r.history)
-      ? r.history.filter((e) => e && typeof e.trackId === 'string' && typeof e.at === 'number' && typeof e.ms === 'number').slice(-800)
-      : [],
     pinned: Array.isArray(r.pinned) ? r.pinned.filter((x) => typeof x === 'string') : [],
     recentSearches: Array.isArray(r.recentSearches) ? r.recentSearches.filter((x) => typeof x === 'string').slice(0, 6) : [],
     queue: q,
@@ -160,6 +143,15 @@ export function cacheTrack(track: Track): void {
   if (!trackMap.has(track.id) && !state.trackCache[track.id]) cacheTracks([track]);
 }
 
+export function removeCachedTrack(id: string): void {
+  if (!(id in state.trackCache)) return;
+  set((s) => {
+    const trackCache = { ...s.trackCache };
+    delete trackCache[id];
+    return { ...s, trackCache };
+  });
+}
+
 export interface AlbumBundle {
   album: Album;
   tracks: Track[];
@@ -193,119 +185,7 @@ export function allCachedTracks(): Track[] {
   return Object.values(state.trackCache);
 }
 
-/* ---------- likes ---------- */
-
-export function toggleLike(track: Track): boolean {
-  cacheTrack(track);
-  let liked = false;
-  set((s) => {
-    const has = s.likes.includes(track.id);
-    liked = !has;
-    return { ...s, likes: has ? s.likes.filter((x) => x !== track.id) : [track.id, ...s.likes] };
-  });
-  return liked;
-}
-
-/* ---------- playlists ---------- */
-
-export function createPlaylist(name: string, trackIds: string[] = []): Playlist {
-  const now = Date.now();
-  const pl: Playlist = { id: uid('pl'), name: name.trim().slice(0, 60) || 'Playlist', trackIds: [...trackIds], createdAt: now, updatedAt: now };
-  set((s) => ({ ...s, playlists: [pl, ...s.playlists] }));
-  return pl;
-}
-
-export function renamePlaylist(id: string, name: string): void {
-  const clean = name.trim().slice(0, 60);
-  if (!clean) return;
-  set((s) => ({ ...s, playlists: s.playlists.map((p) => (p.id === id ? { ...p, name: clean, updatedAt: Date.now() } : p)) }));
-}
-
-export function deletePlaylist(id: string): void {
-  set((s) => ({ ...s, playlists: s.playlists.filter((p) => p.id !== id) }));
-}
-
-export function addToPlaylist(playlistId: string, track: Track): 'added' | 'exists' | 'missing' {
-  cacheTrack(track);
-  let result: 'added' | 'exists' | 'missing' = 'missing';
-  set((s) => ({
-    ...s,
-    playlists: s.playlists.map((p) => {
-      if (p.id !== playlistId) return p;
-      if (p.trackIds.includes(track.id)) {
-        result = 'exists';
-        return p;
-      }
-      result = 'added';
-      return { ...p, trackIds: [...p.trackIds, track.id], updatedAt: Date.now() };
-    }),
-  }));
-  return result;
-}
-
-export function removeFromPlaylist(playlistId: string, trackId: string): void {
-  set((s) => ({
-    ...s,
-    playlists: s.playlists.map((p) => (p.id === playlistId ? { ...p, trackIds: p.trackIds.filter((x) => x !== trackId), updatedAt: Date.now() } : p)),
-  }));
-}
-
-export function reorderPlaylist(playlistId: string, from: number, to: number): void {
-  set((s) => ({
-    ...s,
-    playlists: s.playlists.map((p) => {
-      if (p.id !== playlistId) return p;
-      if (from < 0 || from >= p.trackIds.length || to < 0 || to >= p.trackIds.length || from === to) return p;
-      const ids = [...p.trackIds];
-      const [moved] = ids.splice(from, 1);
-      ids.splice(to, 0, moved);
-      return { ...p, trackIds: ids, updatedAt: Date.now() };
-    }),
-  }));
-}
-
-export function replacePlaylists(playlists: Playlist[]): void {
-  set((s) => ({ ...s, playlists }));
-}
-
-/* ---------- history ---------- */
-
-export function recordListen(track: Track, deltaMs: number): void {
-  cacheTrack(track);
-  set((s) => {
-    const history = [...s.history];
-    let idx = -1;
-    for (let i = history.length - 1; i >= 0; i--) {
-      if (history[i].trackId === track.id) {
-        idx = i;
-        break;
-      }
-    }
-    const now = Date.now();
-    if (idx >= 0 && now - history[idx].at < 8 * 3600 * 1000) {
-      const prev = history.splice(idx, 1)[0];
-      const next: PlayEvent = { ...prev, ms: prev.ms + Math.max(0, deltaMs) };
-      history.push(next);
-    } else {
-      history.push({ trackId: track.id, at: now, ms: Math.max(0, deltaMs) });
-    }
-    return { ...s, history: history.slice(-800) };
-  });
-}
-
-/** Recently played tracks, newest first, without repeats. */
-export function recentlyPlayed(limit = 20): Track[] {
-  const seen = new Set<string>();
-  const out: Track[] = [];
-  for (let i = state.history.length - 1; i >= 0 && out.length < limit; i--) {
-    const id = state.history[i].trackId;
-    if (seen.has(id)) continue;
-    seen.add(id);
-    const t = resolveTrack(id);
-    if (t) out.push(t);
-  }
-  return out;
-}
+/* ---------- search history ---------- */
 
 export function rememberSearch(q: string): void {
   const clean = q.trim().slice(0, 60);

@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useStore } from '../lib/store';
-import { resolveTheme } from '../lib/theme';
+import { getDesignArea, useDesignVersion } from '../lib/design';
 import { player } from '../lib/player';
 
 /* The living light field: one canvas, one loop. It breathes with the track's
@@ -21,9 +20,7 @@ function hexAlpha(hex: string, alpha: number): string {
 }
 
 export function Background() {
-  const themeId = useStore((s) => s.settings.theme);
-  const customAccent = useStore((s) => s.settings.customAccent);
-  const motionPref = useStore((s) => s.settings.motion);
+  const designVersion = useDesignVersion();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -32,17 +29,26 @@ export function Background() {
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
-    const resolved = resolveTheme(themeId, customAccent);
-    const pal = resolved.canvas;
-    const dark = resolved.theme.mode === 'dark';
-    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const still = reduced || motionPref === 'off';
-    const calm = motionPref === 'calm';
+    const area = getDesignArea();
+    const resolved = area.resolved;
+    const dark = resolved.mode === 'dark';
+    const pal = {
+      bg0: resolved.bg,
+      bg1: resolved.surface,
+      bg2: resolved.bg,
+      orb: [resolved.aura[0], resolved.aura[1], resolved.aura[2], resolved.aura[3]],
+      core: resolved.accent3,
+      ring: resolved.accent3,
+      ribbon: resolved.accent2,
+      dust: resolved.aura[2],
+      blend: (dark ? 'screen' : 'source-over') as GlobalCompositeOperation,
+      orbAlpha: dark ? 0.4 : 0.26,
+    };
+    const still = !area.motionOn();
 
     const hw = navigator.hardwareConcurrency || 4;
     const mem = (navigator as unknown as { deviceMemory?: number }).deviceMemory || 4;
     let tier = hw <= 4 || mem <= 3 ? 1 : 0;
-    if (calm) tier = Math.max(tier, 1);
     if (still) tier = 3;
     const maxTier = still ? 3 : 2;
 
@@ -374,7 +380,7 @@ export function Background() {
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [themeId, customAccent, motionPref]);
+  }, [designVersion]);
 
   return <canvas ref={canvasRef} className="bg-canvas" aria-hidden="true" data-testid="bg-canvas" />;
 }

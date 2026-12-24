@@ -2,24 +2,25 @@
 
 **Free music, lit from within.** A liquid-glass music player for the iPhone home screen. Lumen streams only Creative Commons and public-domain recordings from the Internet Archive, and shows the artist, licence and licence link on every track.
 
-**Live:** https://sleepy-classic.github.io/lumen/
-**Old host:** https://lumen-fq3u1u.freebuff.site
+**Live:** https://lumen-fq3u1u.freebuff.site
+**Preview:** https://lumen-fq3u1u-preview.freebuff.site
 
-![Lumen home screen in the Midnight theme](screenshots/home-dark.png)
+![Lumen home screen in the Solar theme](screenshots/home-dark.png)
 
 ## Screenshots
 
-All phone screenshots are 390 × 844 CSS px at 2× DPR, rendered by the end-to-end test run (`docs/e2e-report.json`). The first five pairs are the same screens in Midnight (dark) and Mint (light); the rest are extras.
+All phone screenshots are 390 × 844 CSS px at 2× DPR, rendered by the end-to-end test run (`docs/e2e-report.json`). Home, Search and Settings are shown in Solar (dark) and Tide (light); the rest are dark-theme captures and extras.
 
-| Screen | Dark — Midnight | Light — Mint |
+| Screen | Dark — Solar | Light — Tide |
 | --- | --- | --- |
 | Home | ![Home dark](screenshots/home-dark.png) | ![Home light](screenshots/home-light.png) |
 | Search | ![Search dark](screenshots/search-dark.png) | ![Search light](screenshots/search-light.png) |
-| Now Playing | ![Now Playing dark](screenshots/now-playing-dark.png) | ![Now Playing light](screenshots/now-playing-light.png) |
-| Playlist | ![Playlist dark](screenshots/playlist-dark.png) | ![Playlist light](screenshots/playlist-light.png) |
+| Library | ![Library dark](screenshots/library-dark.png) | — |
+| Now Playing | ![Now Playing dark](screenshots/now-playing-dark.png) | — |
+| Player bar (lyrics-free) | ![Lyrics-free player bar](screenshots/player-lyrics-free-dark.png) | — |
 | Settings | ![Settings dark](screenshots/settings-dark.png) | ![Settings light](screenshots/settings-light.png) |
 
-Extras: [queue sheet](screenshots/queue-dark.png) · [Recap (light)](screenshots/recap-light.png) · [Settings in German](screenshots/settings-de.png) · [desktop home, 1440 × 900](screenshots/desktop-home.png) · [throttled live home](screenshots/live-throttled-home.png) · [live Now Playing](screenshots/live-now-playing.png)
+Extras: [Settings in German](screenshots/settings-de.png) · [desktop home, 1440 × 900](screenshots/desktop-home.png) · [throttled live home](screenshots/live-throttled-home.png) · [live Now Playing](screenshots/live-now-playing.png)
 
 ## What it does
 
@@ -60,7 +61,7 @@ Reports are committed in [`docs/`](docs/). All numbers are from headless Chromiu
 | Real streams (HTTP Range `bytes=0-2047` per track) | 130 / 130 → HTTP 206, `audio/mpeg`, CORS `*`, median 696 ms | [`docs/stream-verification.json`](docs/stream-verification.json) |
 | Live site checks (perf, playback, Media Session, manifest, SW, offline reload) | 14 / 14 pass | [`docs/live-report.json`](docs/live-report.json) |
 
-Live performance measured on the previous Freebuff host (Slow 4G + 4× CPU slowdown, 390 × 844):
+Live performance on https://lumen-fq3u1u.freebuff.site (Slow 4G + 4× CPU slowdown, 390 × 844):
 
 | Metric | Value |
 | --- | --- |
@@ -79,7 +80,7 @@ First load is measured on the deployed site; the catalogue, CSS and app code are
 ## How it is built
 
 - **Stack:** Vite 8, React 19, TypeScript 7, hand-written CSS (`src/styles/app.css`), a tiny History-API router, no UI or CSS framework. Playwright and sharp are dev-only.
-- **Audio:** one `HTMLAudioElement`. Phones keep it on the native output path so iOS background playback and lock-screen controls stay reliable even when Web Audio is suspended. Desktop browsers add a `MediaElementSource` → `GainNode` → `AnalyserNode` graph once the context is actually running; if it is not, playback falls back to the element. A 15-second watchdog turns a stalled stream into a visible retry instead of an endless spinner. Phones use the built-in envelope for the reactive background.
+- **Audio:** one `HTMLAudioElement` → Web Audio (`MediaElementSource` → `GainNode` → `AnalyserNode` → destination). Volume and fades run through the gain node because iOS ignores `element.volume`. One analyser feeds the background canvas.
 - **Liquid glass:** five depth levels of tinted glass in `themes.json`, with navy-tinted shadows, pixel-stop gradients, a refracted rim (light top-left, dark bottom-right), inner highlight and two shadows per floating element. Text on glass never drops below 4.5:1 (lowest measured pair: 5.15:1). Glass is never stacked three deep.
 - **Canvas background:** one `<canvas>`, one `requestAnimationFrame` loop, energy-reactive orbs + pointer parallax, paused on `visibilitychange`, quality drops on slow frames, and fully still under reduced motion or the "Still" setting.
 - **Service worker:** generated at build time by `scripts/build-sw.mjs` into `dist/sw.js`. Network-first navigations with a redirect-safe offline shell fallback; cache-first hashed assets; Range-aware track cache (`lumen-tracks-v1`); covers cached separately. The version hash changes when the precache list or `SW_REVISION` changes.
@@ -121,11 +122,11 @@ node scripts/check:streams.mjs # 130 HTTP Range probes + live site probes
 
 ## Deploy
 
-The live site is published to GitHub Pages by `.github/workflows/pages.yml` on every push to `main`:
+The site is published with Freebuff Sites from this workspace:
 
-- Build with `BASE_PATH=/lumen/ npm run build`. Vite rewrites the app shell and manifest for `/lumen/`; `scripts/build-sw.mjs` emits a base-aware service worker and a `404.html` SPA fallback.
-- The workflow uploads `dist/` and deploys it to `https://sleepy-classic.github.io/lumen/`.
-- The original Freebuff Sites config (`sites.manifest.json`, `worker/site-worker.js`) is kept for that host, but GitHub Pages is the deployed target.
+- `sites.manifest.json` — worker entrypoint, `assetsDirectory: "dist"`, `spa: true`.
+- `site.config.json` — site id, production URL and preview URL.
+- Build with `npm run build`, deploy `dist/` plus `worker/site-worker.js`, then publish the production environment.
 
 If you change the domain, update `site.config.json`, `public/sitemap.xml` and `public/robots.txt`.
 

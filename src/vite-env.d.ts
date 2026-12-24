@@ -16,5 +16,7 @@ interface Window {
     player: typeof import('./lib/player').player;
     store: typeof import('./lib/store');
     catalog: typeof import('./lib/catalog');
+    library: { getState: typeof import('./lib/library').getLibraryState };
+    design: { getState: typeof import('./lib/design').getDesignState };
   };
 }

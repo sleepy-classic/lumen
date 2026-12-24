@@ -1,19 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { useT } from '../lib/i18n';
 import * as store from '../lib/store';
-import { THEMES, normalizeHex } from '../lib/theme';
+import { getDesignArea } from '../lib/design';
+import { mountThemePanel, type ThemePanelView } from '../features/design/theme-panel.ts';
 import { storageInfo, syncStorageSupported, type StorageInfo } from '../lib/offline';
 import { clearOffline } from '../lib/actions';
 import * as sync from '../lib/sync';
 import { showToast } from '../lib/ui';
 import { fmtBytes, fmtDate } from '../lib/format';
 import { catalogStats } from '../lib/catalog';
-import type { Lang, MotionPref, ThemeId } from '../lib/types';
-
-const ACCENTS = ['#ff7a59', '#ffb454', '#5eead4', '#7dd3fc', '#f472b6', '#a78bfa', '#86efac', '#f87171'];
-const MOTIONS: MotionPref[] = ['full', 'calm', 'off'];
-
+import { player, usePlayer } from '../lib/player';
+import {
+  EQ_FREQS,
+  EQ_PRESET_IDS,
+  QUALITY_SETTINGS,
+  SPEED_PRESETS,
+  t as playerT,
+  type EqPresetId,
+  type QualitySetting,
+} from '../features/player';
 function SyncCard() {
   const { t, lang } = useT();
   const info = store.useStore((s) => s.sync);
@@ -135,18 +141,31 @@ function SyncCard() {
   );
 }
 
+const EQ_PRESET_LABEL: Record<EqPresetId, Parameters<typeof playerT>[1]> = {
+  flat: 'presetFlat',
+  bass: 'presetBass',
+  vocal: 'presetVocal',
+  rock: 'presetRock',
+  jazz: 'presetJazz',
+  electronic: 'presetElectronic',
+  custom: 'presetCustom',
+};
+
+const QUALITY_LABEL: Record<QualitySetting, Parameters<typeof playerT>[1]> = {
+  auto: 'qualityAuto',
+  low: 'qualityLow',
+  normal: 'qualityNormal',
+  high: 'qualityHigh',
+  lossless: 'qualityLossless',
+};
+
 export function Settings() {
   const { t, lang } = useT();
-  const settings = store.useStore((s) => s.settings);
+  const audio = usePlayer((s) => s);
   const pinnedCount = store.useStore((s) => s.pinned.length);
-  const [accentInput, setAccentInput] = useState(settings.customAccent || '');
-  const [accentError, setAccentError] = useState('');
+  const themeRef = useRef<HTMLDivElement>(null);
   const [storage, setStorage] = useState<StorageInfo | null>(null);
   const [clearing, setClearing] = useState(false);
-
-  useEffect(() => {
-    setAccentInput(settings.customAccent || '');
-  }, [settings.customAccent]);
 
   useEffect(() => {
     let alive = true;
@@ -158,17 +177,13 @@ export function Settings() {
     };
   }, [pinnedCount]);
 
-  const applyAccent = (value: string) => {
-    const hex = normalizeHex(value);
-    if (!hex) {
-      setAccentError(t('settingsInvalidHex'));
-      return;
-    }
-    setAccentError('');
-    store.setSettings({ customAccent: hex });
-  };
-
-  const currentHex = normalizeHex(accentInput) || settings.customAccent || '#7fdcff';
+  /* Theme, accent, text size, motion, haptics and language come from the design area. */
+  useEffect(() => {
+    const el = themeRef.current;
+    if (!el) return;
+    const view: ThemePanelView = mountThemePanel(el, getDesignArea());
+    return () => view.destroy();
+  }, []);
 
   return (
     <div className="page page-settings">
@@ -177,118 +192,7 @@ export function Settings() {
         <p className="page-sub">{t('settingsSub')}</p>
       </header>
 
-      <section className="set-card glass glass-2" aria-labelledby="set-theme">
-        <h2 className="set-title" id="set-theme">
-          {t('settingsTheme')}
-        </h2>
-        <p className="set-hint">{t('settingsThemeHint')}</p>
-        <div className="theme-grid" role="group" aria-label={t('settingsTheme')}>
-          {THEMES.map((th) => {
-            const selected = settings.theme === th.id;
-            return (
-              <button
-                key={th.id}
-                type="button"
-                className={`theme-tile ${selected ? 'is-active' : ''}`}
-                aria-pressed={selected}
-                onClick={() => store.setSettings({ theme: th.id as ThemeId })}
-              >
-                <span className="theme-prev" style={{ background: `linear-gradient(140deg, ${th.swatch[0]} 0%, ${th.swatch[1]} 58%, ${th.swatch[2]} 100%)` }} aria-hidden="true">
-                  <span className="theme-prev-glass" style={{ background: th.vars['--glass-tint'], borderColor: th.vars['--glass-edge'] }} />
-                </span>
-                <span className="theme-name">{th.name[lang]}</span>
-                {selected && (
-                  <span className="theme-check" aria-hidden="true">
-                    <Icon name="check" size={14} />
-                  </span>
-                )}
-                {settings.customAccent && selected && <span className="sr-only">{t('settingsAccentOn')}</span>}
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="set-card glass glass-2" aria-labelledby="set-accent">
-        <h2 className="set-title" id="set-accent">
-          {t('settingsCustomAccent')}
-        </h2>
-        <p className="set-hint">{t('settingsCustomAccentHint')}</p>
-        <div className="accent-row">
-          <label className="color-well" title={t('settingsCustomAccent')}>
-            <input type="color" value={currentHex} onChange={(e) => applyAccent(e.target.value)} aria-label={t('settingsCustomAccent')} />
-            <span aria-hidden="true" style={{ background: currentHex }} />
-          </label>
-          <form
-            className="accent-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              applyAccent(accentInput);
-            }}
-          >
-            <input
-              className="input accent-input"
-              value={accentInput}
-              onChange={(e) => {
-                setAccentInput(e.target.value);
-                setAccentError('');
-              }}
-              placeholder="#ff7a59"
-              aria-label={t('settingsCustomAccent')}
-              aria-invalid={Boolean(accentError)}
-              maxLength={7}
-              autoComplete="off"
-              autoCapitalize="off"
-              spellCheck={false}
-            />
-            <button type="submit" className="btn btn-primary">
-              {t('settingsApply')}
-            </button>
-          </form>
-        </div>
-        {accentError && (
-          <p className="form-error" role="alert">
-            {accentError}
-          </p>
-        )}
-        <div className="swatch-row" role="group" aria-label={t('settingsCustomAccent')}>
-          {ACCENTS.map((hex) => (
-            <button
-              key={hex}
-              type="button"
-              className={`swatch ${settings.customAccent === hex ? 'is-active' : ''}`}
-              style={{ background: hex }}
-              onClick={() => applyAccent(hex)}
-              aria-label={`${t('settingsCustomAccent')} ${hex}`}
-              aria-pressed={settings.customAccent === hex}
-            />
-          ))}
-        </div>
-        {settings.customAccent && (
-          <div className="action-row">
-            <span className="set-lead">
-              {t('settingsAccentOn')}: {settings.customAccent}
-            </span>
-            <button type="button" className="btn btn-quiet btn-sm" onClick={() => store.setSettings({ customAccent: null })}>
-              {t('settingsResetAccent')}
-            </button>
-          </div>
-        )}
-      </section>
-
-      <section className="set-card glass glass-2" aria-labelledby="set-lang">
-        <h2 className="set-title" id="set-lang">
-          {t('settingsLanguage')}
-        </h2>
-        <p className="set-hint">{t('settingsLanguageHint')}</p>
-        <div className="seg" role="group" aria-label={t('settingsLanguage')}>
-          {(['en', 'de'] as Lang[]).map((l) => (
-            <button key={l} type="button" className={`seg-item ${settings.lang === l ? 'is-active' : ''}`} aria-pressed={settings.lang === l} onClick={() => store.setSettings({ lang: l })}>
-              {l === 'en' ? 'English' : 'Deutsch'}
-            </button>
-          ))}
-        </div>
-      </section>
+      <div ref={themeRef} className="settings-theme-mount" />
 
       <section className="set-card glass glass-2" aria-labelledby="set-play">
         <h2 className="set-title" id="set-play">
@@ -302,26 +206,205 @@ export function Settings() {
           <button
             type="button"
             role="switch"
-            aria-checked={settings.crossfade}
+            aria-checked={audio.crossfadeSeconds > 0}
             aria-label={t('settingsCrossfade')}
-            className={`switch ${settings.crossfade ? 'is-on' : ''}`}
-            onClick={() => store.setSettings({ crossfade: !settings.crossfade })}
+            className={`switch ${audio.crossfadeSeconds > 0 ? 'is-on' : ''}`}
+            onClick={() => player.updateAudioSettings({ crossfadeSeconds: audio.crossfadeSeconds > 0 ? 0 : 4 })}
           >
             <span />
           </button>
         </div>
-        <div className="motion-row">
+      </section>
+
+      <section className="set-card glass glass-2" aria-labelledby="set-sound">
+        <h2 className="set-title" id="set-sound">
+          {playerT(lang, 'sound')}
+        </h2>
+        <div className="switch-row">
           <div>
-            <p className="set-lead">{t('settingsMotion')}</p>
-            <p className="set-hint">{t('settingsMotionHint')}</p>
+            <p className="set-lead">{playerT(lang, 'gapless')}</p>
           </div>
-          <div className="seg" role="group" aria-label={t('settingsMotion')}>
-            {MOTIONS.map((m) => (
-              <button key={m} type="button" className={`seg-item ${settings.motion === m ? 'is-active' : ''}`} aria-pressed={settings.motion === m} onClick={() => store.setSettings({ motion: m })}>
-                {t('settingsMotion' + m.charAt(0).toUpperCase() + m.slice(1))}
-              </button>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={audio.gapless}
+            aria-label={playerT(lang, 'gapless')}
+            className={`switch ${audio.gapless ? 'is-on' : ''}`}
+            onClick={() => player.updateAudioSettings({ gapless: !audio.gapless })}
+          >
+            <span />
+          </button>
+        </div>
+        <label className="field">
+          <span className="field-label">{playerT(lang, 'speed')}</span>
+          <select className="input" value={audio.speed} onChange={(e) => player.updateAudioSettings({ speed: Number(e.target.value) })}>
+            {SPEED_PRESETS.map((rate) => (
+              <option key={rate} value={rate}>
+                {rate}×
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="switch-row">
+          <div>
+            <p className="set-lead">{playerT(lang, 'equalizer')}</p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={audio.eq.enabled}
+            aria-label={playerT(lang, 'eqEnable')}
+            className={`switch ${audio.eq.enabled ? 'is-on' : ''}`}
+            onClick={() => player.updateEq({ enabled: !audio.eq.enabled })}
+          >
+            <span />
+          </button>
+        </div>
+        <label className="field">
+          <span className="field-label">{playerT(lang, 'eqPreset')}</span>
+          <select
+            className="input"
+            value={audio.eq.preset}
+            disabled={!audio.eq.enabled}
+            onChange={(e) => player.updateEq({ preset: e.target.value as EqPresetId })}
+          >
+            {EQ_PRESET_IDS.map((id) => (
+              <option key={id} value={id}>
+                {playerT(lang, EQ_PRESET_LABEL[id])}
+              </option>
+            ))}
+          </select>
+        </label>
+        {audio.eq.enabled && (
+          <div className="eq-grid">
+            {EQ_FREQS.map((freq, i) => (
+              <label key={freq} className="eq-band">
+                <span className="eq-band-top">
+                  <span>{freq >= 1000 ? `${freq / 1000}k` : freq}</span>
+                  <span>{audio.eq.gains[i] > 0 ? '+' : ''}{audio.eq.gains[i]} dB</span>
+                </span>
+                <input
+                  type="range"
+                  className="set-range"
+                  min={-12}
+                  max={12}
+                  step={1}
+                  value={audio.eq.gains[i] ?? 0}
+                  onChange={(e) => {
+                    const gains = [...audio.eq.gains];
+                    gains[i] = Number(e.target.value);
+                    player.updateEq({ preset: 'custom', gains });
+                  }}
+                  aria-label={playerT(lang, 'bandLabel', { freq })}
+                />
+              </label>
             ))}
           </div>
+        )}
+        <label className="field">
+          <span className="field-label">
+            <span>{playerT(lang, 'bassBoost')}</span>
+            <span>{playerT(lang, 'bassBoostValue', { db: audio.bassBoostDb })}</span>
+          </span>
+          <input
+            type="range"
+            className="set-range"
+            min={0}
+            max={12}
+            step={1}
+            value={audio.bassBoostDb}
+            onChange={(e) => player.updateAudioSettings({ bassBoostDb: Number(e.target.value) })}
+          />
+        </label>
+        <div className="switch-row">
+          <div>
+            <p className="set-lead">{playerT(lang, 'normalize')}</p>
+            <p className="set-hint">{playerT(lang, 'normalizeHint')}</p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={audio.normalizeLoudness}
+            aria-label={playerT(lang, 'normalize')}
+            className={`switch ${audio.normalizeLoudness ? 'is-on' : ''}`}
+            onClick={() => player.updateAudioSettings({ normalizeLoudness: !audio.normalizeLoudness })}
+          >
+            <span />
+          </button>
+        </div>
+        {audio.normalizeLoudness && (
+          <label className="field">
+            <span className="field-label">
+              <span>{playerT(lang, 'targetLoudness')}</span>
+              <span>{playerT(lang, 'targetLoudnessValue', { value: audio.targetLoudness })}</span>
+            </span>
+            <input
+              type="range"
+              className="set-range"
+              min={-24}
+              max={-9}
+              step={1}
+              value={audio.targetLoudness}
+              onChange={(e) => player.updateAudioSettings({ targetLoudness: Number(e.target.value) })}
+            />
+          </label>
+        )}
+        <label className="field">
+          <span className="field-label">{playerT(lang, 'quality')}</span>
+          <select className="input" value={audio.quality} onChange={(e) => player.updateAudioSettings({ quality: e.target.value as QualitySetting })}>
+            {QUALITY_SETTINGS.map((q) => (
+              <option key={q} value={q}>
+                {playerT(lang, QUALITY_LABEL[q])}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="switch-row">
+          <div>
+            <p className="set-lead">{playerT(lang, 'dataSaver')}</p>
+            <p className="set-hint">{playerT(lang, 'dataSaverHint')}</p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={audio.dataSaver}
+            aria-label={playerT(lang, 'dataSaver')}
+            className={`switch ${audio.dataSaver ? 'is-on' : ''}`}
+            onClick={() => player.setDataSaver(!audio.dataSaver)}
+          >
+            <span />
+          </button>
+        </div>
+        <div className="switch-row">
+          <div>
+            <p className="set-lead">{playerT(lang, 'coverBackground')}</p>
+            <p className="set-hint">{playerT(lang, 'coverBackgroundHint')}</p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={audio.coverBackground}
+            aria-label={playerT(lang, 'coverBackground')}
+            className={`switch ${audio.coverBackground ? 'is-on' : ''}`}
+            onClick={() => player.updateAudioSettings({ coverBackground: !audio.coverBackground })}
+          >
+            <span />
+          </button>
+        </div>
+        <div className="switch-row">
+          <div>
+            <p className="set-lead">{playerT(lang, 'visualizer')}</p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={audio.visualizer}
+            aria-label={playerT(lang, 'visualizer')}
+            className={`switch ${audio.visualizer ? 'is-on' : ''}`}
+            onClick={() => player.updateAudioSettings({ visualizer: !audio.visualizer })}
+          >
+            <span />
+          </button>
         </div>
       </section>
 

@@ -1,47 +1,66 @@
 /* ==========================================================================
    Lumen — liquid glass over living light
-   Tokens in :root are the Midnight defaults (also used by the boot splash);
-   the active theme is applied as inline custom properties on <html>.
+   One token source: the design area writes --lu-* on <html> (tokensFromTheme).
+   Every shell token below is a mapping onto that set; there are no other
+   theme values in the shell.
    ========================================================================== */
 
 :root {
-  --bg-0: #05081a;
-  --bg-1: #0a1333;
-  --bg-2: #040715;
-  --ink: #f6faff;
-  --ink-2: #d5e1f6;
-  --ink-3: #bccde9;
-  --accent: #7fdcff;
-  --accent-ink: #041222;
-  --accent-deep: #b5ecff;
-  --accent-soft: rgba(127, 220, 255, 0.16);
-  --glass-tint: rgba(11, 18, 44, 0.80);
-  --glass-tint-thin: rgba(11, 18, 44, 0.78);
-  --glass-tint-5: rgba(9, 15, 38, 0.86);
-  --glass-hi: rgba(255, 255, 255, 0.46);
-  --glass-hi-2: rgba(255, 255, 255, 0.14);
-  --glass-lo: rgba(255, 255, 255, 0.05);
-  --glass-edge: rgba(255, 255, 255, 0.22);
-  --glass-edge-soft: rgba(255, 255, 255, 0.10);
-  --shadow-a: rgba(1, 4, 16, 0.38);
-  --shadow-b: rgba(1, 4, 16, 0.62);
-  --solid: rgba(9, 15, 38, 0.95);
-  --solid-2: rgba(26, 38, 76, 0.90);
-  --scrim: rgba(2, 4, 14, 0.58);
-  --danger: #ffaba2;
-  --focus: #aef0ff;
-  --track: rgba(255, 255, 255, 0.16);
-  --art-1: #3aa8ff;
-  --art-2: #5a6bff;
-  --art-3: #ff7bd0;
+  --bg-0: var(--lu-bg);
+  --bg-1: color-mix(in srgb, var(--lu-bg) 84%, var(--lu-aura-1));
+  --bg-2: var(--lu-bg);
+  --ink: var(--lu-text);
+  --ink-2: var(--lu-text-muted);
+  --ink-3: var(--lu-text-muted);
+  --accent: var(--lu-accent);
+  --accent-ink: var(--lu-on-accent);
+  --accent-deep: var(--lu-accent-text);
+  --accent-soft: color-mix(in srgb, var(--lu-accent) 18%, transparent);
+  --glass-tint: color-mix(in srgb, var(--lu-surface) 82%, transparent);
+  --glass-tint-thin: color-mix(in srgb, var(--lu-surface) 74%, transparent);
+  --glass-tint-5: color-mix(in srgb, var(--lu-surface) 94%, transparent);
+  --glass-hi: var(--lu-edge-hi);
+  --glass-hi-2: var(--lu-glass-inset-strong);
+  --glass-lo: var(--lu-edge-lo);
+  --glass-edge: var(--lu-border);
+  --glass-edge-soft: var(--lu-edge-lo);
+  --shadow-a: var(--lu-shadow-soft);
+  --shadow-b: var(--lu-shadow);
+  --solid: var(--lu-surface-strong);
+  --solid-2: color-mix(in srgb, var(--lu-surface-strong) 88%, var(--lu-bg));
+  --scrim: var(--lu-scrim);
+  --danger: var(--lu-danger);
+  --focus: var(--lu-focus);
+  --track: var(--lu-track);
+  --art-1: var(--lu-aura-1);
+  --art-2: var(--lu-aura-2);
+  --art-3: var(--lu-aura-3);
 
-  --font-display: 'Avenir Next', 'SF Pro Display', ui-rounded, 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-body: system-ui, -apple-system, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: ui-serif, 'New York', 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI Variable Display', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
   --pad: 16px;
   --glass-sat: 185%;
   --ease-spring: cubic-bezier(0.2, 0.9, 0.25, 1.08);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The player module's scoped --lm-player-* variables map onto the same tokens.
+   Cover palette tint is handled in the shell Now Playing sheet from the live
+   palette object, so no second theme set is written to the root. */
+.lm-player {
+  --lm-player-bg: var(--lu-bg);
+  --lm-player-surface: var(--lu-surface-strong);
+  --lm-player-text: var(--lu-text);
+  --lm-player-text-muted: var(--lu-text-muted);
+  --lm-player-accent: var(--lu-accent);
+  --lm-player-on-accent: var(--lu-on-accent);
+  --lm-player-wave-played: var(--lu-accent);
+  --lm-player-wave-unplayed: var(--lu-track);
+  --lm-player-border: var(--lu-border);
+  --lm-player-viz-0: var(--lu-aura-1);
+  --lm-player-viz-1: var(--lu-aura-2);
+  --lm-player-viz-2: var(--lu-aura-3);
 }
 
 *,
@@ -191,43 +210,6 @@ img {
 }
 .app.has-player .main {
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 184px);
-}
-
-/* Soft bottom fade keeps scrolling text from peeking through the floating
-   player and dock. The bars stay liquid; the area behind them gets calmer. */
-.app::after {
-  content: '';
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: calc(env(safe-area-inset-bottom, 0px) + 116px);
-  z-index: 35;
-  pointer-events: none;
-  background: linear-gradient(180deg, transparent 0%, var(--bg-0) 98%);
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    color-mix(in srgb, var(--bg-0) 74%, transparent) 26%,
-    color-mix(in srgb, var(--bg-0) 96%, transparent) 100%
-  );
-  transition: height 0.3s var(--ease-out);
-}
-.app.has-player::after {
-  height: calc(env(safe-area-inset-bottom, 0px) + 204px);
-}
-
-/* iOS ignores HTMLMediaElement.volume (hardware buttons control it), so the
-   fake slider would do nothing; the mute button still works via element.muted. */
-@supports (-webkit-touch-callout: none) {
-  .vol-range {
-    display: none;
-  }
-}
-@media (min-width: 1000px) {
-  .app::after {
-    display: none;
-  }
 }
 
 /* ==========================================================================
@@ -2606,6 +2588,53 @@ img {
 .scrub:focus-visible {
   outline-offset: 0;
 }
+.np-wave-wrap {
+  gap: 8px;
+}
+.np-wave {
+  flex: 1;
+  min-width: 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.np-loop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 480px;
+}
+.np-loop-btn {
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 650;
+  background: var(--solid-2);
+  color: var(--ink-2);
+  box-shadow: inset 0 0 0 1px var(--glass-edge-soft);
+}
+.np-loop-btn.is-on {
+  color: var(--accent-deep);
+  background: var(--accent-soft);
+}
+.np-loop-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.np-loop-state {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
 .np-controls {
   display: flex;
   align-items: center;
@@ -3441,5 +3470,748 @@ img {
   .lic,
   .np-licence {
     box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+}
+
+/* Player sound settings */
+.set-range {
+  width: 100%;
+  min-height: 36px;
+  margin: 0;
+  accent-color: var(--accent);
+  background: transparent;
+  cursor: pointer;
+}
+.eq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 14px;
+  margin: 2px 0 10px;
+}
+.eq-band {
+  display: grid;
+  gap: 0;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.eq-band-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 560px) {
+  .eq-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* Library tools, smart playlists and covers */
+.playlist-row-hit {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+  min-height: 44px;
+  border-radius: 18px;
+}
+.playlist-pin {
+  flex: none;
+  color: var(--ink-2);
+}
+.playlist-pin.is-on {
+  color: var(--accent-deep);
+}
+.badge-soft {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-top: 2px;
+  margin-right: 4px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+.lib-toggles {
+  border-radius: 24px;
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.switch-label {
+  font-size: 14px;
+  font-weight: 650;
+}
+.lib-actions .btn {
+  flex: 1 1 auto;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--solid-2);
+  box-shadow: inset 0 1px 0 var(--glass-hi-2), inset 0 0 0 1px var(--glass-edge-soft);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: transform 0.16s var(--ease-spring), background-color 0.2s, color 0.2s;
+}
+.chip:active {
+  transform: scale(0.95);
+}
+.chip.is-active {
+  color: var(--accent-deep);
+  background: var(--accent-soft);
+}
+.chip:disabled {
+  opacity: 0.5;
+}
+.playlist-folder-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  width: 100%;
+}
+.playlist-folder-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  flex: none;
+}
+.playlist-folder-select {
+  height: 44px;
+  font-size: 14px;
+  padding: 0 12px;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.collection-desc {
+  font-size: 14px;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+.track-unavailable {
+  opacity: 0.72;
+  padding: 0 8px;
+  gap: 10px;
+}
+.track-unavailable .track-meta {
+  justify-content: flex-end;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  text-align: right;
+}
+.cover-editor {
+  align-items: stretch;
+}
+.cover-preview {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 2px;
+}
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.palette-swatch {
+  min-height: 44px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  display: grid;
+  place-items: center;
+  text-transform: capitalize;
+}
+.palette-swatch.is-active {
+  box-shadow: 0 0 0 2px var(--bg-0), 0 0 0 4px var(--ink);
+}
+.palette-amber {
+  background: linear-gradient(135deg, #c9862c, #7d4515);
+}
+.palette-moss {
+  background: linear-gradient(135deg, #4e8f6a, #1f4634);
+}
+.palette-tide {
+  background: linear-gradient(135deg, #3f83a6, #173f58);
+}
+.palette-dusk {
+  background: linear-gradient(135deg, #6d5aa8, #2d2354);
+}
+.palette-clay {
+  background: linear-gradient(135deg, #b8654f, #5d2a20);
+}
+.palette-slate {
+  background: linear-gradient(135deg, #6b7685, #2a323d);
+}
+.tools-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tool-sections {
+  width: 100%;
+  overflow-x: auto;
+}
+.tool-sections .seg-item {
+  flex: 1 0 auto;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+.tool-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tool-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.tool-block .btn {
+  width: 100%;
+}
+.tool-status {
+  border-radius: 18px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.folder-new {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.folder-new .input {
+  flex: 1 1 160px;
+  min-width: 0;
+  height: 46px;
+}
+.folder-list,
+.bin-list,
+.dup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.folder-row,
+.bin-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 18px;
+  flex-wrap: wrap;
+}
+.folder-text {
+  flex: 1 1 130px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.folder-text strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.folder-text span {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.folder-rename {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+}
+.folder-rename .input {
+  flex: 1 1 130px;
+  height: 44px;
+  font-size: 14px;
+}
+.bin-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 1 1 100%;
+  justify-content: flex-end;
+}
+.dup-group {
+  border-radius: 18px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dup-head {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.dup-head strong {
+  color: var(--ink);
+}
+.dup-tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dup-track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dup-track-text {
+  flex: 1 1 130px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.dup-track-text strong {
+  font-size: 13.5px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.rule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rule-row {
+  border-radius: 18px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rule-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.rule-line .input {
+  height: 44px;
+  font-size: 14px;
+  padding: 0 10px;
+  min-width: 0;
+  flex: 1 1 0;
+}
+.rule-line .icon-btn {
+  flex: none;
+}
+.smart-errors {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.smart-preview {
+  border-radius: 18px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Discover module: shell design tokens over the module's browsing UI.
+   The module's own header and fixed player are removed; the shell player is the only player. */
+.page-discover {
+  gap: 0;
+}
+.discover-mount {
+  min-width: 0;
+}
+.page-discover .ld-root {
+  --ld-bg: transparent;
+  --ld-surface: var(--glass-tint);
+  --ld-surface-2: var(--solid-2);
+  --ld-text: var(--ink);
+  --ld-muted: var(--ink-2);
+  --ld-accent: var(--accent);
+  --ld-accent-ink: var(--accent-ink);
+  --ld-border: var(--glass-edge-soft);
+  --ld-danger: var(--danger);
+  --ld-radius: 22px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  min-height: 0;
+}
+.page-discover .ld-root :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.page-discover .ld-root a {
+  color: var(--accent-deep);
+}
+.page-discover .ld-top,
+.page-discover .ld-player,
+.page-discover .ld-audio {
+  display: none !important;
+}
+.page-discover .ld-nav {
+  max-width: none;
+  margin: 0 0 8px;
+  padding: 2px 0 6px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.page-discover .ld-nav::-webkit-scrollbar {
+  display: none;
+}
+.page-discover .ld-tab {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--solid-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 var(--glass-hi-2), inset 0 0 0 1px var(--glass-edge-soft);
+}
+.page-discover .ld-tab[aria-current='page'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 4px 12px -6px var(--shadow-b);
+}
+.page-discover .ld-indexbar {
+  max-width: none;
+  padding: 0 2px 4px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.page-discover .ld-main {
+  max-width: none;
+  margin: 0;
+  padding: 0 0 8px;
+}
+.page-discover .ld-root h2 {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 7.5vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin: 6px 0 6px;
+  color: var(--ink);
+}
+.page-discover .ld-root h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 18px 0 6px;
+  color: var(--ink);
+}
+.page-discover .ld-root h4 {
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.3;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.page-discover .ld-lead {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  max-width: 64ch;
+}
+.page-discover .ld-note {
+  font-size: 12px;
+  color: var(--ink-2);
+  margin: 2px 0 8px;
+  line-height: 1.45;
+}
+.page-discover .ld-count {
+  font-size: 12px;
+  color: var(--ink-2);
+  margin-top: 6px;
+}
+.page-discover .ld-source {
+  font-size: 11.5px;
+  color: var(--ink-3);
+  margin-top: 4px;
+}
+.page-discover .ld-disclaimer {
+  border: 1px solid var(--accent-deep);
+  border-radius: 18px;
+  padding: 10px 12px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.45;
+  margin: 8px 0 12px;
+  max-width: none;
+}
+.page-discover .ld-section {
+  margin-top: 18px;
+}
+.page-discover .ld-list {
+  gap: 8px;
+  margin-top: 8px;
+}
+.page-discover .ld-card {
+  background:
+    linear-gradient(180deg, var(--glass-hi), transparent 46px),
+    var(--glass-tint);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 0;
+  border-radius: 22px;
+  padding: 13px 14px;
+  gap: 5px;
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 0 0 1px var(--glass-edge-soft),
+    0 10px 24px -16px var(--shadow-b);
+}
+.page-discover .ld-card-artist {
+  font-size: 13px;
+  color: var(--ink-2);
+  font-weight: 650;
+  opacity: 1;
+}
+.page-discover .ld-meta {
+  gap: 2px 10px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.page-discover .ld-licence {
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+.page-discover .ld-tags {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+.page-discover .ld-actions {
+  gap: 8px;
+  margin-top: 6px;
+}
+.page-discover .ld-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--solid-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 750;
+  box-shadow: inset 0 1px 0 var(--glass-hi-2), inset 0 0 0 1px var(--glass-edge-soft);
+}
+.page-discover .ld-btn:hover {
+  border-color: transparent;
+  filter: none;
+  background: var(--solid);
+}
+.page-discover .ld-btn--primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 6px 14px -8px var(--shadow-b);
+}
+.page-discover .ld-btn--primary:hover {
+  filter: brightness(1.04);
+  background: var(--accent);
+}
+.page-discover .ld-btn--ghost {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
+}
+.page-discover .ld-chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--solid-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 var(--glass-hi-2), inset 0 0 0 1px var(--glass-edge-soft);
+}
+.page-discover .ld-chip:hover {
+  border-color: transparent;
+  background: var(--solid);
+}
+.page-discover .ld-chip[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.page-discover .ld-state {
+  border: 0;
+  border-radius: 22px;
+  background: var(--glass-tint);
+  box-shadow: inset 0 0 0 1px var(--glass-edge-soft);
+  padding: 14px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.page-discover .ld-loading {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.page-discover .ld-snippet {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 14px 14px 0;
+  font-size: 13px;
+  color: var(--ink);
+  padding: 9px 11px;
+}
+.page-discover .ld-field-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.page-discover .ld-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 0;
+  background: var(--solid-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--glass-edge-soft);
+}
+.page-discover .ld-input:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent-deep);
+  outline: none;
+}
+.page-discover .ld-input::placeholder {
+  color: var(--ink-2);
+  opacity: 0.9;
+}
+.page-discover textarea.ld-input {
+  min-height: 82px;
+  resize: vertical;
+}
+.page-discover .ld-form {
+  gap: 8px;
+  margin-top: 8px;
+}
+.page-discover .ld-row {
+  gap: 8px;
+}
+.page-discover .ld-swipe {
+  border-top: 1px solid var(--glass-edge-soft);
+  margin-top: 20px;
+  padding-top: 12px;
+}
+.page-discover .ld-swipe-card {
+  background: var(--glass-tint);
+  border: 0;
+  border-radius: 24px;
+  padding: 16px;
+  gap: 8px;
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-edge-soft);
+}
+.page-discover .ld-preview-box {
+  border: 0;
+  background: var(--solid-2);
+  border-radius: 18px;
+  padding: 10px 12px;
+}
+.page-discover .ld-swipe-actions {
+  gap: 8px;
+}
+.page-discover .ld-search-results {
+  margin-top: 4px;
+}
+
+/* ==========================================================================
+   Design area integration (home shelves, widgets, theme panel, share studio)
+   ========================================================================== */
+
+.page-home.design-home {
+  gap: 26px;
+}
+
+.home-widgets {
+  margin-top: 2px;
+}
+
+.home-widgets .section-head {
+  padding-inline: 2px;
+}
+
+.home-widgets .section-sub {
+  margin-top: 3px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.home-widgets .lu-widgets-root {
+  width: 100%;
+}
+
+.design-settings .settings-theme-mount {
+  min-width: 0;
+}
+
+.design-settings .settings-theme-mount .lu-viewhead {
+  margin-top: 0;
+  padding-inline: 4px;
+}
+
+.design-settings .sets-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.recap-share {
+  margin-top: 6px;
+}
+
+@media (min-width: 1024px) {
+  .page-home.design-home {
+    max-width: 1000px;
+  }
+  .design-settings .settings-theme-mount .lu-panel-root {
+    margin-inline: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .lu-shelf {
+    margin-inline: -0.45rem;
+    padding-inline: 0.45rem;
   }
 }

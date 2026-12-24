@@ -33,6 +33,9 @@ export interface Mix {
   id: string;
   nameKey: MessageKey;
   descKey: MessageKey;
+  /** Optional real title/subtitle from the host shell, overriding the demo keys. */
+  name?: string;
+  desc?: string;
   count: number;
   covers: CoverSpec[];
 }
@@ -40,6 +43,8 @@ export interface Mix {
 export interface Playlist {
   id: string;
   nameKey: MessageKey;
+  /** Optional real playlist name from the host shell, overriding the demo key. */
+  name?: string;
   count: number;
   /** Total length in minutes. */
   minutes: number;
@@ -91,6 +96,8 @@ export interface WeeklyRecap {
   topArtist: string;
   topTrack: string;
   topGenreKey: MessageKey;
+  /** Optional real genre label from the host shell. */
+  topGenre?: string;
   streakDays: number;
   /** Minutes per day, Monday first. */
   days: number[];

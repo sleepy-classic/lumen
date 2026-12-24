@@ -5,6 +5,8 @@ import { Art } from './Art';
 import { useT } from '../lib/i18n';
 import { player, usePlayer, subscribePosition } from '../lib/player';
 import * as store from '../lib/store';
+import { isLiked, useLibraryVersion } from '../lib/library';
+import { toggleLikeWithToast } from '../lib/actions';
 import { artPalette } from '../lib/catalog';
 import { clamp } from '../lib/format';
 import { openOverlay } from '../lib/ui';
@@ -20,7 +22,8 @@ export function PlayerBar({ onOpenNowPlaying }: { onOpenNowPlaying: () => void }
   const repeat = usePlayer((s) => s.repeat);
   const queueLen = usePlayer((s) => s.queueLen);
   const cache = store.useStore((s) => s.trackCache);
-  const liked = store.useStore((s) => (currentId ? s.likes.includes(currentId) : false));
+  useLibraryVersion();
+  const liked = isLiked(currentId);
   const track = useMemo(() => store.resolveTrack(currentId), [currentId, cache]);
   const fillRef = useRef<HTMLSpanElement>(null);
 
@@ -88,7 +91,7 @@ export function PlayerBar({ onOpenNowPlaying }: { onOpenNowPlaying: () => void }
         <button
           type="button"
           className={`icon-btn player-extra player-like ${liked ? 'is-liked' : ''}`}
-          onClick={() => store.toggleLike(track)}
+          onClick={() => void toggleLikeWithToast(track)}
           aria-label={liked ? t('playerUnlike') : t('playerLike')}
           aria-pressed={liked}
         >

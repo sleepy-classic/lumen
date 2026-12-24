@@ -87,16 +87,45 @@ console.log('Throttled mobile load (Slow 4G, 4x CPU slowdown) …');
   await page.waitForFunction(() => window.__perf && window.__perf.lcp > 0, null, { timeout: 30000 }).catch(() => {});
   await sleep(1200);
 
-  // Interactions to measure INP: open Settings via the gear, switch a theme, go back home.
+  // Snapshot the real first load (the home route only) before the INP interactions load Settings.
+  const firstLoad = await page.evaluate(() => {
+    const nav = performance.getEntriesByType('navigation')[0];
+    const res = performance.getEntriesByType('resource');
+    const resBy = (re) => res.filter((r) => re.test(r.name));
+    const sum = (arr) => arr.reduce((a, r) => a + (r.transferSize || 0), 0);
+    const enc = (arr) => arr.reduce((a, r) => a + (r.encodedBodySize || 0), 0);
+    const js = resBy(/\/assets\/.*\.js/);
+    const css = resBy(/\/assets\/.*\.css/);
+    const img = resBy(/\.(png|jpe?g|webp|svg|ico)(\?|$)/);
+    const fonts = resBy(/\.(woff2?|ttf|otf)(\?|$)/);
+    const third = resBy(/^https?:\/\/(?!lumen-fq3u1u\.freebuff\.site)/).filter((r) => !/archive\.org/.test(r.name));
+    return {
+      navBytes: nav ? nav.transferSize : 0,
+      jsBytes: sum(js),
+      cssBytes: sum(css),
+      totalTransferBytes: (nav ? nav.transferSize : 0) + sum(res),
+      encodedBodyBytes: (nav ? nav.encodedBodySize : 0) + enc(res),
+      jsEncoded: enc(js),
+      cssEncoded: enc(css),
+      imageBytes: sum(img),
+      fontBytes: sum(fonts),
+      thirdPartyBytes: sum(third),
+      thirdPartyHosts: [...new Set(third.map((r) => new URL(r.name).host))],
+      requests: res.length + 1,
+      resources: res.map((r) => ({ name: r.name.replace(/^https?:\/\/[^/]+/, ''), type: r.initiatorType, transfer: r.transferSize, encoded: r.encodedBodySize, duration: Math.round(r.duration) })),
+    };
+  });
+
+  // Interactions to measure INP: open Settings via the gear, switch design themes, go back home.
   await page.locator('.topbar-gear').click();
-  await page.waitForSelector('.page-settings', { timeout: 15000 });
+  await page.waitForSelector('.page-settings .lu-panel-root .lu-panel', { timeout: 15000 });
   await sleep(500);
-  await page.locator('.theme-tile', { hasText: 'Mint' }).click();
+  await page.locator('.lu-theme-opt[data-theme-id="tide"]').click();
   await sleep(500);
-  await page.locator('.theme-tile', { hasText: 'Midnight' }).click();
+  await page.locator('.lu-theme-opt[data-theme-id="solar"]').click();
   await sleep(500);
   await page.goBack();
-  await page.waitForSelector('.page-home', { timeout: 15000 });
+  await page.waitForSelector('.page-home .lu-home', { timeout: 15000 });
   await sleep(700);
 
   const perf = await page.evaluate(() => {
@@ -128,25 +157,11 @@ console.log('Throttled mobile load (Slow 4G, 4x CPU slowdown) …');
       domContentLoaded: nav ? Math.round(nav.domContentLoadedEventEnd) : 0,
       load: nav ? Math.round(nav.loadEventEnd) : 0,
       navTransfer: nav ? nav.transferSize : 0,
-      firstLoad: {
-        navBytes: nav ? nav.transferSize : 0,
-        jsBytes: sum(js),
-        cssBytes: sum(css),
-        totalTransferBytes: (nav ? nav.transferSize : 0) + sum(res),
-        encodedBodyBytes: (nav ? nav.encodedBodySize : 0) + enc(res),
-        jsEncoded: enc(js),
-        cssEncoded: enc(css),
-        imageBytes: sum(img),
-        fontBytes: sum(fonts),
-        thirdPartyBytes: sum(third),
-        thirdPartyHosts: [...new Set(third.map((r) => new URL(r.name).host))],
-        requests: res.length + 1,
-        resources: res.map((r) => ({ name: r.name.replace(/^https?:\/\/[^/]+/, ''), type: r.initiatorType, transfer: r.transferSize, encoded: r.encodedBodySize, duration: Math.round(r.duration) })),
-      },
       cpuThrottled: true,
       dcl: 0,
     };
   });
+  perf.firstLoad = firstLoad;
   perf.dcl = dcl;
   report.throttled = perf;
   await sharp(await page.screenshot({ animations: 'disabled' })).png(PNG_OPTS).toFile(path.join(SHOTS, 'live-throttled-home.png'));
@@ -155,7 +170,7 @@ console.log('Throttled mobile load (Slow 4G, 4x CPU slowdown) …');
   check('Throttled mobile LCP is fast (< 2.5 s)', perf.lcp > 0 && perf.lcp < 2500, `${perf.lcp} ms on ${perf.lcpEl} (Slow 4G, 4x CPU)`);
   check('Throttled mobile CLS is good (< 0.1)', perf.cls < 0.1, `${perf.cls}`);
   check('Observed INP (event timing) is good (< 200 ms)', perf.interactions > 0 && perf.inp < 200, `${perf.inp} ms over ${perf.interactions} interactions`);
-  check('First load stays well under 200 KB before images (unthrottled bytes)', perf.firstLoad.jsEncoded + perf.firstLoad.cssEncoded < 200 * 1024, `JS ${(perf.firstLoad.jsBytes / 1024).toFixed(1)} KB + CSS ${(perf.firstLoad.cssBytes / 1024).toFixed(1)} KB transferred compressed; whole first load ${(perf.firstLoad.totalTransferBytes / 1024).toFixed(1)} KB in ${perf.firstLoad.requests} requests`);
+  check('First load stays well under 200 KB before images (unthrottled bytes)', perf.firstLoad.jsEncoded + perf.firstLoad.cssEncoded < 200 * 1024, `JS ${(perf.firstLoad.jsEncoded / 1024).toFixed(1)} KB + CSS ${(perf.firstLoad.cssEncoded / 1024).toFixed(1)} KB compressed (encoded); transferred JS ${(perf.firstLoad.jsBytes / 1024).toFixed(1)} KB + CSS ${(perf.firstLoad.cssBytes / 1024).toFixed(1)} KB; whole first load ${(perf.firstLoad.totalTransferBytes / 1024).toFixed(1)} KB in ${perf.firstLoad.requests} requests`);
   check('No external fonts or third-party trackers load', perf.firstLoad.fontBytes === 0 && perf.firstLoad.thirdPartyBytes === 0, `fonts ${perf.firstLoad.fontBytes} B, third party ${perf.firstLoad.thirdPartyBytes} B`);
   await ctx.close();
 }
@@ -181,7 +196,7 @@ console.log('Live playback and PWA on the published site …');
     errors.push(m.text().slice(0, 160));
   });
   const media = [];
-  page.on('response', (r) => { if (r.url().includes('archive.org/download/')) media.push({ url: r.url(), status: r.status(), range: r.headers()['content-range'] || '', type: r.headers()['content-type'] || '' }); });
+  page.on('response', (r) => { if (/archive\.org\//.test(r.url()) && (r.url().includes('archive.org/download/') || r.status() === 206)) media.push({ url: r.url(), status: r.status(), range: r.headers()['content-range'] || '', type: r.headers()['content-type'] || '' }); });
 
   const t0 = Date.now();
   await page.goto(LIVE + '/album/OpenGoldbergVariations', { waitUntil: 'domcontentloaded', timeout: 45000 });

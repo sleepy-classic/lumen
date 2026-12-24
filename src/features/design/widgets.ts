@@ -210,7 +210,7 @@ export function mountWidgetBoard(
     const t = area.t;
     const playlist = data.playlists.find((p) => p.id === data.favouritePlaylistId) ?? data.playlists[0];
     if (!playlist) return head(ctx(), 'favourite-playlist');
-    const name = t(playlist.nameKey);
+    const name = playlist.name ?? t(playlist.nameKey);
     const [front, second, third] = playlist.covers;
     const aside = `<span class="lu-w__aside lu-w__aside--accent" aria-hidden="true">${icon('heartFilled')}</span>`;
     return (
@@ -605,7 +605,7 @@ export function mountWidgetBoard(
       }
     } else if (kind === 'playlist') {
       const playlist = data.playlists.find((p) => p.id === id);
-      if (playlist) detail.title = area.t(playlist.nameKey);
+      if (playlist) detail.title = playlist.name ?? area.t(playlist.nameKey);
     } else if (kind === 'mix') {
       detail.title = area.t('made.dailyName', { n: data.dailyMix.number });
     }

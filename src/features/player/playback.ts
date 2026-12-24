@@ -290,6 +290,38 @@ export class PlaybackCore {
     return true;
   }
 
+  /** Adds a track after the current entry (next) or at the end of the queue. */
+  addToQueue(track: Track, next = false): void {
+    if (this.disposed) return;
+    this.queue.insert(track, next);
+    this.preloadNext();
+    this.emitState();
+  }
+
+  /** Jumps to a play-order position and starts that track. */
+  jumpToQueue(orderPosition: number, autoplay = true): boolean {
+    if (this.disposed || this.queue.length === 0) return false;
+    if (orderPosition === this.queue.currentOrderPosition) {
+      if (autoplay) this.play();
+      return true;
+    }
+    const entry = this.queue.jumpTo(orderPosition);
+    if (!entry) return false;
+    if (this.fade) this.finishTransition();
+    this.cancelSleepFade();
+    this.startOnActiveDeck(entry.track, 'manual', autoplay);
+    return true;
+  }
+
+  /** Removes an upcoming entry without touching the current track. */
+  removeFromQueue(orderPosition: number): boolean {
+    if (this.disposed) return false;
+    if (!this.queue.removeAt(orderPosition)) return false;
+    this.preloadNext();
+    this.emitState();
+    return true;
+  }
+
   /** Previous track, or restart the current track when it has played for more than 3 seconds. */
   prev(): void {
     if (this.disposed || !this.queue.current) return;

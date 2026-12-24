@@ -108,7 +108,7 @@ export function buildShareCardContent(
     stats: [
       { label: t('card.topArtist'), value: recap.topArtist },
       { label: t('card.topTrack'), value: recap.topTrack },
-      { label: t('card.topGenre'), value: t(recap.topGenreKey) },
+      { label: t('card.topGenre'), value: recap.topGenre ?? t(recap.topGenreKey) },
       { label: t('card.streak'), value: `${formatNumber(recap.streakDays, language)} ${t('card.streakUnit')}` },
     ],
     dayLabels: t('card.days').split(','),
