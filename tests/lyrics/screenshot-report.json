@@ -1,0 +1,189 @@
+{
+  "base": "http://127.0.0.1:3001",
+  "requests": [
+    {
+      "status": 200,
+      "url": "https://lrclib.net/api/get?artist_name=ProleteR&track_name=April+Showers&album_name=Curses+From+Past+Times&duration=269"
+    },
+    {
+      "status": 200,
+      "url": "https://api.mymemory.translated.net/get?q=…&langpair=Autodetect%7Cde"
+    },
+    {
+      "status": 200,
+      "url": "https://api.mymemory.translated.net/get?q=…&langpair=Autodetect%7Cde"
+    },
+    {
+      "status": 404,
+      "url": "https://lrclib.net/api/get?artist_name=Kai+Engel&track_name=Waking+Stars&album_name=Evening+Colors&duration=319"
+    },
+    {
+      "status": 200,
+      "url": "https://lrclib.net/api/search?track_name=Waking+Stars&artist_name=Kai+Engel"
+    },
+    {
+      "status": 200,
+      "url": "https://lrclib.net/api/search?q=Waking+Stars+Kai+Engel"
+    },
+    {
+      "status": 200,
+      "url": "https://lrclib.net/api/get?artist_name=Boogie+Belgique&track_name=Black+Train&album_name=Blueberry+Hill&duration=310"
+    },
+    {
+      "status": 200,
+      "url": "https://api.mymemory.translated.net/get?q=…&langpair=Autodetect%7Cfr"
+    },
+    {
+      "status": 200,
+      "url": "https://api.mymemory.translated.net/get?q=…&langpair=Autodetect%7Cfr"
+    }
+  ],
+  "shots": [
+    "src/features/lyrics/demo/screenshots/01-synced-panel-390.png",
+    "src/features/lyrics/demo/screenshots/02-fullscreen-390.png",
+    "src/features/lyrics/demo/screenshots/03-karaoke-panel-390.png",
+    "src/features/lyrics/demo/screenshots/04-karaoke-countin-390.png",
+    "src/features/lyrics/demo/screenshots/05-fullscreen-karaoke-390.png",
+    "src/features/lyrics/demo/screenshots/06-fullscreen-karaoke-translated-390.png",
+    "src/features/lyrics/demo/screenshots/07-no-lyrics-390.png",
+    "src/features/lyrics/demo/screenshots/08-instrumental-de-390.png",
+    "src/features/lyrics/demo/screenshots/09-synced-panel-de-translated-390.png"
+  ],
+  "checks": [
+    {
+      "name": "synced: active line is \"Make way for sweet May flowers\"",
+      "pass": true
+    },
+    {
+      "name": "synced: no sideways scroll",
+      "pass": true
+    },
+    {
+      "name": "synced: at least 10 timed lines",
+      "pass": true
+    },
+    {
+      "name": "synced: active line reads aria-current",
+      "pass": true
+    },
+    {
+      "name": "synced: karaoke needs no note about missing sync",
+      "pass": true
+    },
+    {
+      "name": "synced: tapping a line seeks the player",
+      "pass": true
+    },
+    {
+      "name": "synced: seeked line becomes active",
+      "pass": true
+    },
+    {
+      "name": "fullscreen: dialog opens with big active line",
+      "pass": true
+    },
+    {
+      "name": "fullscreen: no sideways scroll",
+      "pass": true
+    },
+    {
+      "name": "fullscreen: lyric font is at least 22px at 390px",
+      "pass": true
+    },
+    {
+      "name": "fullscreen: every control is at least 44px tall",
+      "pass": true
+    },
+    {
+      "name": "fullscreen: drag down dismisses",
+      "pass": true
+    },
+    {
+      "name": "karaoke: player volume drops to the backing level (35%)",
+      "pass": true
+    },
+    {
+      "name": "karaoke: exactly one line is masked",
+      "pass": true
+    },
+    {
+      "name": "karaoke: hidden line shows no words",
+      "pass": true
+    },
+    {
+      "name": "karaoke: honest note about lead vocals is visible",
+      "pass": true
+    },
+    {
+      "name": "karaoke: no sideways scroll",
+      "pass": true
+    },
+    {
+      "name": "karaoke: count-in overlay is visible",
+      "pass": true
+    },
+    {
+      "name": "karaoke: playback starts after the count-in",
+      "pass": true
+    },
+    {
+      "name": "karaoke: count-in overlay is gone after the beats",
+      "pass": true
+    },
+    {
+      "name": "fullscreen karaoke: next line is masked in the big view",
+      "pass": true
+    },
+    {
+      "name": "translation: German line appears under the active line",
+      "pass": true
+    },
+    {
+      "name": "translation: honest machine-translation note",
+      "pass": true
+    },
+    {
+      "name": "translation: no sideways scroll",
+      "pass": true
+    },
+    {
+      "name": "fullscreen: Escape closes and restores focus",
+      "pass": true
+    },
+    {
+      "name": "no lyrics: honest title",
+      "pass": true
+    },
+    {
+      "name": "no lyrics: no lyric lines are rendered",
+      "pass": true
+    },
+    {
+      "name": "no lyrics: badge says No lyrics",
+      "pass": true
+    },
+    {
+      "name": "no lyrics: no sideways scroll",
+      "pass": true
+    },
+    {
+      "name": "instrumental (de): honest title in German",
+      "pass": true
+    },
+    {
+      "name": "instrumental (de): body says instrumental",
+      "pass": true
+    },
+    {
+      "name": "translation (de UI): panel shows a second language under lines",
+      "pass": true
+    },
+    {
+      "name": "synced (de): no sideways scroll",
+      "pass": true
+    }
+  ],
+  "errors": [
+    "console: Failed to load resource: the server responded with a status of 404 ()"
+  ]
+}

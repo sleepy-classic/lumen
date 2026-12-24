@@ -1,0 +1,256 @@
+{
+  "at": "2026-12-24T12:05:35.456Z",
+  "lrclib": [
+    {
+      "track": "ProleteR — April Showers",
+      "album": "Curses From Past Times",
+      "duration": 269,
+      "license": "CC BY-NC-ND 3.0",
+      "getStatus": 200,
+      "getResult": {
+        "id": 6757725,
+        "synced": true,
+        "plain": true,
+        "instrumental": false,
+        "duration": 267,
+        "lines": 18
+      },
+      "searchStatus": 200,
+      "searchCount": 20,
+      "searchResults": [
+        {
+          "id": 7191586,
+          "duration": 276,
+          "synced": true,
+          "plain": true,
+          "instrumental": false
+        },
+        {
+          "id": 8276848,
+          "duration": 271,
+          "synced": true,
+          "plain": true,
+          "instrumental": false
+        },
+        {
+          "id": 6757725,
+          "duration": 267,
+          "synced": true,
+          "plain": true,
+          "instrumental": false
+        }
+      ]
+    },
+    {
+      "track": "ProleteR — U Can Get It",
+      "album": "Curses From Past Times",
+      "duration": 259,
+      "license": "CC BY-NC-ND 3.0",
+      "getStatus": 200,
+      "getResult": {
+        "id": 6768564,
+        "synced": true,
+        "plain": true,
+        "instrumental": false,
+        "duration": 259,
+        "lines": 35
+      },
+      "searchStatus": 200,
+      "searchCount": 12,
+      "searchResults": [
+        {
+          "id": 38707388,
+          "duration": 268,
+          "synced": true,
+          "plain": true,
+          "instrumental": false
+        },
+        {
+          "id": 6768564,
+          "duration": 259,
+          "synced": true,
+          "plain": true,
+          "instrumental": false
+        },
+        {
+          "id": 1867842,
+          "duration": 268,
+          "synced": true,
+          "plain": true,
+          "instrumental": false
+        }
+      ]
+    },
+    {
+      "track": "ProleteR — Downtown Irony",
+      "album": "Curses From Past Times",
+      "duration": 261,
+      "license": "CC BY-NC-ND 3.0",
+      "getStatus": 200,
+      "getResult": {
+        "id": 21548576,
+        "synced": false,
+        "plain": false,
+        "instrumental": true,
+        "duration": 261.4628,
+        "lines": 0
+      },
+      "searchStatus": 200,
+      "searchCount": 12,
+      "searchResults": [
+        {
+          "id": 1866522,
+          "duration": 268,
+          "synced": false,
+          "plain": false,
+          "instrumental": true
+        },
+        {
+          "id": 16757201,
+          "duration": 261.4628,
+          "synced": false,
+          "plain": false,
+          "instrumental": true
+        },
+        {
+          "id": 17028872,
+          "duration": 280.08,
+          "synced": false,
+          "plain": false,
+          "instrumental": true
+        }
+      ]
+    },
+    {
+      "track": "Boogie Belgique — Black Train",
+      "album": "Blueberry Hill",
+      "duration": 310,
+      "license": "CC BY-NC-ND 3.0",
+      "getStatus": 200,
+      "getResult": {
+        "id": 40303664,
+        "synced": false,
+        "plain": false,
+        "instrumental": true,
+        "duration": 311,
+        "lines": 0
+      },
+      "searchStatus": 200,
+      "searchCount": 3,
+      "searchResults": [
+        {
+          "id": 41274188,
+          "duration": 310,
+          "synced": false,
+          "plain": false,
+          "instrumental": true
+        },
+        {
+          "id": 40186292,
+          "duration": 310,
+          "synced": false,
+          "plain": false,
+          "instrumental": true
+        },
+        {
+          "id": 40303664,
+          "duration": 311,
+          "synced": false,
+          "plain": false,
+          "instrumental": true
+        }
+      ]
+    },
+    {
+      "track": "Kai Engel — Waking Stars",
+      "album": "Evening Colors",
+      "duration": 319,
+      "license": "CC BY-NC-SA 4.0",
+      "getStatus": 404,
+      "searchStatus": 200,
+      "searchCount": 2,
+      "searchResults": [
+        {
+          "id": 40102643,
+          "duration": 173,
+          "synced": false,
+          "plain": false,
+          "instrumental": true
+        },
+        {
+          "id": 42041799,
+          "duration": 173,
+          "synced": false,
+          "plain": false,
+          "instrumental": true
+        }
+      ]
+    },
+    {
+      "track": "Kai Engel — Melancholy Aftersounds",
+      "album": "Evening Colors",
+      "duration": 309,
+      "license": "CC BY-NC-SA 4.0",
+      "getStatus": 404,
+      "searchStatus": 200,
+      "searchCount": 1,
+      "searchResults": [
+        {
+          "id": 40156177,
+          "duration": 163,
+          "synced": false,
+          "plain": false,
+          "instrumental": true
+        }
+      ]
+    },
+    {
+      "track": "Monplaisir — Yellow Star",
+      "album": "Space Porn",
+      "duration": 237,
+      "license": "CC0 1.0",
+      "getStatus": 404,
+      "searchStatus": 200,
+      "searchCount": 0,
+      "searchResults": []
+    },
+    {
+      "track": "Lee Rosevere — Let That Sink In",
+      "album": "Music for Podcasts 6",
+      "duration": 125,
+      "license": "CC BY 4.0",
+      "getStatus": 404,
+      "searchStatus": 200,
+      "searchCount": 0,
+      "searchResults": []
+    },
+    {
+      "track": "Kevin MacLeod — AcidJazz",
+      "album": "Jazz Sampler",
+      "duration": 212,
+      "license": "CC BY 3.0",
+      "getStatus": 404,
+      "searchStatus": 200,
+      "searchCount": 0,
+      "searchResults": []
+    }
+  ],
+  "mymemory": [
+    {
+      "pair": "Autodetect|de",
+      "status": 200,
+      "cors": "*",
+      "quotaFinished": false,
+      "responseStatus": 200,
+      "translated": "Märzwinde und Aprilregen\nMachen Platz für die schönen Maiblumen"
+    },
+    {
+      "pair": "Autodetect|fr",
+      "status": 200,
+      "cors": "*",
+      "quotaFinished": false,
+      "responseStatus": 200,
+      "translated": "Les vents de mars et les averses d'avril\nFaites place aux jolies fleurs de mai"
+    }
+  ]
+}
