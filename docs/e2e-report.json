@@ -1,0 +1,497 @@
+{
+  "ranAt": "2026-12-24T11:02:07.842Z",
+  "base": "http://localhost:4173",
+  "durationSec": 115,
+  "passed": 65,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "Home renders greeting, For You hero and mix shelf",
+      "ok": true,
+      "detail": "Good afternoon · 7 mixes"
+    },
+    {
+      "name": "Dock exposes the four primary destinations",
+      "ok": true,
+      "detail": "4 dock items"
+    },
+    {
+      "name": "Background canvas runs, is painted and reports a quality tier",
+      "ok": true,
+      "detail": "390×844, quality=medium, pixels painted=true"
+    },
+    {
+      "name": "Default theme is Midnight (dark)",
+      "ok": true,
+      "detail": "midnight"
+    },
+    {
+      "name": "Local catalog search finds tracks, albums and artists",
+      "ok": true,
+      "detail": "10 track rows for \"ambient\""
+    },
+    {
+      "name": "Live Internet Archive search settles and returns results",
+      "ok": true,
+      "detail": "4 live albums, 6 live tracks"
+    },
+    {
+      "name": "Every search result shows a licence code",
+      "ok": true,
+      "detail": "CC BY 4.0, CC BY 4.0, CC BY 4.0"
+    },
+    {
+      "name": "Submitted searches are remembered on device",
+      "ok": true,
+      "detail": "ambient"
+    },
+    {
+      "name": "Album page shows title, cover, licence link and track list",
+      "ok": true,
+      "detail": "Open Goldberg Variations · 31 tracks · https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "name": "Track rows display the licence code",
+      "ok": true,
+      "detail": "CC0 1.0"
+    },
+    {
+      "name": "Audio actually streams and advances (real MP3 decode)",
+      "ok": true,
+      "detail": "position 1.58 s"
+    },
+    {
+      "name": "Internet Archive answered with HTTP 206 partial content",
+      "ok": true,
+      "detail": "206 audio/mpeg bytes 0-5849599/5849600"
+    },
+    {
+      "name": "Media Session lock-screen metadata is set",
+      "ok": true,
+      "detail": "Aria — Kimiko Ishizaka (playing)"
+    },
+    {
+      "name": "Now playing shows title, artist, licence and source credits",
+      "ok": true,
+      "detail": "Aria · Kimiko Ishizaka · CC0 1.0"
+    },
+    {
+      "name": "Scrubber jumps forward 5 s from the keyboard",
+      "ok": true,
+      "detail": "5.29 s → 10.57 s"
+    },
+    {
+      "name": "Scrubber exposes slider role and time text to screen readers",
+      "ok": true,
+      "detail": "0:10 / 4:59"
+    },
+    {
+      "name": "Repeat cycles off → all → one → off",
+      "ok": true,
+      "detail": "Repeat: Repeat all / Repeat: Repeat one / Repeat: Repeat off"
+    },
+    {
+      "name": "Shuffle toggles on and off",
+      "ok": true,
+      "detail": "on=true, off=false"
+    },
+    {
+      "name": "Volume slider changes the gain smoothly",
+      "ok": true,
+      "detail": "mid=0.44, high=1.00"
+    },
+    {
+      "name": "Sleep timer can be set to 15 minutes and counts down on the chip",
+      "ok": true,
+      "detail": "14:59"
+    },
+    {
+      "name": "Sleep timer can be switched off again",
+      "ok": true,
+      "detail": "Sleep timer"
+    },
+    {
+      "name": "Like from now playing lands in likes",
+      "ok": true,
+      "detail": "likes=1"
+    },
+    {
+      "name": "Pin for offline stores the whole track in Cache Storage",
+      "ok": true,
+      "detail": "1 cached file, 5.58 MB"
+    },
+    {
+      "name": "Queue opens with a now-playing row and upcoming tracks",
+      "ok": true,
+      "detail": "31 rows, snap=translate3d(0px, 46%, 0px)"
+    },
+    {
+      "name": "Queue drawer closes with a downward drag and returns to now playing",
+      "ok": true,
+      "detail": "open=false, transform=translate3d(0px, 110%, 0px)"
+    },
+    {
+      "name": "Escape closes now playing and the player bar stays",
+      "ok": true,
+      "detail": "np=false, bar=true"
+    },
+    {
+      "name": "New playlist is created from the Library sheet and opens empty",
+      "ok": true,
+      "detail": "\"Road test\" opened · listed in Library: true"
+    },
+    {
+      "name": "Track menu adds three tracks to the playlist",
+      "ok": true,
+      "detail": "3 tracks"
+    },
+    {
+      "name": "Library lists the playlist with track count",
+      "ok": true,
+      "detail": "Road test3 tracks, 8 min"
+    },
+    {
+      "name": "Keyboard on the drag handle moves a track down",
+      "ok": true,
+      "detail": "Scott_Buckle | leerosevere_ | leerosevere_ → leerosevere_ | Scott_Buckle | leerosevere_"
+    },
+    {
+      "name": "Dragging the handle moves a track to another position",
+      "ok": true,
+      "detail": "leerosevere_ | Scott_Buckle | leerosevere_ → leerosevere_ | leerosevere_ | Scott_Buckle"
+    },
+    {
+      "name": "Playlist rename updates the header",
+      "ok": true,
+      "detail": "Night drive test"
+    },
+    {
+      "name": "Settings explains optional playlist sync state",
+      "ok": true,
+      "detail": "sync card present"
+    },
+    {
+      "name": "All five themes apply at once, set the mode and persist",
+      "ok": true,
+      "detail": "ember:dark mint:light ice:light sunset:dark midnight:dark "
+    },
+    {
+      "name": "Invalid custom accent shows a clear error",
+      "ok": true,
+      "detail": "Use a 6-digit hex colour, for example #ff7a59"
+    },
+    {
+      "name": "Custom accent #ff7a59 is adjusted for contrast and applied",
+      "ok": true,
+      "detail": "accent=#ff7a59, text=#fff6f6"
+    },
+    {
+      "name": "Custom accent can be reset to the theme accent",
+      "ok": true,
+      "detail": "accent=#7fdcff"
+    },
+    {
+      "name": "German switches every label and the document language",
+      "ok": true,
+      "detail": "Einstellungen · Start / Suche / Mediathek / Für dich"
+    },
+    {
+      "name": "Switching back to English restores labels",
+      "ok": true,
+      "detail": "Settings"
+    },
+    {
+      "name": "Crossfade switch toggles and reports its state",
+      "ok": true,
+      "detail": "on=true, off=false"
+    },
+    {
+      "name": "Motion setting \"Still\" stops the background; \"Full\" brings it back",
+      "ok": true,
+      "detail": "still=still, full=medium"
+    },
+    {
+      "name": "Mint light theme applied",
+      "ok": true,
+      "detail": "data-theme=mint"
+    },
+    {
+      "name": "Light theme pages render in light mode",
+      "ok": true,
+      "detail": "theme=mint, title colour=rgb(12, 42, 33)"
+    },
+    {
+      "name": "Deleting a playlist asks first, removes it and returns to Library",
+      "ok": true,
+      "detail": "0 playlists left"
+    },
+    {
+      "name": "Reload restores the queue, current track and playback position (paused)",
+      "ok": true,
+      "detail": "Piano) - 01 Aria.mp3 @ 20.43 s → Piano) - 01 Aria.mp3 @ 20.43 s"
+    },
+    {
+      "name": "Player bar returns after reload",
+      "ok": true,
+      "detail": "player bar visible"
+    },
+    {
+      "name": "Service worker is installed, activated and controlling the page",
+      "ok": true,
+      "detail": "navigator.serviceWorker.controller set"
+    },
+    {
+      "name": "App shell and Library open offline from the service worker cache",
+      "ok": true,
+      "detail": "Library · tab=Offline1 · rows=1"
+    },
+    {
+      "name": "Service worker answers a byte-range request from the offline cache (206, Content-Range, 1024 bytes, no-store)",
+      "ok": true,
+      "detail": "206 bytes 100-1123/5849600 · 1024 bytes · cache-control=no-store (network is offline)"
+    },
+    {
+      "name": "Pinned track plays while the network is offline",
+      "ok": true,
+      "detail": "position 20.96 s · 1 media responses observed"
+    },
+    {
+      "name": "Un-pin removes the track from Cache Storage",
+      "ok": true,
+      "detail": "cached tracks left: 0"
+    },
+    {
+      "name": "For You rebuilds its mix from device plays",
+      "ok": true,
+      "detail": "For You, 18 tracks"
+    },
+    {
+      "name": "Recap shows listening minutes from device history",
+      "ok": true,
+      "detail": "2026 Recap · stats rendered"
+    },
+    {
+      "name": "Artist page lists tracks and albums",
+      "ok": true,
+      "detail": "Kimiko Ishizaka · 1 albums · 12 tracks"
+    },
+    {
+      "name": "No console errors or uncaught exceptions during the whole mobile run",
+      "ok": true,
+      "detail": "18 archive.org responses observed"
+    },
+    {
+      "name": "No sideways scroll or clipped content at 390 px on 11 routes",
+      "ok": true,
+      "detail": "all routes fit the viewport"
+    },
+    {
+      "name": "Touch targets are at least 44×44 px on primary controls",
+      "ok": true,
+      "detail": "162 controls measured; smallest Settings (44×44)"
+    },
+    {
+      "name": "No sideways scroll or clipped content at 320 px on 11 routes",
+      "ok": true,
+      "detail": "all routes fit the viewport"
+    },
+    {
+      "name": "First Tab reveals the skip link with a visible focus ring",
+      "ok": true,
+      "detail": "skip-link · solid 2px rgb(174, 240, 255)"
+    },
+    {
+      "name": "Tab moves focus to the brand link with a visible :focus-visible ring",
+      "ok": true,
+      "detail": "Lumen, go to Home · solid 2px"
+    },
+    {
+      "name": "Skip link moves focus to main content",
+      "ok": true,
+      "detail": "activeElement=#main"
+    },
+    {
+      "name": "Reduced-motion devices start calm and draw a still background",
+      "ok": true,
+      "detail": "motion=calm, canvas=still, errors=0"
+    },
+    {
+      "name": "Desktop shows the side rail instead of the phone dock, with no horizontal scroll",
+      "ok": true,
+      "detail": "rail=true, dock hidden=true, 1440/1440"
+    },
+    {
+      "name": "Desktop rail navigation works",
+      "ok": true,
+      "detail": "http://localhost:4173/search"
+    },
+    {
+      "name": "Console stayed clean on the main run",
+      "ok": true,
+      "detail": "0 errors"
+    }
+  ],
+  "screenshots": [
+    "home-dark.png",
+    "search-dark.png",
+    "now-playing-dark.png",
+    "queue-dark.png",
+    "playlist-dark.png",
+    "settings-dark.png",
+    "settings-de.png",
+    "settings-light.png",
+    "home-light.png",
+    "search-light.png",
+    "playlist-light.png",
+    "now-playing-light.png",
+    "recap-light.png",
+    "desktop-home.png"
+  ],
+  "mediaResponses": [
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-5849599/5849600",
+      "fromServiceWorker": true,
+      "offline": false
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 302,
+      "contentType": "text/html; charset=UTF-8",
+      "contentRange": "",
+      "fromServiceWorker": false,
+      "offline": false
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-5849599/5849600",
+      "fromServiceWorker": true,
+      "offline": false
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-5849599/5849600",
+      "fromServiceWorker": true,
+      "offline": false
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-5849599/5849600",
+      "fromServiceWorker": true,
+      "offline": false
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-5849599/5849600",
+      "fromServiceWorker": true,
+      "offline": false
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-5849599/5849600",
+      "fromServiceWorker": true,
+      "offline": false
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-5849599/5849600",
+      "fromServiceWorker": true,
+      "offline": false
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-5849599/5849600",
+      "fromServiceWorker": true,
+      "offline": false
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-5849599/5849600",
+      "fromServiceWorker": true,
+      "offline": false
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-5849599/5849600",
+      "fromServiceWorker": true,
+      "offline": false
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-5849599/5849600",
+      "fromServiceWorker": true,
+      "offline": false
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-5849599/5849600",
+      "fromServiceWorker": true,
+      "offline": true
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 100-1123/5849600",
+      "fromServiceWorker": true,
+      "offline": true
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 2097152-5849599/5849600",
+      "fromServiceWorker": true,
+      "offline": true
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-5849599/5849600",
+      "fromServiceWorker": true,
+      "offline": false
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-5849599/5849600",
+      "fromServiceWorker": true,
+      "offline": false
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-5849599/5849600",
+      "fromServiceWorker": true,
+      "offline": false
+    }
+  ],
+  "consoleErrors": []
+}

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Lumen — Free music, lit from within</title>
+    <meta
+      name="description"
+      content="Lumen is a free music web app for the iPhone home screen. Stream Creative Commons and public domain recordings from the Internet Archive under liquid glass. No ads, no account, no tracking."
+    />
+    <meta name="theme-color" content="#05081a" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="application-name" content="Lumen" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Lumen" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <style>
+      /* Launch splash: paints the brand instantly while the app bundle loads. */
+      html, body { margin: 0; background: var(--bg-0, #05081a); }
+      html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      body { color: var(--ink, #f6faff); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+      .boot { position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; overflow: hidden; padding: 24px; background: var(--bg-0, #05081a); }
+      .boot::before { content: ''; position: absolute; inset: -12%; pointer-events: none; background: radial-gradient(34% 30% at 20% 16%, var(--art-1, #3aa8ff), transparent 68%), radial-gradient(32% 28% at 84% 22%, var(--art-3, #ff7bd0), transparent 68%), radial-gradient(48% 40% at 50% 98%, var(--art-2, #5a6bff), transparent 70%); opacity: 0.4; filter: blur(42px); }
+      html[data-lum='light'] .boot::before { opacity: 0.5; }
+      .boot-inner { position: relative; max-width: 340px; text-align: center; }
+      .boot-mark { display: block; width: 104px; height: 104px; margin: 0 auto 24px; filter: drop-shadow(0 18px 34px rgba(20, 60, 140, 0.4)); }
+      .boot-title { margin: 0 0 10px; font-size: 46px; line-height: 1; font-weight: 800; letter-spacing: -0.035em; color: var(--ink, #f6faff); }
+      .boot-tag { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 500; color: var(--ink-2, #d5e1f6); }
+      .boot-bar { width: 116px; height: 4px; margin: 28px auto 0; border-radius: 99px; background: var(--track, rgba(255, 255, 255, 0.16)); overflow: hidden; }
+      .boot-bar i { display: block; width: 42%; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--art-1, #7fdcff), var(--art-2, #5a6bff)); animation: boot-slide 1.15s cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+      @keyframes boot-slide { from { transform: translateX(-110%); } to { transform: translateX(350%); } }
+      @media (prefers-reduced-motion: reduce) { .boot-bar i { animation: none; width: 100%; } }
+    </style>
+    <script src="/boot.js"></script>
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot" role="status" aria-live="polite">
+        <div class="boot-inner">
+          <svg class="boot-mark" viewBox="0 0 104 104" aria-hidden="true">
+            <defs>
+              <linearGradient id="bm-ring" x1="8" y1="6" x2="96" y2="98" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#ffffff" />
+                <stop offset="0.42" stop-color="#9fe6ff" />
+                <stop offset="1" stop-color="#5a6bff" />
+              </linearGradient>
+              <radialGradient id="bm-core" cx="0.36" cy="0.32" r="0.74">
+                <stop offset="0" stop-color="#ffffff" />
+                <stop offset="0.5" stop-color="#b9f0ff" />
+                <stop offset="1" stop-color="#6a8bff" />
+              </radialGradient>
+            </defs>
+            <circle cx="52" cy="52" r="44" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.2)" stroke-width="1" />
+            <circle cx="52" cy="52" r="33" fill="none" stroke="url(#bm-ring)" stroke-width="6.5" />
+            <circle cx="52" cy="52" r="17" fill="url(#bm-core)" />
+            <ellipse cx="45" cy="43" rx="10" ry="6" fill="rgba(255,255,255,0.6)" transform="rotate(-28 45 43)" />
+            <circle cx="84" cy="26" r="5.5" fill="#fff" />
+            <path d="M14 78 Q52 66 90 78" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round" />
+          </svg>
+          <h1 class="boot-title">Lumen</h1>
+          <p class="boot-tag">Free music, lit from within.</p>
+          <div class="boot-bar" aria-hidden="true"><i></i></div>
+        </div>
+      </div>
+    </div>
+    <noscript>
+      <p style="padding: 24px; text-align: center">Lumen needs JavaScript to play music. Turn it on and reload this page.</p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,228 @@
+{
+  "ranAt": "2026-12-24T10:52:33.399Z",
+  "passed": 43,
+  "failed": 0,
+  "siteUrl": "https://lumen-fq3u1u.freebuff.site",
+  "worstTextContrast": {
+    "ratio": 5.152250961824166,
+    "ink": "--danger",
+    "where": "glass-1 (thin) over #ffffff"
+  },
+  "results": [
+    {
+      "name": "Five themes exist: Midnight, Ember, Mint, Ice, Sunset",
+      "ok": true,
+      "detail": "midnight, ember, mint, ice, sunset"
+    },
+    {
+      "name": "Themes cover both dark and light modes",
+      "ok": true,
+      "detail": "midnight:dark ember:dark mint:light ice:light sunset:dark"
+    },
+    {
+      "name": "Theme midnight: all design tokens defined",
+      "ok": true,
+      "detail": "29 tokens"
+    },
+    {
+      "name": "Theme midnight: text on glass, solid and background surfaces ≥ 4.5:1",
+      "ok": true,
+      "detail": "worst 5.15:1 (--danger on glass-1 (thin) over #ffffff); accent 12.19:1"
+    },
+    {
+      "name": "Theme ember: all design tokens defined",
+      "ok": true,
+      "detail": "29 tokens"
+    },
+    {
+      "name": "Theme ember: text on glass, solid and background surfaces ≥ 4.5:1",
+      "ok": true,
+      "detail": "worst 5.49:1 (--danger on glass-1 (thin) over #ffffff); accent 9.92:1"
+    },
+    {
+      "name": "Theme mint: all design tokens defined",
+      "ok": true,
+      "detail": "29 tokens"
+    },
+    {
+      "name": "Theme mint: text on glass, solid and background surfaces ≥ 4.5:1",
+      "ok": true,
+      "detail": "worst 5.47:1 (--accent-deep on glass-5 over #000000); accent 5.30:1"
+    },
+    {
+      "name": "Theme ice: all design tokens defined",
+      "ok": true,
+      "detail": "29 tokens"
+    },
+    {
+      "name": "Theme ice: text on glass, solid and background surfaces ≥ 4.5:1",
+      "ok": true,
+      "detail": "worst 5.52:1 (--accent-deep on glass-5 over #000000); accent 5.83:1"
+    },
+    {
+      "name": "Theme sunset: all design tokens defined",
+      "ok": true,
+      "detail": "29 tokens"
+    },
+    {
+      "name": "Theme sunset: text on glass, solid and background surfaces ≥ 4.5:1",
+      "ok": true,
+      "detail": "worst 5.20:1 (--danger on glass-1 (thin) over #ffffff); accent 7.80:1"
+    },
+    {
+      "name": "Custom accent colours stay ≥ 4.5:1 on every theme and glass level",
+      "ok": true,
+      "detail": "tested 11 colours × 5 themes, worst 4.68:1"
+    },
+    {
+      "name": "English and German dictionaries have the same keys",
+      "ok": true,
+      "detail": "299 keys each"
+    },
+    {
+      "name": "Every translation key used in code exists in the dictionary",
+      "ok": true,
+      "detail": "229 keys referenced"
+    },
+    {
+      "name": "German dictionary is real German (not just copied English)",
+      "ok": true,
+      "detail": "spot-checked \"Einstellungen\", \"Warteschlange\""
+    },
+    {
+      "name": "No emoji in UI source or static files",
+      "ok": true,
+      "detail": "49 files scanned, icons are drawn SVG"
+    },
+    {
+      "name": "No external font or stylesheet requests",
+      "ok": true,
+      "detail": "system font stacks only"
+    },
+    {
+      "name": "Display and body font stacks are local system fonts",
+      "ok": true,
+      "detail": "Avenir Next / SF Pro / system-ui fallbacks"
+    },
+    {
+      "name": "External links use rel=\"noopener\"",
+      "ok": true,
+      "detail": "all target=\"_blank\" anchors are safe"
+    },
+    {
+      "name": "index.html has PWA, iOS and fast-start meta tags",
+      "ok": true,
+      "detail": "11 checks"
+    },
+    {
+      "name": "Web app manifest defines standalone launch and brand colours",
+      "ok": true,
+      "detail": "display=standalone, start_url=/"
+    },
+    {
+      "name": "Manifest icons (192, 512, maskable) and Apple touch icon exist with correct sizes",
+      "ok": true,
+      "detail": "PNG sizes verified with sharp"
+    },
+    {
+      "name": "Manifest has app shortcuts",
+      "ok": true,
+      "detail": "3 shortcuts"
+    },
+    {
+      "name": "Production build exists in dist/",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Service worker precaches the app shell",
+      "ok": true,
+      "detail": "10 files"
+    },
+    {
+      "name": "Every hashed bundle in index.html is precached for offline launch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Service worker handles byte ranges (206) for offline-pinned tracks",
+      "ok": true,
+      "detail": "range parser + 206 Partial Content"
+    },
+    {
+      "name": "Service worker serves navigations network-first with a redirect-safe offline shell fallback",
+      "ok": true,
+      "detail": "SPA fallback that survives hosts redirecting /index.html to /"
+    },
+    {
+      "name": "Service worker uses versioned shell cache and clears old ones",
+      "ok": true,
+      "detail": "old shells deleted on activate"
+    },
+    {
+      "name": "robots.txt allows crawling and points to the sitemap",
+      "ok": true,
+      "detail": "Sitemap: https://lumen-fq3u1u.freebuff.site/sitemap.xml"
+    },
+    {
+      "name": "sitemap.xml lists every public route on the production URL",
+      "ok": true,
+      "detail": "13 URLs, all under https://lumen-fq3u1u.freebuff.site"
+    },
+    {
+      "name": "sitemap.xml mix routes exist in the catalog",
+      "ok": true,
+      "detail": "late-night-glass, focus-field, beats-and-dust, open-air, after-hours, golden-hour, first-light"
+    },
+    {
+      "name": "Every album and track is valid, complete and streams from archive.org",
+      "ok": true,
+      "detail": "19 albums, 130 tracks, 130 unique MP3 files"
+    },
+    {
+      "name": "Only Creative Commons and public domain licences are in the catalog",
+      "ok": true,
+      "detail": "CC BY 3.0, CC BY 4.0, CC BY-NC-ND 3.0, CC BY-NC-ND 4.0, CC BY-NC-SA 4.0, CC BY-SA 3.0, CC0 1.0"
+    },
+    {
+      "name": "Catalog runtime is substantial",
+      "ok": true,
+      "detail": "8.9 hours across 130 tracks"
+    },
+    {
+      "name": "First load (HTML, CSS, JS, boot script, manifest) is under 200 KB gzipped",
+      "ok": true,
+      "detail": "134.1 KB gzipped; largest assets/index-CUl8wNtB.js 120.8 KB"
+    },
+    {
+      "name": "Single JS bundle and single CSS file (no waterfall)",
+      "ok": true,
+      "detail": "120.8 KB JS, 9.7 KB CSS gzipped"
+    },
+    {
+      "name": "Site worker sends a strict Content-Security-Policy",
+      "ok": true,
+      "detail": "script-src 'self', archive.org media/img/connect, no framing"
+    },
+    {
+      "name": "Site worker sets SPA fallback and hardening headers",
+      "ok": true,
+      "detail": "ASSETS + nosniff + referrer + permissions"
+    },
+    {
+      "name": "No secret keys or service-role tokens in the client bundle",
+      "ok": true,
+      "detail": "13 build files scanned"
+    },
+    {
+      "name": "Optional sync uses only public build-time variables",
+      "ok": true,
+      "detail": "VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY + supabase/schema.sql with RLS"
+    },
+    {
+      "name": "Supabase schema enables Row Level Security for every operation",
+      "ok": true,
+      "detail": "owner-only select/insert/update/delete policies"
+    }
+  ]
+}

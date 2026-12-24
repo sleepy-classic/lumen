@@ -1,0 +1,31 @@
+{
+  "name": "lumen",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lumen — a free music web app for the iPhone home screen. Liquid glass over living light, streaming only Creative Commons and public domain audio from the Internet Archive.",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "build": "tsc --noEmit && vite build && node scripts/build-sw.mjs",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "catalog": "node scripts/build-catalog.mjs",
+    "icons": "node scripts/build-icons.mjs",
+    "check": "node scripts/check.mjs",
+    "check:e2e": "node scripts/e2e.mjs",
+    "check:live": "node scripts/live.mjs",
+    "check:streams": "node scripts/verify-streams.mjs"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
