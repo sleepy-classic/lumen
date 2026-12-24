@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-24T15:56:10.288Z",
+  "ranAt": "2026-12-24T16:58:38.431Z",
   "liveSite": "https://sleepy-classic.github.io/lumen",
   "rangeHeader": "bytes=0-2047",
   "total": 130,
@@ -9,7 +9,7 @@
     "206": 130
   },
   "bytesSampled": 266240,
-  "medianMs": 777,
+  "medianMs": 646,
   "liveChecks": [
     {
       "name": "home",
@@ -121,7 +121,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1029,
+      "ms": 1119,
       "ok": true
     },
     {
@@ -135,7 +135,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1124,
+      "ms": 623,
       "ok": true
     },
     {
@@ -149,7 +149,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1014,
+      "ms": 834,
       "ok": true
     },
     {
@@ -163,7 +163,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1220,
+      "ms": 925,
       "ok": true
     },
     {
@@ -177,7 +177,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1010,
+      "ms": 737,
       "ok": true
     },
     {
@@ -191,7 +191,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 2885,
+      "ms": 749,
       "ok": true
     },
     {
@@ -205,7 +205,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 921,
+      "ms": 879,
       "ok": true
     },
     {
@@ -219,7 +219,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1071,
+      "ms": 710,
       "ok": true
     },
     {
@@ -233,7 +233,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 274,
+      "ms": 236,
       "ok": true
     },
     {
@@ -247,7 +247,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 413,
+      "ms": 433,
       "ok": true
     },
     {
@@ -261,7 +261,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 286,
+      "ms": 388,
       "ok": true
     },
     {
@@ -275,7 +275,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 240,
+      "ms": 319,
       "ok": true
     },
     {
@@ -289,7 +289,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 259,
+      "ms": 236,
       "ok": true
     },
     {
@@ -303,7 +303,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 240,
+      "ms": 333,
       "ok": true
     },
     {
@@ -317,7 +317,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 242,
+      "ms": 461,
       "ok": true
     },
     {
@@ -331,7 +331,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 256,
+      "ms": 562,
       "ok": true
     },
     {
@@ -345,7 +345,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 263,
+      "ms": 246,
       "ok": true
     },
     {
@@ -359,7 +359,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 246,
+      "ms": 264,
       "ok": true
     },
     {
@@ -373,7 +373,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 223,
+      "ms": 233,
       "ok": true
     },
     {
@@ -387,7 +387,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 240,
+      "ms": 259,
       "ok": true
     },
     {
@@ -401,7 +401,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 262,
+      "ms": 250,
       "ok": true
     },
     {
@@ -415,7 +415,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 546,
+      "ms": 224,
       "ok": true
     },
     {
@@ -429,7 +429,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 250,
+      "ms": 292,
       "ok": true
     },
     {
@@ -443,7 +443,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 538,
+      "ms": 279,
       "ok": true
     },
     {
@@ -457,7 +457,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 248,
+      "ms": 263,
       "ok": true
     },
     {
@@ -471,7 +471,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 554,
+      "ms": 258,
       "ok": true
     },
     {
@@ -485,7 +485,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 514,
+      "ms": 267,
       "ok": true
     },
     {
@@ -499,7 +499,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 257,
+      "ms": 343,
       "ok": true
     },
     {
@@ -527,7 +527,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 237,
+      "ms": 261,
       "ok": true
     },
     {
@@ -541,7 +541,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 537,
+      "ms": 242,
       "ok": true
     },
     {
@@ -555,7 +555,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1055,
+      "ms": 1368,
       "ok": true
     },
     {
@@ -569,7 +569,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1147,
+      "ms": 1043,
       "ok": true
     },
     {
@@ -583,7 +583,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1051,
+      "ms": 1097,
       "ok": true
     },
     {
@@ -597,7 +597,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 2961,
+      "ms": 737,
       "ok": true
     },
     {
@@ -611,7 +611,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 991,
+      "ms": 1194,
       "ok": true
     },
     {
@@ -625,7 +625,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 755,
+      "ms": 776,
       "ok": true
     },
     {
@@ -639,7 +639,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 513,
+      "ms": 1010,
       "ok": true
     },
     {
@@ -653,7 +653,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 2222,
+      "ms": 1145,
       "ok": true
     },
     {
@@ -667,7 +667,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 305,
+      "ms": 486,
       "ok": true
     },
     {
@@ -681,7 +681,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1401,
+      "ms": 1076,
       "ok": true
     },
     {
@@ -695,7 +695,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1278,
+      "ms": 1030,
       "ok": true
     },
     {
@@ -709,7 +709,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 885,
+      "ms": 1290,
       "ok": true
     },
     {
@@ -723,7 +723,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1120,
+      "ms": 417,
       "ok": true
     },
     {
@@ -737,7 +737,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1077,
+      "ms": 692,
       "ok": true
     },
     {
@@ -751,7 +751,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1166,
+      "ms": 777,
       "ok": true
     },
     {
@@ -765,7 +765,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 560,
+      "ms": 589,
       "ok": true
     },
     {
@@ -779,7 +779,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 751,
+      "ms": 722,
       "ok": true
     },
     {
@@ -793,7 +793,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 299,
+      "ms": 886,
       "ok": true
     },
     {
@@ -807,7 +807,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 795,
+      "ms": 694,
       "ok": true
     },
     {
@@ -821,7 +821,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 846,
+      "ms": 642,
       "ok": true
     },
     {
@@ -835,7 +835,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1198,
+      "ms": 922,
       "ok": true
     },
     {
@@ -849,7 +849,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 853,
+      "ms": 1692,
       "ok": true
     },
     {
@@ -863,7 +863,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1028,
+      "ms": 630,
       "ok": true
     },
     {
@@ -877,7 +877,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 852,
+      "ms": 422,
       "ok": true
     },
     {
@@ -891,7 +891,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 840,
+      "ms": 765,
       "ok": true
     },
     {
@@ -905,7 +905,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1069,
+      "ms": 694,
       "ok": true
     },
     {
@@ -919,7 +919,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 825,
+      "ms": 759,
       "ok": true
     },
     {
@@ -933,7 +933,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 2183,
+      "ms": 688,
       "ok": true
     },
     {
@@ -947,7 +947,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 726,
+      "ms": 591,
       "ok": true
     },
     {
@@ -961,7 +961,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 860,
+      "ms": 736,
       "ok": true
     },
     {
@@ -975,7 +975,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1578,
+      "ms": 469,
       "ok": true
     },
     {
@@ -989,7 +989,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 482,
+      "ms": 227,
       "ok": true
     },
     {
@@ -1003,7 +1003,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 931,
+      "ms": 1012,
       "ok": true
     },
     {
@@ -1017,7 +1017,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1288,
+      "ms": 1319,
       "ok": true
     },
     {
@@ -1031,7 +1031,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 950,
+      "ms": 2007,
       "ok": true
     },
     {
@@ -1045,7 +1045,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1036,
+      "ms": 1344,
       "ok": true
     },
     {
@@ -1059,7 +1059,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 957,
+      "ms": 1072,
       "ok": true
     },
     {
@@ -1073,7 +1073,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 805,
+      "ms": 1422,
       "ok": true
     },
     {
@@ -1087,7 +1087,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 375,
+      "ms": 992,
       "ok": true
     },
     {
@@ -1101,7 +1101,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 252,
+      "ms": 489,
       "ok": true
     },
     {
@@ -1115,7 +1115,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 278,
+      "ms": 511,
       "ok": true
     },
     {
@@ -1129,7 +1129,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 664,
+      "ms": 794,
       "ok": true
     },
     {
@@ -1143,7 +1143,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 763,
+      "ms": 650,
       "ok": true
     },
     {
@@ -1157,7 +1157,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1010,
+      "ms": 777,
       "ok": true
     },
     {
@@ -1171,7 +1171,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 851,
+      "ms": 582,
       "ok": true
     },
     {
@@ -1185,7 +1185,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 724,
+      "ms": 563,
       "ok": true
     },
     {
@@ -1199,7 +1199,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 658,
+      "ms": 644,
       "ok": true
     },
     {
@@ -1213,7 +1213,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 716,
+      "ms": 362,
       "ok": true
     },
     {
@@ -1227,7 +1227,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 575,
+      "ms": 317,
       "ok": true
     },
     {
@@ -1241,7 +1241,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 943,
+      "ms": 783,
       "ok": true
     },
     {
@@ -1255,7 +1255,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1814,
+      "ms": 422,
       "ok": true
     },
     {
@@ -1269,7 +1269,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 928,
+      "ms": 431,
       "ok": true
     },
     {
@@ -1283,7 +1283,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 625,
+      "ms": 436,
       "ok": true
     },
     {
@@ -1297,7 +1297,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1001,
+      "ms": 506,
       "ok": true
     },
     {
@@ -1311,7 +1311,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 783,
+      "ms": 415,
       "ok": true
     },
     {
@@ -1325,7 +1325,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 523,
+      "ms": 658,
       "ok": true
     },
     {
@@ -1339,7 +1339,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 601,
+      "ms": 387,
       "ok": true
     },
     {
@@ -1353,7 +1353,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 661,
+      "ms": 425,
       "ok": true
     },
     {
@@ -1367,7 +1367,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 686,
+      "ms": 823,
       "ok": true
     },
     {
@@ -1381,7 +1381,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 537,
+      "ms": 871,
       "ok": true
     },
     {
@@ -1395,7 +1395,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 748,
+      "ms": 538,
       "ok": true
     },
     {
@@ -1409,7 +1409,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 727,
+      "ms": 825,
       "ok": true
     },
     {
@@ -1423,7 +1423,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 777,
+      "ms": 513,
       "ok": true
     },
     {
@@ -1437,7 +1437,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 674,
+      "ms": 539,
       "ok": true
     },
     {
@@ -1451,7 +1451,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 334,
+      "ms": 364,
       "ok": true
     },
     {
@@ -1465,7 +1465,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 629,
+      "ms": 414,
       "ok": true
     },
     {
@@ -1479,7 +1479,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 749,
+      "ms": 423,
       "ok": true
     },
     {
@@ -1493,7 +1493,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 382,
+      "ms": 340,
       "ok": true
     },
     {
@@ -1507,7 +1507,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 416,
+      "ms": 340,
       "ok": true
     },
     {
@@ -1521,7 +1521,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 747,
+      "ms": 502,
       "ok": true
     },
     {
@@ -1535,7 +1535,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 808,
+      "ms": 793,
       "ok": true
     },
     {
@@ -1549,7 +1549,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 762,
+      "ms": 847,
       "ok": true
     },
     {
@@ -1563,7 +1563,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 490,
+      "ms": 366,
       "ok": true
     },
     {
@@ -1577,7 +1577,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 675,
+      "ms": 658,
       "ok": true
     },
     {
@@ -1591,7 +1591,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 699,
+      "ms": 586,
       "ok": true
     },
     {
@@ -1605,7 +1605,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1298,
+      "ms": 842,
       "ok": true
     },
     {
@@ -1619,7 +1619,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1241,
+      "ms": 804,
       "ok": true
     },
     {
@@ -1633,7 +1633,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 928,
+      "ms": 1007,
       "ok": true
     },
     {
@@ -1647,7 +1647,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 745,
+      "ms": 606,
       "ok": true
     },
     {
@@ -1661,7 +1661,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 484,
+      "ms": 636,
       "ok": true
     },
     {
@@ -1675,7 +1675,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1026,
+      "ms": 616,
       "ok": true
     },
     {
@@ -1689,7 +1689,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 374,
+      "ms": 340,
       "ok": true
     },
     {
@@ -1703,7 +1703,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 609,
+      "ms": 1800,
       "ok": true
     },
     {
@@ -1717,7 +1717,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 271,
+      "ms": 602,
       "ok": true
     },
     {
@@ -1731,7 +1731,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 256,
+      "ms": 579,
       "ok": true
     },
     {
@@ -1745,7 +1745,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 812,
+      "ms": 716,
       "ok": true
     },
     {
@@ -1759,7 +1759,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 946,
+      "ms": 722,
       "ok": true
     },
     {
@@ -1773,7 +1773,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1059,
+      "ms": 589,
       "ok": true
     },
     {
@@ -1787,7 +1787,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 788,
+      "ms": 812,
       "ok": true
     },
     {
@@ -1801,7 +1801,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1049,
+      "ms": 983,
       "ok": true
     },
     {
@@ -1815,7 +1815,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 1588,
+      "ms": 646,
       "ok": true
     },
     {
@@ -1829,7 +1829,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 9536,
+      "ms": 2601,
       "ok": true
     },
     {
@@ -1843,7 +1843,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 9431,
+      "ms": 1894,
       "ok": true
     },
     {
@@ -1857,7 +1857,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 9084,
+      "ms": 1536,
       "ok": true
     },
     {
@@ -1871,7 +1871,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 9002,
+      "ms": 2410,
       "ok": true
     },
     {
@@ -1885,7 +1885,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 8920,
+      "ms": 1443,
       "ok": true
     },
     {
@@ -1899,7 +1899,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 8748,
+      "ms": 1983,
       "ok": true
     },
     {
@@ -1913,7 +1913,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 8884,
+      "ms": 903,
       "ok": true
     },
     {
@@ -1927,7 +1927,7 @@
       "acceptRanges": "",
       "cors": "*",
       "bytes": 2048,
-      "ms": 8146,
+      "ms": 1024,
       "ok": true
     }
   ]

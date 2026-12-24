@@ -77,25 +77,25 @@ Reports are committed in [`docs/`](docs/). All numbers are from headless Chromiu
 
 | Check | Result | Report |
 | --- | --- | --- |
-| Static quality checks | 61 / 61 pass | [`docs/checks.json`](docs/checks.json) |
-| Browser end-to-end checks (mobile + desktop, 5 themes, 2 languages, lyrics, community, shared links, offline) | 91 / 91 pass | [`docs/e2e-report.json`](docs/e2e-report.json) |
-| Real streams (HTTP Range `bytes=0-2047` per track) | 130 / 130 → HTTP 206, `audio/mpeg`, CORS `*`, median 777 ms | [`docs/stream-verification.json`](docs/stream-verification.json) |
+| Static quality checks | 63 / 63 pass | [`docs/checks.json`](docs/checks.json) |
+| Browser end-to-end checks (mobile + desktop, 5 themes, 2 languages, lyrics, community, shared links, sync, new pages, offline) | 102 / 102 pass | [`docs/e2e-report.json`](docs/e2e-report.json) |
+| Real streams (HTTP Range `bytes=0-2047` per track) | 130 / 130 → HTTP 206, `audio/mpeg`, CORS `*`, median 646 ms | [`docs/stream-verification.json`](docs/stream-verification.json) |
 | Live site checks (perf, playback, Media Session, lyrics, CSP, community, manifest, SW, offline reload) | 17 / 17 pass | [`docs/live-report.json`](docs/live-report.json) |
 | Module test suites | player 172 / 172, library 77 / 77, discover 140 pass + 8 skip, design 51 / 51, lyrics 33 / 33, account 33 / 33, social 27 / 27 | `npm run test:modules` |
 
-Live performance on https://sleepy-classic.github.io/lumen/ (Slow 4G + 4× CPU slowdown, 390 × 844, run 2026-12-24T15:54Z):
+Live performance on https://sleepy-classic.github.io/lumen/ (Slow 4G + 4× CPU slowdown, 390 × 844, run 2026-12-24T16:57Z):
 
 | Metric | Value |
 | --- | --- |
-| LCP | 2416 ms on `h1.lu-greeting__title`; home DOM ready at 2700 ms |
-| FCP | 916 ms |
+| LCP | 2440 ms on `h1.lu-greeting__title`; home ready at 2361 ms |
+| FCP | 912 ms |
 | CLS | 0 |
-| INP (observed, 9 interactions) | 200 ms |
-| TTFB | 172 ms |
-| First load before images | **197.8 KB transferred in 4 requests** — JS 171.5 KB (171.2 KB compressed), CSS 23.1 KB (22.8 KB compressed), HTML 2.5 KB, `boot.js` 0.7 KB |
+| INP (observed, 9 interactions) | 160 ms |
+| TTFB | 175 ms |
+| First load before images | **198.3 KB transferred in 4 requests** — JS 172.0 KB transferred (171.7 KB compressed), CSS 23.1 KB transferred (22.8 KB compressed), HTML 2.5 KB, `boot.js` 0.7 KB |
 | Fonts / third-party | 0 B fonts, 0 B third-party (GitHub Pages adds no beacon; CSP is a build-time meta tag) |
 
-Live playback check: "Aria" by Kimiko Ishizaka streamed from archive.org with `302` → `206 audio/mpeg`, `Content-Range: bytes 0-5849599/5849600`, and `currentTime` advanced 3.11 s → 4.62 s of 299.52 s. Lock-screen metadata reported `Aria — Kimiko Ishizaka · Open Goldberg Variations (playing)`. Now Playing mounted the live lyrics panel with the shell "Lyrics" label and the honest "No lyrics for this track" state for Aria. With the network switched off, a reload of the album page still rendered from the 35-file service-worker shell cache. A deep link to `/lumen/album/OpenGoldbergVariations` returns `404.html` (HTTP 404) and opens the album in 554 ms. The live site checks also passed the CSP host check (archive.org, LRCLIB, MyMemory, Supabase REST + realtime) and `/lumen/community` in guest mode with the sync-off note and mapped `--lm-*` tokens. One earlier throttled run the same day measured LCP 2912 ms and INP 272 ms and failed those two thresholds; the rerun above passed 17 / 17.
+Live playback check: "Aria" by Kimiko Ishizaka streamed from archive.org with `302` → `206 audio/mpeg`, `Content-Range: bytes 0-5849599/5849600`, and `currentTime` advanced 3.13 s → 4.64 s of 299.52 s. Lock-screen metadata reported `Aria — Kimiko Ishizaka · Open Goldberg Variations (playing)`. Now Playing mounted the live lyrics panel with the shell "Lyrics" label and the honest "No lyrics for this track" state for Aria. With the network switched off, a reload of the album page still rendered from the 41-file service-worker shell cache. A deep link to `/lumen/album/OpenGoldbergVariations` returns `404.html` (HTTP 404) and opens the album in 546 ms. The live site checks also passed the CSP host check (archive.org, LRCLIB, MyMemory, Supabase REST + realtime) and `/lumen/community` in guest mode with the sync-off note and mapped `--lm-*` tokens. A separate live browser smoke on the same deployment opened `/lumen/stats`, `/lumen/following`, `/lumen/downloads` and `/lumen/community` at 390 px: all rendered their new content with no sideways scroll (13 badges, 31 calendar days, 5 storage categories, honest follow/concert copy, iPhone notification copy). One earlier throttled run the same day measured LCP 2912 ms and INP 272 ms and failed those two thresholds; the rerun above passed 17 / 17.
 
 First load is measured on the deployed site; the catalogue, CSS and app code are the only things loaded before images. Cover art is requested lazily per view. The GitHub Pages workflow builds with `BASE_PATH=/lumen/`, so hashed asset names differ from the root-host build and the small base-path constant in the router is baked in differently.
 
