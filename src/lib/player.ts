@@ -29,6 +29,13 @@ let ctx: AudioContext | null = null;
 let gain: GainNode | null = null;
 let analyser: AnalyserNode | null = null;
 let freq: any = null;
+let graphConnected = false;
+let bufferTimer: ReturnType<typeof setTimeout> | null = null;
+let playAttempt = 0;
+const HANDHELD_AUDIO =
+  typeof navigator !== 'undefined' &&
+  (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
+    ((navigator.maxTouchPoints || 0) > 1 && /Mac/.test(navigator.platform || '')));
 
 let currentId: string | null = null;
 let currentTrack: Track | null = null;
@@ -108,9 +115,13 @@ function targetVolume(): number {
   return muted ? 0 : clamp(volume, 0, 1);
 }
 
+function hasLiveGraph(): boolean {
+  return Boolean(graphConnected && gain && ctx && ctx.state === 'running');
+}
+
 function setOutput(level: number): void {
   const v = clamp(level, 0, 1);
-  if (gain && ctx) {
+  if (hasLiveGraph() && gain && ctx) {
     try {
       gain.gain.cancelScheduledValues(ctx.currentTime);
       gain.gain.setValueAtTime(v, ctx.currentTime);
@@ -121,7 +132,7 @@ function setOutput(level: number): void {
     try {
       audio.volume = v;
     } catch {
-      /* iOS ignores element volume; WebAudio gain above handles it */
+      /* iOS uses the hardware volume buttons */
     }
   }
 }
@@ -134,7 +145,7 @@ function rampOutput(target: number, seconds: number): void {
   cancelRamp();
   const id = rampId;
   const a = audio;
-  const startLevel = gain && ctx ? gain.gain.value : a ? a.volume : target;
+  const startLevel = hasLiveGraph() && gain ? gain.gain.value : a ? a.volume : target;
   const start = performance.now();
   const dur = Math.max(30, seconds * 1000);
   const step = (now: number) => {
@@ -179,34 +190,76 @@ function persistQueue(force = false): void {
 
 /* ---------- audio element & WebAudio graph ---------- */
 
+function clearBufferTimer(): void {
+  if (bufferTimer != null) {
+    clearTimeout(bufferTimer);
+    bufferTimer = null;
+  }
+}
+
+function armBufferTimer(ms = 15000): void {
+  clearBufferTimer();
+  bufferTimer = setTimeout(() => {
+    bufferTimer = null;
+    if (!buffering || playing) return;
+    buffering = false;
+    playing = false;
+    error = 'stream';
+    if (currentId) setMediaPlayback('paused');
+    emit();
+  }, ms);
+}
+
+function attachGraphSource(): void {
+  if (!ctx || !gain || graphConnected) return;
+  try {
+    const src = ctx.createMediaElementSource(ensureAudio());
+    src.connect(gain);
+    graphConnected = true;
+    setOutput(fadingOut ? 0 : targetVolume());
+  } catch {
+    graphConnected = false;
+  }
+}
+
 function initGraph(): void {
   if (graphTried) return;
   graphTried = true;
+  /* Phones keep the media element on its native output path. That keeps
+     iOS playback, lock-screen controls and background audio reliable even
+     when Web Audio stays suspended; desktop browsers get the live analyser. */
+  if (HANDHELD_AUDIO) return;
   try {
     const AC: typeof AudioContext | undefined = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return;
     ctx = new AC();
-    const a = ensureAudio();
-    const src = ctx.createMediaElementSource(a);
     gain = ctx.createGain();
-    gain.gain.value = 0;
+    gain.gain.value = targetVolume();
     analyser = ctx.createAnalyser();
     analyser.fftSize = 128;
     analyser.smoothingTimeConstant = 0.72;
-    src.connect(gain);
     gain.connect(analyser);
     analyser.connect(ctx.destination);
     freq = new Uint8Array(analyser.frequencyBinCount);
-    try {
-      a.volume = 1;
-    } catch {
-      /* ignore */
+    ctx.addEventListener('statechange', () => {
+      if (ctx?.state === 'running') attachGraphSource();
+    });
+    if (ctx.state === 'running') {
+      attachGraphSource();
+    } else {
+      try {
+        const resumed = ctx.resume();
+        if (resumed && typeof resumed.catch === 'function') resumed.catch(() => {});
+      } catch {
+        /* direct media output still plays */
+      }
     }
   } catch {
     ctx = null;
     gain = null;
     analyser = null;
     freq = null;
+    graphConnected = false;
   }
 }
 
@@ -239,6 +292,7 @@ function ensureAudio(): HTMLAudioElement {
   a.addEventListener('playing', () => {
     playing = true;
     buffering = false;
+    clearBufferTimer();
     error = null;
     if (currentTrack) {
       if (!listenAccumStart) listenAccumStart = performance.now();
@@ -263,6 +317,7 @@ function ensureAudio(): HTMLAudioElement {
     const wasPlaying = playing;
     playing = false;
     buffering = false;
+    clearBufferTimer();
     if (wasPlaying) flushListen();
     cancelRamp();
     fadingOut = false;
@@ -278,20 +333,18 @@ function ensureAudio(): HTMLAudioElement {
       buffering = true;
       emit();
     }
+    if (playing) armBufferTimer();
   });
 
-  a.addEventListener('canplay', () => {
+  const ready = () => {
     if (buffering && playing) {
       buffering = false;
+      clearBufferTimer();
       emit();
     }
-  });
-  a.addEventListener('canplaythrough', () => {
-    if (buffering && playing) {
-      buffering = false;
-      emit();
-    }
-  });
+  };
+  a.addEventListener('canplay', ready);
+  a.addEventListener('canplaythrough', ready);
 
   a.addEventListener('ended', onEnded);
 
@@ -302,6 +355,7 @@ function ensureAudio(): HTMLAudioElement {
     if (playing) flushListen();
     playing = false;
     buffering = false;
+    clearBufferTimer();
     error = code === 4 ? 'unsupported' : 'stream';
     setMediaPlayback('paused');
     emit();
@@ -463,6 +517,8 @@ function loadTrack(id: string, opts: { autoplay?: boolean; startAt?: number } = 
     return;
   }
   const a = ensureAudio();
+  playAttempt++;
+  clearBufferTimer();
   if (currentId && currentId !== id) flushListen();
   currentId = id;
   currentTrack = track;
@@ -502,36 +558,67 @@ function loadTrack(id: string, opts: { autoplay?: boolean; startAt?: number } = 
   if (opts.autoplay) void startPlayback();
 }
 
+function handlePlayError(err: unknown): void {
+  const name = (err as DOMException)?.name;
+  if (name === 'AbortError') return;
+  clearBufferTimer();
+  if (name === 'NotAllowedError') {
+    // Autoplay policy: clear the spinner and wait for the next real tap.
+    playing = false;
+    buffering = false;
+    emit();
+    return;
+  }
+  if (currentId) {
+    playing = false;
+    buffering = false;
+    error = 'stream';
+    emit();
+  }
+}
+
 async function startPlayback(): Promise<void> {
   const a = ensureAudio();
   initGraph();
-  if (ctx) {
+  /* Resume Web Audio in the same gesture, without waiting on it. Calling
+     play() synchronously is what keeps iOS media playback unlocked. */
+  if (ctx && ctx.state === 'suspended') {
     try {
-      await ctx.resume();
+      const resumed = ctx.resume();
+      if (resumed && typeof resumed.catch === 'function') resumed.catch(() => {});
     } catch {
-      /* ignore */
+      /* direct media output still plays */
     }
   }
   setOutput(targetVolume());
+  if (a.preload !== 'auto') a.preload = 'auto';
+  if (buffering) armBufferTimer();
+  const attempt = ++playAttempt;
+  let playPromise: Promise<void>;
   try {
-    await a.play();
+    playPromise = a.play();
   } catch (err) {
-    const name = (err as DOMException)?.name;
-    if (name === 'AbortError') return;
-    if (name === 'NotAllowedError') {
-      // Autoplay policy: wait for the next tap. Not an error the user needs to see.
-      playing = false;
-      buffering = false;
-      emit();
-      return;
-    }
-    if (currentId) {
-      playing = false;
-      buffering = false;
-      error = 'stream';
-      emit();
-    }
+    handlePlayError(err);
+    return;
   }
+  playPromise.then(
+    () => {
+      if (attempt !== playAttempt) return;
+      /* A few embedded browsers resolve play() while staying paused. Never
+         leave the player spinning forever in that state. */
+      if (a.paused && !a.ended) {
+        playing = false;
+        buffering = false;
+        clearBufferTimer();
+        emit();
+      }
+    },
+    (err) => {
+      if (attempt !== playAttempt) return;
+      handlePlayError(err);
+    },
+  );
+  await playPromise.catch(() => {});
 }
 
 export async function play(): Promise<void> {
@@ -810,7 +897,7 @@ let prevBass = 0.16;
 
 export function sampleEnergy(t: number): Energy {
   let tb: number, tm: number, th: number, tl: number;
-  if (analyser && freq && playing) {
+  if (hasLiveGraph() && analyser && freq && playing) {
     analyser.getByteFrequencyData(freq);
     const n = freq.length;
     const avg = (from: number, to: number) => {

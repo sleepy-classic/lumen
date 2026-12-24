@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-12-24T10:52:33.399Z",
+  "ranAt": "2026-12-24T12:34:13.035Z",
   "passed": 43,
   "failed": 0,
-  "siteUrl": "https://lumen-fq3u1u.freebuff.site",
+  "siteUrl": "https://sleepy-classic.github.io/lumen",
   "worstTextContrast": {
     "ratio": 5.152250961824166,
     "ink": "--danger",
@@ -77,7 +77,7 @@
     {
       "name": "English and German dictionaries have the same keys",
       "ok": true,
-      "detail": "299 keys each"
+      "detail": "300 keys each"
     },
     {
       "name": "Every translation key used in code exists in the dictionary",
@@ -92,7 +92,7 @@
     {
       "name": "No emoji in UI source or static files",
       "ok": true,
-      "detail": "49 files scanned, icons are drawn SVG"
+      "detail": "187 files scanned, icons are drawn SVG"
     },
     {
       "name": "No external font or stylesheet requests",
@@ -162,12 +162,12 @@
     {
       "name": "robots.txt allows crawling and points to the sitemap",
       "ok": true,
-      "detail": "Sitemap: https://lumen-fq3u1u.freebuff.site/sitemap.xml"
+      "detail": "Sitemap: https://sleepy-classic.github.io/lumen/sitemap.xml"
     },
     {
       "name": "sitemap.xml lists every public route on the production URL",
       "ok": true,
-      "detail": "13 URLs, all under https://lumen-fq3u1u.freebuff.site"
+      "detail": "13 URLs, all under https://sleepy-classic.github.io/lumen"
     },
     {
       "name": "sitemap.xml mix routes exist in the catalog",
@@ -192,12 +192,12 @@
     {
       "name": "First load (HTML, CSS, JS, boot script, manifest) is under 200 KB gzipped",
       "ok": true,
-      "detail": "134.1 KB gzipped; largest assets/index-CUl8wNtB.js 120.8 KB"
+      "detail": "134.9 KB gzipped; largest assets/index-Wx1Qz37h.js 121.3 KB"
     },
     {
       "name": "Single JS bundle and single CSS file (no waterfall)",
       "ok": true,
-      "detail": "120.8 KB JS, 9.7 KB CSS gzipped"
+      "detail": "121.3 KB JS, 9.8 KB CSS gzipped"
     },
     {
       "name": "Site worker sends a strict Content-Security-Policy",
@@ -212,7 +212,7 @@
     {
       "name": "No secret keys or service-role tokens in the client bundle",
       "ok": true,
-      "detail": "13 build files scanned"
+      "detail": "14 build files scanned"
     },
     {
       "name": "Optional sync uses only public build-time variables",

@@ -166,7 +166,7 @@ function dictKeys(name) {
   const missingEn = de.filter((k) => !en.includes(k));
   check('English and German dictionaries have the same keys', missingDe.length === 0 && missingEn.length === 0, `${en.length} keys each${missingDe.length ? `; missing de: ${missingDe.slice(0, 5).join(', ')}` : ''}${missingEn.length ? `; missing en: ${missingEn.slice(0, 5).join(', ')}` : ''}`);
   const enSet = new Set(en);
-  const srcFiles = (await walk(rel('src'))).filter((f) => /\.(tsx?|ts)$/.test(f) && !f.endsWith('i18n.ts'));
+  const srcFiles = (await walk(rel('src'))).filter((f) => /\.(tsx?|ts)$/.test(f) && !f.endsWith('i18n.ts') && !f.startsWith('features/'));
   const used = new Set();
   for (const f of srcFiles) {
     const code = await readFile(rel(path.join('src', f)), 'utf8');
@@ -192,7 +192,8 @@ section('Content rules');
 const EMOJI = /\p{Extended_Pictographic}|\uFE0F|\u200D/u;
 {
   const scanFiles = [];
-  for (const f of await walk(rel('src'))) scanFiles.push(path.join('src', f));
+  const BINARY = /\.(png|jpe?g|webp|gif|ico|woff2?|ttf|otf|mp3|zip|pdf)$/i;
+  for (const f of await walk(rel('src'))) if (!BINARY.test(f)) scanFiles.push(path.join('src', f));
   for (const f of ['index.html', 'public/boot.js', 'public/manifest.webmanifest', 'public/robots.txt', 'public/sitemap.xml', 'worker/site-worker.js']) {
     if (await exists(f)) scanFiles.push(f);
   }

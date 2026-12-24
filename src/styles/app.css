@@ -193,6 +193,35 @@ img {
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 184px);
 }
 
+/* Soft bottom fade keeps scrolling text from peeking through the floating
+   player and dock. The bars stay liquid; the area behind them gets calmer. */
+.app::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(env(safe-area-inset-bottom, 0px) + 116px);
+  z-index: 35;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, var(--bg-0) 98%);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--bg-0) 64%, transparent) 44%,
+    color-mix(in srgb, var(--bg-0) 94%, transparent) 100%
+  );
+  transition: height 0.3s var(--ease-out);
+}
+.app.has-player::after {
+  height: calc(env(safe-area-inset-bottom, 0px) + 190px);
+}
+@media (min-width: 1000px) {
+  .app::after {
+    display: none;
+  }
+}
+
 /* ==========================================================================
    Liquid glass recipe — five depth levels, one material
    ========================================================================== */
