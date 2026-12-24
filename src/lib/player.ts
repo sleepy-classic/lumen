@@ -122,6 +122,7 @@ function hasLiveGraph(): boolean {
 function setOutput(level: number): void {
   const v = clamp(level, 0, 1);
   if (hasLiveGraph() && gain && ctx) {
+    if (audio) audio.muted = false;
     try {
       gain.gain.cancelScheduledValues(ctx.currentTime);
       gain.gain.setValueAtTime(v, ctx.currentTime);
@@ -130,9 +131,10 @@ function setOutput(level: number): void {
     }
   } else if (audio) {
     try {
+      audio.muted = v <= 0.001;
       audio.volume = v;
     } catch {
-      /* iOS uses the hardware volume buttons */
+      /* iOS uses the hardware volume buttons; mute above still works */
     }
   }
 }

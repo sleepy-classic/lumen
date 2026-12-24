@@ -208,13 +208,21 @@ img {
   background: linear-gradient(
     180deg,
     transparent 0%,
-    color-mix(in srgb, var(--bg-0) 64%, transparent) 44%,
-    color-mix(in srgb, var(--bg-0) 94%, transparent) 100%
+    color-mix(in srgb, var(--bg-0) 74%, transparent) 26%,
+    color-mix(in srgb, var(--bg-0) 96%, transparent) 100%
   );
   transition: height 0.3s var(--ease-out);
 }
 .app.has-player::after {
-  height: calc(env(safe-area-inset-bottom, 0px) + 190px);
+  height: calc(env(safe-area-inset-bottom, 0px) + 204px);
+}
+
+/* iOS ignores HTMLMediaElement.volume (hardware buttons control it), so the
+   fake slider would do nothing; the mute button still works via element.muted. */
+@supports (-webkit-touch-callout: none) {
+  .vol-range {
+    display: none;
+  }
 }
 @media (min-width: 1000px) {
   .app::after {

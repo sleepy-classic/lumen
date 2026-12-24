@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-24T12:34:13.035Z",
+  "ranAt": "2026-12-24T12:44:12.658Z",
   "passed": 43,
   "failed": 0,
   "siteUrl": "https://sleepy-classic.github.io/lumen",
@@ -192,7 +192,7 @@
     {
       "name": "First load (HTML, CSS, JS, boot script, manifest) is under 200 KB gzipped",
       "ok": true,
-      "detail": "134.9 KB gzipped; largest assets/index-Wx1Qz37h.js 121.3 KB"
+      "detail": "134.9 KB gzipped; largest assets/index-DZlluLvN.js 121.3 KB"
     },
     {
       "name": "Single JS bundle and single CSS file (no waterfall)",
