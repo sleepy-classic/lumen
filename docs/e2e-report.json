@@ -1,7 +1,7 @@
 {
-  "ranAt": "2026-12-24T14:05:56.138Z",
+  "ranAt": "2026-12-24T14:15:20.350Z",
   "base": "http://localhost:4173",
-  "durationSec": 107,
+  "durationSec": 106,
   "passed": 62,
   "failed": 0,
   "checks": [
@@ -83,7 +83,7 @@
     {
       "name": "Waveform seek bar jumps forward from the keyboard",
       "ok": true,
-      "detail": "5.42 s → 10.89 s"
+      "detail": "5.33 s → 10.80 s"
     },
     {
       "name": "Seek bar exposes slider role and time text to screen readers",
@@ -358,25 +358,13 @@
       "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
       "status": 206,
       "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-2637823/2637824"
-    },
-    {
-      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
-      "status": 206,
-      "contentType": "audio/mpeg",
       "contentRange": "bytes 0-5849599/5849600"
     },
     {
-      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "url": "https://archive.org/download/sb_insearchofsolitude/sb_insearchofsolitude.mp3",
       "status": 206,
       "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-5849599/5849600"
-    },
-    {
-      "url": "https://archive.org/download/SCL133/03_-_Rainfall_Serenade.mp3",
-      "status": 206,
-      "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-7984599/7984600"
+      "contentRange": "bytes 0-17812594/17812595"
     },
     {
       "url": "https://archive.org/download/kglw2024-08-16.mysteryjackofficial/08%20Boogieman%20Sam.mp3",
@@ -385,28 +373,10 @@
       "contentRange": ""
     },
     {
-      "url": "https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-19Variatio18A1Clav.CanoneAll",
+      "url": "https://archive.org/download/NS050/02-NS050-Full-Source_Prior-To-alt-ver.mp3",
       "status": 206,
       "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-2173951/2173952"
-    },
-    {
-      "url": "https://archive.org/download/kglw2024-08-16.mysteryjackofficial/08%20Boogieman%20Sam.mp3",
-      "status": 206,
-      "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-14344541/14344542"
-    },
-    {
-      "url": "https://archive.org/download/kglw2024-08-16.mysteryjackofficial/08%20Boogieman%20Sam.mp3",
-      "status": 206,
-      "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-14344541/14344542"
-    },
-    {
-      "url": "https://archive.org/download/Musopen-Libre/SymphonyNo.5InCMinorOp.67-2.AndanteConMoto.mp3",
-      "status": 206,
-      "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-16371839/16371840"
+      "contentRange": "bytes 0-4031287/4031288"
     }
   ],
   "consoleErrors": []

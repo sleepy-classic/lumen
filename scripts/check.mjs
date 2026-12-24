@@ -161,7 +161,8 @@ section('Content rules');
 const EMOJI = /\p{Extended_Pictographic}|\uFE0F|\u200D/u;
 {
   const scanFiles = [];
-  for (const f of await walk(rel('src'))) scanFiles.push(path.join('src', f));
+  const BINARY = /\.(png|jpe?g|webp|gif|ico|woff2?|ttf|otf|mp3|zip|pdf)$/i;
+  for (const f of await walk(rel('src'))) if (!BINARY.test(f)) scanFiles.push(path.join('src', f));
   for (const f of ['index.html', 'public/boot.js', 'public/manifest.webmanifest', 'public/robots.txt', 'public/sitemap.xml', 'worker/site-worker.js']) {
     if (await exists(f)) scanFiles.push(f);
   }

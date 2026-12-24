@@ -2,8 +2,8 @@
 
 **Free music, lit from within.** A liquid-glass music player for the iPhone home screen. Lumen streams only Creative Commons and public-domain recordings from the Internet Archive, and shows the artist, licence and licence link on every track.
 
-**Live:** https://lumen-fq3u1u.freebuff.site
-**Preview:** https://lumen-fq3u1u-preview.freebuff.site
+**Live:** https://sleepy-classic.github.io/lumen/
+**Old host:** https://lumen-fq3u1u.freebuff.site
 
 ![Lumen home screen in the Solar theme](screenshots/home-dark.png)
 
@@ -80,7 +80,7 @@ First load is measured on the deployed site; the catalogue, CSS and app code are
 ## How it is built
 
 - **Stack:** Vite 8, React 19, TypeScript 7, hand-written CSS (`src/styles/app.css`), a tiny History-API router, no UI or CSS framework. Playwright and sharp are dev-only.
-- **Audio:** one `HTMLAudioElement` → Web Audio (`MediaElementSource` → `GainNode` → `AnalyserNode` → destination). Volume and fades run through the gain node because iOS ignores `element.volume`. One analyser feeds the background canvas.
+- **Audio:** the player module owns a two-deck core with a lazy-loaded Web Audio graph (10-band EQ, bass boost, loudness normalisation, crossfade, gapless, A-B loop, speed, sleep timer, waveform seek, cover palette tint, Media Session). Volume and fades run through the gain node because iOS ignores `element.volume`. The engine chunk loads on first intent (pointer, touch, key or non-home route). One analyser feeds the background canvas.
 - **Liquid glass:** five depth levels of tinted glass in `themes.json`, with navy-tinted shadows, pixel-stop gradients, a refracted rim (light top-left, dark bottom-right), inner highlight and two shadows per floating element. Text on glass never drops below 4.5:1 (lowest measured pair: 5.15:1). Glass is never stacked three deep.
 - **Canvas background:** one `<canvas>`, one `requestAnimationFrame` loop, energy-reactive orbs + pointer parallax, paused on `visibilitychange`, quality drops on slow frames, and fully still under reduced motion or the "Still" setting.
 - **Service worker:** generated at build time by `scripts/build-sw.mjs` into `dist/sw.js`. Network-first navigations with a redirect-safe offline shell fallback; cache-first hashed assets; Range-aware track cache (`lumen-tracks-v1`); covers cached separately. The version hash changes when the precache list or `SW_REVISION` changes.
@@ -122,11 +122,11 @@ node scripts/check:streams.mjs # 130 HTTP Range probes + live site probes
 
 ## Deploy
 
-The site is published with Freebuff Sites from this workspace:
+The live site is published to GitHub Pages by `.github/workflows/pages.yml` on every push to `main`:
 
-- `sites.manifest.json` — worker entrypoint, `assetsDirectory: "dist"`, `spa: true`.
-- `site.config.json` — site id, production URL and preview URL.
-- Build with `npm run build`, deploy `dist/` plus `worker/site-worker.js`, then publish the production environment.
+- Build with `BASE_PATH=/lumen/ npm run build`. Vite rewrites the app shell and manifest for `/lumen/`; `scripts/build-sw.mjs` emits a base-aware service worker and a `404.html` SPA fallback.
+- The workflow uploads `dist/` and deploys it to `https://sleepy-classic.github.io/lumen/`.
+- The original Freebuff Sites config (`sites.manifest.json`, `worker/site-worker.js`) is kept for that host, but GitHub Pages is the deployed target.
 
 If you change the domain, update `site.config.json`, `public/sitemap.xml` and `public/robots.txt`.
 
@@ -142,7 +142,7 @@ Never put a `service_role` key in the client or in this repository. Sign-in uses
 
 ## Install on the iPhone
 
-1. Open https://lumen-fq3u1u.freebuff.site in Safari.
+1. Open https://sleepy-classic.github.io/lumen/ in Safari.
 2. Tap **Share → Add to Home Screen**.
 3. Launch Lumen from the home-screen icon. It opens standalone, with the glass theme matching the system appearance on first launch.
 4. Tap the download icon on a track (Now Playing) to keep it offline.

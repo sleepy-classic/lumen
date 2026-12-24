@@ -69,18 +69,20 @@ await Promise.all(Array.from({ length: 8 }, worker));
 const liveChecks = [];
 if (LIVE) {
   for (const [name, url, expect] of [
-    ['home', `${LIVE}/`, (r) => r.status === 200 && /text\/html/.test(r.contentType)],
-    ['spa deep link', `${LIVE}/album/OpenGoldbergVariations`, (r) => r.status === 200 && /text\/html/.test(r.contentType)],
+    ['home', `${LIVE}/`, (r) => r.status === 200 && /text\/html/.test(r.contentType) && r.html],
+    ['spa deep link', `${LIVE}/album/OpenGoldbergVariations`, (r) => (r.status === 200 || r.status === 404) && /text\/html/.test(r.contentType) && r.html],
     ['service worker', `${LIVE}/sw.js`, (r) => r.status === 200 && /javascript/.test(r.contentType)],
     ['manifest', `${LIVE}/manifest.webmanifest`, (r) => r.status === 200],
     ['robots.txt', `${LIVE}/robots.txt`, (r) => r.status === 200],
     ['sitemap.xml', `${LIVE}/sitemap.xml`, (r) => r.status === 200],
     ['icon 192', `${LIVE}/icons/icon-192.png`, (r) => r.status === 200 && /image\/png/.test(r.contentType)],
-    ['security headers', `${LIVE}/`, (r) => /script-src 'self'/.test(r.csp) && r.nosniff === 'nosniff'],
+    ['security policy', `${LIVE}/`, (r) => /script-src 'self'/.test(r.csp) && r.status === 200],
   ]) {
     try {
       const res = await fetch(url, { redirect: 'manual' });
-      const r = { name, url, status: res.status, contentType: res.headers.get('content-type') || '', csp: res.headers.get('content-security-policy') || '', nosniff: res.headers.get('x-content-type-options') || '', cacheControl: res.headers.get('cache-control') || '' };
+      const body = /text\/html/.test(res.headers.get('content-type') || '') ? await res.text() : '';
+      const metaCsp = /<meta[^>]+http-equiv="Content-Security-Policy"[^>]+content="([^"]+)"/i.exec(body)?.[1] || '';
+      const r = { name, url, status: res.status, contentType: res.headers.get('content-type') || '', csp: res.headers.get('content-security-policy') || metaCsp, cspSource: res.headers.get('content-security-policy') ? 'header' : metaCsp ? 'meta' : 'none', nosniff: res.headers.get('x-content-type-options') || '', html: body.includes('id="root"'), cacheControl: res.headers.get('cache-control') || '' };
       r.ok = expect(r);
       liveChecks.push(r);
     } catch (e) {

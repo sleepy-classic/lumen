@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-12-24T14:05:56.609Z",
+  "ranAt": "2026-12-24T14:12:10.911Z",
   "passed": 56,
   "failed": 0,
-  "siteUrl": "https://lumen-fq3u1u.freebuff.site",
+  "siteUrl": "https://sleepy-classic.github.io/lumen",
   "worstTextContrast": {
     "ratio": 4.51639963936449,
     "theme": "solar",
@@ -143,7 +143,7 @@
     {
       "name": "English and German dictionaries have the same keys",
       "ok": true,
-      "detail": "306 keys each"
+      "detail": "307 keys each"
     },
     {
       "name": "Every translation key used in code exists in the dictionary",
@@ -228,12 +228,12 @@
     {
       "name": "robots.txt allows crawling and points to the sitemap",
       "ok": true,
-      "detail": "Sitemap: https://lumen-fq3u1u.freebuff.site/sitemap.xml"
+      "detail": "Sitemap: https://sleepy-classic.github.io/lumen/sitemap.xml"
     },
     {
       "name": "sitemap.xml lists every public route on the production URL",
       "ok": true,
-      "detail": "13 URLs, all under https://lumen-fq3u1u.freebuff.site"
+      "detail": "13 URLs, all under https://sleepy-classic.github.io/lumen"
     },
     {
       "name": "sitemap.xml mix routes exist in the catalog",
@@ -258,12 +258,12 @@
     {
       "name": "First load (HTML, CSS, JS, boot script, manifest) is under 200 KB gzipped",
       "ok": true,
-      "detail": "169.0 KB gzipped; largest assets/index-DSSCmp-i.js 143.7 KB"
+      "detail": "169.4 KB gzipped; largest assets/index-CTK46Crh.js 143.8 KB"
     },
     {
       "name": "Single JS bundle and single CSS file (no waterfall)",
       "ok": true,
-      "detail": "143.7 KB JS, 21.7 KB CSS gzipped"
+      "detail": "143.8 KB JS, 21.9 KB CSS gzipped"
     },
     {
       "name": "Site worker sends a strict Content-Security-Policy",
@@ -278,7 +278,7 @@
     {
       "name": "No secret keys or service-role tokens in the client bundle",
       "ok": true,
-      "detail": "36 build files scanned"
+      "detail": "37 build files scanned"
     },
     {
       "name": "Optional sync uses only public build-time variables",

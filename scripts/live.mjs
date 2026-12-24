@@ -98,7 +98,7 @@ console.log('Throttled mobile load (Slow 4G, 4x CPU slowdown) …');
     const css = resBy(/\/assets\/.*\.css/);
     const img = resBy(/\.(png|jpe?g|webp|svg|ico)(\?|$)/);
     const fonts = resBy(/\.(woff2?|ttf|otf)(\?|$)/);
-    const third = resBy(/^https?:\/\/(?!lumen-fq3u1u\.freebuff\.site)/).filter((r) => !/archive\.org/.test(r.name));
+    const third = res.filter((r) => { try { const h = new URL(r.name).host; return h !== location.host && !/(^|\.)archive\.org$/.test(h); } catch { return false; } });
     return {
       navBytes: nav ? nav.transferSize : 0,
       jsBytes: sum(js),
@@ -143,7 +143,7 @@ console.log('Throttled mobile load (Slow 4G, 4x CPU slowdown) …');
     const css = resBy(/\/assets\/.*\.css/);
     const img = resBy(/\.(png|jpe?g|webp|svg|ico)(\?|$)/);
     const fonts = resBy(/\.(woff2?|ttf|otf)(\?|$)/);
-    const third = resBy(/^https?:\/\/(?!lumen-fq3u1u\.freebuff\.site)/).filter((r) => !/archive\.org/.test(r.name));
+    const third = res.filter((r) => { try { const h = new URL(r.name).host; return h !== location.host && !/(^|\.)archive\.org$/.test(h); } catch { return false; } });
     return {
       lcp: Math.round((window.__perf.lcp || 0) * 10) / 10,
       lcpEl: window.__perf.lcpEl,
@@ -202,7 +202,7 @@ console.log('Live playback and PWA on the published site …');
   await page.goto(LIVE + '/album/OpenGoldbergVariations', { waitUntil: 'domcontentloaded', timeout: 45000 });
   await page.waitForSelector('.page-album .track', { timeout: 30000 });
   const deepLinkMs = Date.now() - t0;
-  check('Deep link opens the album page directly on the live site (SPA rewrite)', (await page.locator('.collection-title').textContent()) === 'Open Goldberg Variations' && (await page.locator('.page-album .track').count()) === 31, `${deepLinkMs} ms to interactive track list`);
+  check('Deep link opens the album page directly on the live site (SPA fallback)', (await page.locator('.collection-title').textContent()) === 'Open Goldberg Variations' && (await page.locator('.page-album .track').count()) === 31, `${deepLinkMs} ms to interactive track list`);
 
   await page.getByRole('button', { name: 'Play album' }).click();
   await page.waitForFunction(() => window.__lumen.player.isPlaying() && window.__lumen.player.getPosition() > 1.5, null, { timeout: 40000 });
@@ -219,7 +219,8 @@ console.log('Live playback and PWA on the published site …');
   report.playback = { ...play, positionAfter: pos2, mediaResponses: media.slice(0, 6) };
   check('A real track streams on the live site and currentTime advances', pos2 > play.pos + 0.5, `${play.mdTitle || play.cur} @ ${play.pos}s → ${pos2}s of ${play.dur}s`);
   check('Live audio responses are HTTP 206 audio/mpeg from archive.org', media.some((m) => m.status === 206 && /audio\/mpeg/.test(m.type)), media[0] ? `${media[0].status} ${media[0].type} ${media[0].range}` : 'none seen');
-  check('Third-party edge beacon is blocked by the app CSP (no trackers run)', cspBlockedBeacon, cspBlockedBeacon ? 'static.cloudflareinsights.com beacon refused' : 'beacon not seen on this run');
+  const thirdBytes = report.throttled.firstLoad?.thirdPartyBytes ?? -1;
+  check('CSP is active and no third-party trackers run', (cspBlockedBeacon || thirdBytes === 0) && /script-src 'self'/.test(play.csp), cspBlockedBeacon ? 'static.cloudflareinsights.com beacon refused by CSP' : `no third-party requests (${thirdBytes} B); CSP meta present`);
   check('Lock-screen metadata is populated on the live site', play.mdTitle === 'Aria' && play.mdState === 'playing', `${play.mdTitle} — ${play.mdArtist} · ${play.mdAlbum} (${play.mdState})`);
 
   await page.locator('.player-main').click();

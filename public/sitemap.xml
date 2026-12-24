@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://lumen-fq3u1u.freebuff.site/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://lumen-fq3u1u.freebuff.site/search</loc><priority>0.7</priority></url>
-  <url><loc>https://lumen-fq3u1u.freebuff.site/library</loc><priority>0.6</priority></url>
-  <url><loc>https://lumen-fq3u1u.freebuff.site/for-you</loc><priority>0.6</priority></url>
-  <url><loc>https://lumen-fq3u1u.freebuff.site/recap</loc><priority>0.5</priority></url>
-  <url><loc>https://lumen-fq3u1u.freebuff.site/settings</loc><priority>0.4</priority></url>
-  <url><loc>https://lumen-fq3u1u.freebuff.site/mix/late-night-glass</loc><priority>0.6</priority></url>
-  <url><loc>https://lumen-fq3u1u.freebuff.site/mix/focus-field</loc><priority>0.6</priority></url>
-  <url><loc>https://lumen-fq3u1u.freebuff.site/mix/beats-and-dust</loc><priority>0.6</priority></url>
-  <url><loc>https://lumen-fq3u1u.freebuff.site/mix/open-air</loc><priority>0.6</priority></url>
-  <url><loc>https://lumen-fq3u1u.freebuff.site/mix/after-hours</loc><priority>0.6</priority></url>
-  <url><loc>https://lumen-fq3u1u.freebuff.site/mix/golden-hour</loc><priority>0.6</priority></url>
-  <url><loc>https://lumen-fq3u1u.freebuff.site/mix/first-light</loc><priority>0.6</priority></url>
+  <url><loc>https://sleepy-classic.github.io/lumen/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://sleepy-classic.github.io/lumen/search</loc><priority>0.7</priority></url>
+  <url><loc>https://sleepy-classic.github.io/lumen/library</loc><priority>0.6</priority></url>
+  <url><loc>https://sleepy-classic.github.io/lumen/for-you</loc><priority>0.6</priority></url>
+  <url><loc>https://sleepy-classic.github.io/lumen/recap</loc><priority>0.5</priority></url>
+  <url><loc>https://sleepy-classic.github.io/lumen/settings</loc><priority>0.4</priority></url>
+  <url><loc>https://sleepy-classic.github.io/lumen/mix/late-night-glass</loc><priority>0.6</priority></url>
+  <url><loc>https://sleepy-classic.github.io/lumen/mix/focus-field</loc><priority>0.6</priority></url>
+  <url><loc>https://sleepy-classic.github.io/lumen/mix/beats-and-dust</loc><priority>0.6</priority></url>
+  <url><loc>https://sleepy-classic.github.io/lumen/mix/open-air</loc><priority>0.6</priority></url>
+  <url><loc>https://sleepy-classic.github.io/lumen/mix/after-hours</loc><priority>0.6</priority></url>
+  <url><loc>https://sleepy-classic.github.io/lumen/mix/golden-hour</loc><priority>0.6</priority></url>
+  <url><loc>https://sleepy-classic.github.io/lumen/mix/first-light</loc><priority>0.6</priority></url>
 </urlset>
