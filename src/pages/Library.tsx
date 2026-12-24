@@ -104,10 +104,16 @@ export function Library() {
   };
 
   return (
-    <div className="page page-library">
-      <header className="page-head">
+    <div className="page page-library" data-testid="library-page">
+      <header className="page-head library-head">
+        <span className="eyebrow"><span className="eyebrow-dot" aria-hidden="true" />{t('navLibrary')}</span>
         <h1 className="page-title">{t('libraryTitle')}</h1>
         <p className="page-sub">{t('librarySub')}</p>
+        <div className="library-stats" aria-hidden="true">
+          {TABS.map((tb) => (
+            <span key={tb} className="library-stat glass glass-1"><strong>{counts[tb]}</strong><em>{t('tab' + tb.charAt(0).toUpperCase() + tb.slice(1))}</em></span>
+          ))}
+        </div>
       </header>
 
       {bootError && (

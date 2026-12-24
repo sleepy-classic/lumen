@@ -1,7 +1,4 @@
 import { createRoot } from 'react-dom/client';
-import './features/design/styles/base.css';
-import './features/design/styles/widgets.css';
-import './features/design/styles/screens.css';
 import './features/player/player.css';
 import './styles/app.css';
 import { App } from './App';

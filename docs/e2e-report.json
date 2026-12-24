@@ -1,19 +1,29 @@
 {
-  "ranAt": "2026-12-24T16:49:37.708Z",
+  "ranAt": "2026-12-24T23:26:00.034Z",
   "base": "http://localhost:4173",
-  "durationSec": 244,
+  "durationSec": 1288,
   "passed": 102,
   "failed": 0,
   "checks": [
     {
-      "name": "Home uses the design home screen: greeting and five shelves",
+      "name": "Home opens with a time-aware greeting and the Prism lede",
       "ok": true,
-      "detail": "Good afternoon, Listener."
+      "detail": "Still awake?, Listener."
     },
     {
-      "name": "All twelve design widgets are mounted on Home",
+      "name": "Featured pick is the top real Archive recording with artist and licence",
       "ok": true,
-      "detail": "12 widgets"
+      "detail": "1 Ghosts I · Nine Inch Nails · CC BY-NC-SA 3.0"
+    },
+    {
+      "name": "Viral now rail shows ranked, recognisable Archive recordings",
+      "ok": true,
+      "detail": "10 cards, 9 ranked"
+    },
+    {
+      "name": "Viral chart has 8–10 entries, one per album, no duplicates",
+      "ok": true,
+      "detail": "10 rows, 10 albums"
     },
     {
       "name": "Dock exposes the four primary destinations",
@@ -23,17 +33,17 @@
     {
       "name": "Design area sets Solar dark by default",
       "ok": true,
-      "detail": "solar/dark, ratio 16.43:1"
+      "detail": "solar/dark, ratio 17.02:1"
     },
     {
       "name": "Shell tokens map onto the single --lu-* token set",
       "ok": true,
-      "detail": "--bg-0=#0e0b09, --lu-bg=#0e0b09, --accent=#ffb25c"
+      "detail": "--bg-0=#08090d, --lu-bg=#08090d, --accent=#ff6b3d"
     },
     {
-      "name": "Background canvas runs, is painted and reports a quality tier",
+      "name": "Background canvas runs the glass3d renderer, is painted and reports a quality tier",
       "ok": true,
-      "detail": "390×844, quality=medium, painted=true"
+      "detail": "410×886, quality=medium, glass3d, painted=true"
     },
     {
       "name": "No module demo/player chrome ships inside the shell on Home",
@@ -58,12 +68,12 @@
     {
       "name": "Audio actually streams and advances (real MP3 decode)",
       "ok": true,
-      "detail": "position 1.47 s"
+      "detail": "position 2.47 s"
     },
     {
       "name": "Internet Archive answered with HTTP 206 partial content",
       "ok": true,
-      "detail": "206 audio/mpeg bytes 0-5849599/5849600"
+      "detail": "206 audio/mpeg bytes 0-2637823/2637824"
     },
     {
       "name": "Media Session lock-screen metadata is set",
@@ -93,12 +103,12 @@
     {
       "name": "Waveform seek bar jumps forward from the keyboard",
       "ok": true,
-      "detail": "7.02 s → 12.50 s"
+      "detail": "19.34 s → 25.82 s"
     },
     {
       "name": "Seek bar exposes slider role and time text to screen readers",
       "ok": true,
-      "detail": "0:12 of 4:59"
+      "detail": "0:25 of 4:59"
     },
     {
       "name": "Repeat cycles off → all → one → off",
@@ -128,7 +138,7 @@
     {
       "name": "Tapping a lyric line seeks the real player and highlights that line",
       "ok": true,
-      "detail": "pos 73.3 s · line 4: \"March winds and April showers\""
+      "detail": "pos 73.4 s · line 4: \"March winds and April showers\""
     },
     {
       "name": "The shell toggle collapses and reopens the lyrics panel",
@@ -156,34 +166,24 @@
       "detail": "0 unexpected errors"
     },
     {
-      "name": "Now-playing widget mirrors the real shell track",
+      "name": "Viral now card plays its real track and queues the shelf",
       "ok": true,
-      "detail": "Aria · false"
+      "detail": "1 Ghosts I — Nine Inch Nails · queue=10, source=home/viral-now"
     },
     {
-      "name": "Widget play/pause controls the real player",
+      "name": "Viral chart shows two-digit ranks and mixes Archive downloads with local plays",
       "ok": true,
-      "detail": "started=true, paused=false"
+      "detail": "10 rows · \"The order uses real Archive counts and your local plays. No \""
     },
     {
-      "name": "Mood widget starts a focus mix in the shell player",
+      "name": "Viral chart row plays and loads the chart as the queue",
       "ok": true,
-      "detail": "queue=16, source=mood, sourceId=focus"
+      "detail": "current=FREE_background_music_dhalius:BackgroundMusica2.mp3, queue=10, source=viral-chart"
     },
     {
-      "name": "Sleep widget drives the real sleep timer",
+      "name": "Feature card Play starts the featured viral track",
       "ok": true,
-      "detail": "on=time, off=off"
-    },
-    {
-      "name": "Shuffle widget starts the whole library shuffled",
-      "ok": true,
-      "detail": "shuffle=true, queue=130"
-    },
-    {
-      "name": "Section \"See all\" routes to the matching library view",
-      "ok": true,
-      "detail": "http://localhost:4173/library?tab=playlists"
+      "detail": "nineinchnails_ghosts_I_IV:01_Ghosts_I.mp3 · playing=true"
     },
     {
       "name": "New playlist is created from the Library sheet and opens empty",
@@ -243,7 +243,7 @@
     {
       "name": "Theme panel shows the live contrast gate",
       "ok": true,
-      "detail": "Passes WCAG AA. Body text reaches 16.43:1."
+      "detail": "Passes WCAG AA. Body text reaches 17.02:1."
     },
     {
       "name": "Settings keeps the optional playlist sync card",
@@ -253,7 +253,7 @@
     {
       "name": "All five themes apply, map --bg-0/--accent to --lu-* and persist",
       "ok": true,
-      "detail": "solar:#0e0b09 tide:#060d12 bloom:#100810 grove:#07100a iris:#0a0916"
+      "detail": "solar:#08090d tide:#040d12 bloom:#100711 grove:#06100b iris:#080919"
     },
     {
       "name": "Invalid custom accent is rejected with an error state",
@@ -263,7 +263,7 @@
     {
       "name": "Low-contrast custom accent #777777 is rejected by the contrast gate",
       "ok": true,
-      "detail": "accent kept #ffb25c"
+      "detail": "accent kept #ff6b3d"
     },
     {
       "name": "Custom accent #ff7a59 applies and derives accent text for contrast",
@@ -273,7 +273,7 @@
     {
       "name": "Custom accent can be reset to the theme accent",
       "ok": true,
-      "detail": "accent=#ffb25c"
+      "detail": "accent=#ff6b3d"
     },
     {
       "name": "Text size setting updates --lu-font-scale",
@@ -308,12 +308,12 @@
     {
       "name": "Tide light theme applies and keeps the contrast gate green",
       "ok": true,
-      "detail": "tide/light #eaf3f4 pass=true"
+      "detail": "tide/light #eaf3f2 pass=true"
     },
     {
       "name": "Home renders in the light theme without overflow",
       "ok": true,
-      "detail": "bg=#eaf3f4"
+      "detail": "bg=#eaf3f2"
     },
     {
       "name": "Share studio renders lyric and recap cards in two formats",
@@ -333,7 +333,7 @@
     {
       "name": "Guess-the-song quiz runs five real-catalog rounds and shows the score",
       "ok": true,
-      "detail": "Quiz finishedYou got 1 of 5 right. Every question came from the local catalog.Play again"
+      "detail": "Quiz finishedYou got 3 of 5 right. Every question came from the local catalog.Play again"
     },
     {
       "name": "Artist follow persists locally and the following page states no release feed or concert data source",
@@ -363,12 +363,12 @@
     {
       "name": "--lm-* account/social variables match the shell --lu-* design tokens",
       "ok": true,
-      "detail": "accent #ffb25c=#ffb25c, text #fbf4ea=#fbf4ea, danger #ff9b9b=#ff9b9b, ok #9be9a8=#9be9a8"
+      "detail": "accent #ff6b3d=#ff6b3d, text #f8f6f1=#f8f6f1, danger #ff9b9b=#ff9b9b, ok #9be9a8=#9be9a8"
     },
     {
       "name": "Changing shell --lu-* tokens updates the mapped --lm-* accent and radius live",
       "ok": true,
-      "detail": "accent #ffb25c → #123456 → #ffb25c; radius 24px → 30px → 24px"
+      "detail": "accent #ff6b3d → #123456 → #ff6b3d; radius 24px → 30px → 24px"
     },
     {
       "name": "Community account view fits 390 px with 44 px tabs",
@@ -388,7 +388,7 @@
     {
       "name": "Guest mode plays a real stream with no sign-in and the bridge records local taste",
       "ok": true,
-      "detail": "guest=true · playing=true @ 1.7 s · taste plays=1"
+      "detail": "guest=true · playing=true @ 2.6 s · taste plays=1"
     },
     {
       "name": "Friends tab mounts the social profile view in guest mode without overflow",
@@ -483,7 +483,7 @@
     {
       "name": "Primary shell touch targets are at least 44×44 px at 390 px",
       "ok": true,
-      "detail": "83 controls measured; smallest Settings (44×44)"
+      "detail": "54 controls measured; smallest Settings (44×44)"
     },
     {
       "name": "No sideways scroll or clipped content at 320 px on 15 routes",
@@ -493,7 +493,7 @@
     {
       "name": "Skip link receives visible keyboard focus",
       "ok": true,
-      "detail": "skip-link · solid 2px rgb(255, 178, 92) · top=10"
+      "detail": "skip-link · solid 2px rgb(255, 107, 61) · top=10"
     },
     {
       "name": "Reduced-motion devices draw a still background",
@@ -529,7 +529,9 @@
     "settings-de.png",
     "settings-light.png",
     "home-light.png",
+    "library-light.png",
     "search-light.png",
+    "now-playing-light.png",
     "stats-light.png",
     "following-light.png",
     "downloads-light.png",
@@ -548,12 +550,6 @@
       "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
       "status": 206,
       "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-5849599/5849600"
-    },
-    {
-      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
-      "status": 206,
-      "contentType": "audio/mpeg",
       "contentRange": "bytes 0-2637823/2637824"
     },
     {
@@ -566,25 +562,97 @@
       "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
       "status": 206,
       "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-2637823/2637824"
+      "contentRange": "bytes 0-5849599/5849600"
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-19Variatio18A1Clav.CanoneAll",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-2173951/2173952"
     },
     {
       "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
       "status": 206,
       "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-5849599/5849600"
+      "contentRange": "bytes 0-2637823/2637824"
     },
     {
-      "url": "https://archive.org/download/sb_reverie/sb_reverie.mp3",
+      "url": "https://archive.org/download/nineinchnails_ghosts_I_IV/01_Ghosts_I.mp3",
       "status": 206,
       "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-8950767/8950768"
+      "contentRange": "bytes 0-3801087/3801088"
+    },
+    {
+      "url": "https://archive.org/download/monkeys-spinning-monkeys/Monkeys%20Spinning%20Monkeys.mp3",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-5005206/5005207"
+    },
+    {
+      "url": "https://archive.org/download/nineinchnails_ghosts_I_IV/01_Ghosts_I.mp3",
+      "status": 302,
+      "contentType": "text/html; charset=UTF-8",
+      "contentRange": ""
+    },
+    {
+      "url": "https://archive.org/download/nineinchnails_ghosts_I_IV/01_Ghosts_I.mp3",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-3801087/3801088"
+    },
+    {
+      "url": "https://archive.org/download/FREE_background_music_dhalius/BackgroundMusica2.mp3",
+      "status": 302,
+      "contentType": "text/html; charset=UTF-8",
+      "contentRange": ""
+    },
+    {
+      "url": "https://archive.org/download/FREE_background_music_dhalius/BackgroundMusica2.mp3",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-1388425/1388426"
+    },
+    {
+      "url": "https://archive.org/download/monkeys-spinning-monkeys/Monkeys%20Spinning%20Monkeys.mp3",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-5005206/5005207"
+    },
+    {
+      "url": "https://archive.org/download/nineinchnails_ghosts_I_IV/01_Ghosts_I.mp3",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-3801087/3801088"
     },
     {
       "url": "https://archive.org/download/NS050/01-NS050-Multi-Panel_Christmas-With-Mr-Rice.mp3",
       "status": 302,
       "contentType": "text/html; charset=UTF-8",
       "contentRange": ""
+    },
+    {
+      "url": "https://archive.org/download/NS050/02-NS050-Full-Source_Prior-To-alt-ver.mp3",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-4031287/4031288"
+    },
+    {
+      "url": "https://archive.org/download/NS050/01-NS050-Multi-Panel_Christmas-With-Mr-Rice.mp3",
+      "status": 302,
+      "contentType": "text/html; charset=UTF-8",
+      "contentRange": ""
+    },
+    {
+      "url": "https://archive.org/download/monkeys-spinning-monkeys/Monkeys%20Spinning%20Monkeys.mp3",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-5005206/5005207"
+    },
+    {
+      "url": "https://archive.org/download/nineinchnails_ghosts_I_IV/01_Ghosts_I.mp3",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-3801087/3801088"
     }
   ],
   "consoleErrors": []

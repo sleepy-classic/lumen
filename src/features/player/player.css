@@ -5,18 +5,18 @@
  */
 
 .lm-player {
-  --lm-player-bg: #10131a;
-  --lm-player-surface: #1a2030;
-  --lm-player-text: #f3f5f9;
-  --lm-player-text-muted: #b6bfd0;
-  --lm-player-accent: #8ab4f8;
-  --lm-player-on-accent: #0b1020;
-  --lm-player-wave-played: #8ab4f8;
-  --lm-player-wave-unplayed: rgba(255, 255, 255, 0.3);
-  --lm-player-border: #2a3245;
-  --lm-player-viz-0: #8ab4f8;
-  --lm-player-viz-1: #b8c4ff;
-  --lm-player-viz-2: #b6bfd0;
+  --lm-player-bg: #08090d;
+  --lm-player-surface: #1c1f2b;
+  --lm-player-text: #f8f6f1;
+  --lm-player-text-muted: #aeb3c2;
+  --lm-player-accent: #ff6b3d;
+  --lm-player-on-accent: #1b0b04;
+  --lm-player-wave-played: #ff6b3d;
+  --lm-player-wave-unplayed: rgba(255, 255, 255, 0.24);
+  --lm-player-border: #2b2f3d;
+  --lm-player-viz-0: #ff6b3d;
+  --lm-player-viz-1: #68c8ff;
+  --lm-player-viz-2: #ffd166;
   --lm-player-gap: 12px;
 
   box-sizing: border-box;
@@ -27,7 +27,7 @@
   color: var(--lm-player-text);
   background: var(--lm-player-bg);
   border: 1px solid var(--lm-player-border);
-  border-radius: var(--lm-radius-lg, 20px);
+  border-radius: var(--lm-radius-lg, 28px 28px 28px 10px);
   box-shadow: var(--lm-shadow, 0 12px 32px rgba(0, 0, 0, 0.28));
   font-family: var(--lm-font, system-ui, -apple-system, "Segoe UI", sans-serif);
   font-size: 16px;

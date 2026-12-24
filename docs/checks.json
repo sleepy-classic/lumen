@@ -1,10 +1,10 @@
 {
-  "ranAt": "2026-12-24T16:50:34.909Z",
+  "ranAt": "2026-12-24T23:26:59.605Z",
   "passed": 63,
   "failed": 0,
   "siteUrl": "https://sleepy-classic.github.io/lumen",
   "worstTextContrast": {
-    "ratio": 4.51639963936449,
+    "ratio": 4.661196198372266,
     "theme": "solar",
     "mode": "light",
     "pair": "accent-text-bg"
@@ -28,7 +28,7 @@
     {
       "name": "Theme solar/dark: all 9 contrast pairs ≥ 4.5:1",
       "ok": true,
-      "detail": "body 16.43:1, lowest 8.85:1 (muted-surface-strong)"
+      "detail": "body 17.02:1, lowest 6.50:1 (accent-text-surface)"
     },
     {
       "name": "Theme solar/light: all 33 --lu-* tokens defined",
@@ -38,7 +38,7 @@
     {
       "name": "Theme solar/light: all 9 contrast pairs ≥ 4.5:1",
       "ok": true,
-      "detail": "body 15.58:1, lowest 4.52:1 (accent-text-bg)"
+      "detail": "body 16.29:1, lowest 4.66:1 (accent-text-bg)"
     },
     {
       "name": "Theme tide/dark: all 33 --lu-* tokens defined",
@@ -48,7 +48,7 @@
     {
       "name": "Theme tide/dark: all 9 contrast pairs ≥ 4.5:1",
       "ok": true,
-      "detail": "body 15.86:1, lowest 7.81:1 (muted-surface-strong)"
+      "detail": "body 16.58:1, lowest 7.66:1 (muted-surface-strong)"
     },
     {
       "name": "Theme tide/light: all 33 --lu-* tokens defined",
@@ -58,7 +58,7 @@
     {
       "name": "Theme tide/light: all 9 contrast pairs ≥ 4.5:1",
       "ok": true,
-      "detail": "body 15.18:1, lowest 4.54:1 (accent-text-bg)"
+      "detail": "body 15.19:1, lowest 4.80:1 (accent-text-bg)"
     },
     {
       "name": "Theme bloom/dark: all 33 --lu-* tokens defined",
@@ -68,7 +68,7 @@
     {
       "name": "Theme bloom/dark: all 9 contrast pairs ≥ 4.5:1",
       "ok": true,
-      "detail": "body 16.11:1, lowest 7.43:1 (accent-text-surface)"
+      "detail": "body 16.51:1, lowest 7.01:1 (accent-text-surface)"
     },
     {
       "name": "Theme bloom/light: all 33 --lu-* tokens defined",
@@ -78,7 +78,7 @@
     {
       "name": "Theme bloom/light: all 9 contrast pairs ≥ 4.5:1",
       "ok": true,
-      "detail": "body 15.65:1, lowest 4.74:1 (accent-text-bg)"
+      "detail": "body 15.56:1, lowest 5.49:1 (accent-text-bg)"
     },
     {
       "name": "Theme grove/dark: all 33 --lu-* tokens defined",
@@ -88,7 +88,7 @@
     {
       "name": "Theme grove/dark: all 9 contrast pairs ≥ 4.5:1",
       "ok": true,
-      "detail": "body 15.45:1, lowest 8.03:1 (muted-surface-strong)"
+      "detail": "body 16.18:1, lowest 8.05:1 (muted-surface-strong)"
     },
     {
       "name": "Theme grove/light: all 33 --lu-* tokens defined",
@@ -98,7 +98,7 @@
     {
       "name": "Theme grove/light: all 9 contrast pairs ≥ 4.5:1",
       "ok": true,
-      "detail": "body 15.14:1, lowest 4.61:1 (accent-text-bg)"
+      "detail": "body 15.10:1, lowest 5.17:1 (accent-text-bg)"
     },
     {
       "name": "Theme iris/dark: all 33 --lu-* tokens defined",
@@ -108,7 +108,7 @@
     {
       "name": "Theme iris/dark: all 9 contrast pairs ≥ 4.5:1",
       "ok": true,
-      "detail": "body 15.82:1, lowest 7.10:1 (accent-text-surface)"
+      "detail": "body 16.36:1, lowest 7.30:1 (accent-text-surface)"
     },
     {
       "name": "Theme iris/light: all 33 --lu-* tokens defined",
@@ -118,12 +118,12 @@
     {
       "name": "Theme iris/light: all 9 contrast pairs ≥ 4.5:1",
       "ok": true,
-      "detail": "body 16.01:1, lowest 6.07:1 (accent-text-bg)"
+      "detail": "body 16.02:1, lowest 6.68:1 (accent-text-bg)"
     },
     {
       "name": "Custom accent contrast gate accepts readable colours and rejects low-contrast ones on every theme and mode",
       "ok": true,
-      "detail": "12 accepted (worst 4.50:1), 1 rejected × 5 themes × 2 modes"
+      "detail": "12 accepted (worst 4.54:1), 1 rejected × 5 themes × 2 modes"
     },
     {
       "name": "Single theme token source: shell tokens map onto --lu-* and --lm-player-* onto the same set",
@@ -136,9 +136,9 @@
       "detail": "src/lib/theme.ts and src/data/themes.json absent"
     },
     {
-      "name": "Player and design stylesheets are imported once each",
+      "name": "Player engine styles and the new Prism shell stylesheet are imported once each",
       "ok": true,
-      "detail": "base.css, widgets.css, screens.css, player.css"
+      "detail": "player.css, app.css"
     },
     {
       "name": "Account and social stylesheets are imported once in the lazy community chunk",
@@ -168,12 +168,12 @@
     {
       "name": "English and German dictionaries have the same keys",
       "ok": true,
-      "detail": "347 keys each"
+      "detail": "375 keys each"
     },
     {
       "name": "Every translation key used in code exists in the dictionary",
       "ok": true,
-      "detail": "222 keys referenced"
+      "detail": "255 keys referenced"
     },
     {
       "name": "German dictionary is real German (not just copied English)",
@@ -193,7 +193,7 @@
     {
       "name": "No emoji in UI source or static files",
       "ok": true,
-      "detail": "207 files scanned, icons are drawn SVG"
+      "detail": "210 files scanned, icons are drawn SVG"
     },
     {
       "name": "No external font or stylesheet requests",
@@ -238,7 +238,7 @@
     {
       "name": "Service worker precaches the app shell",
       "ok": true,
-      "detail": "41 files"
+      "detail": "40 files"
     },
     {
       "name": "Every hashed bundle in index.html is precached for offline launch",
@@ -278,27 +278,27 @@
     {
       "name": "Every album and track is valid, complete and streams from archive.org",
       "ok": true,
-      "detail": "19 albums, 130 tracks, 130 unique MP3 files"
+      "detail": "42 albums, 229 tracks, 229 unique MP3 files"
     },
     {
       "name": "Only Creative Commons and public domain licences are in the catalog",
       "ok": true,
-      "detail": "CC BY 3.0, CC BY 4.0, CC BY-NC-ND 3.0, CC BY-NC-ND 4.0, CC BY-NC-SA 4.0, CC BY-SA 3.0, CC0 1.0"
+      "detail": "CC BY 3.0, CC BY 4.0, CC BY-NC 4.0, CC BY-NC-ND 3.0, CC BY-NC-ND 4.0, CC BY-NC-SA 3.0, CC BY-NC-SA 4.0, CC BY-SA 3.0, CC BY-SA 4.0, CC0 1.0, Public Domain Mark 1.0"
     },
     {
       "name": "Catalog runtime is substantial",
       "ok": true,
-      "detail": "8.9 hours across 130 tracks"
+      "detail": "15.3 hours across 229 tracks"
     },
     {
-      "name": "First load (HTML, CSS, JS, boot script, manifest) is under 200 KB gzipped",
+      "name": "First load (HTML, CSS, JS, boot script, manifest) is under 250 KB gzipped",
       "ok": true,
-      "detail": "196.1 KB gzipped; largest assets/index-BNTFVNxU.js 170.3 KB"
+      "detail": "191.6 KB gzipped; largest assets/index-BvUoXrHn.js 169.7 KB"
     },
     {
       "name": "Single JS bundle and single CSS file (no waterfall)",
       "ok": true,
-      "detail": "170.3 KB JS, 22.0 KB CSS gzipped"
+      "detail": "169.7 KB JS, 17.1 KB CSS gzipped"
     },
     {
       "name": "Site worker sends a strict Content-Security-Policy",
@@ -313,7 +313,7 @@
     {
       "name": "No secret keys or service-role tokens in the client bundle",
       "ok": true,
-      "detail": "46 build files scanned"
+      "detail": "44 build files scanned"
     },
     {
       "name": "Optional sync uses only public build-time variables",

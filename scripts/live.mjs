@@ -119,11 +119,11 @@ console.log('Throttled mobile load (Slow 4G, 4x CPU slowdown) …');
 
   // Interactions to measure INP: open Settings via the gear, switch design themes, go back home.
   await page.locator('.topbar-gear').click();
-  await page.waitForSelector('.page-settings .lu-panel-root .lu-panel', { timeout: 15000 });
+  await page.waitForSelector('.page-settings .theme-picker', { timeout: 15000 });
   await sleep(500);
-  await page.locator('.lu-theme-opt[data-theme-id="tide"]').click();
+  await page.locator('.theme-picker [data-theme-id="tide"]').click();
   await sleep(500);
-  await page.locator('.lu-theme-opt[data-theme-id="solar"]').click();
+  await page.locator('.theme-picker [data-theme-id="solar"]').click();
   await sleep(500);
   await page.goBack();
   await page.waitForSelector('.page-home .lu-home', { timeout: 15000 });

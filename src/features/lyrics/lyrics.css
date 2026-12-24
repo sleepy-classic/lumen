@@ -901,3 +901,25 @@ button.ly-line:focus-visible,
     animation: none;
   }
 }
+
+/* Prism pass for the lyrics area */
+.ly-panel {
+  border-radius: 24px 24px 24px 8px;
+}
+.ly-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.ly-chip {
+  border-radius: 999px;
+  font-weight: 700;
+}
+.ly-line.is-active .ly-line-text {
+  text-shadow: 0 0 22px color-mix(in srgb, var(--lu-accent) 35%, transparent);
+}
+.ly-fs-panel {
+  background: color-mix(in srgb, var(--lu-bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  backdrop-filter: blur(36px) saturate(180%);
+}

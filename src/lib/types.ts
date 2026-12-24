@@ -4,6 +4,15 @@ export interface License {
   url: string;
 }
 
+export interface ArchivePopularity {
+  downloads: number;
+  week?: number;
+  month?: number;
+  score: number;
+  rank?: number;
+  measuredAt?: string;
+}
+
 export interface Album {
   id: string;
   title: string;
@@ -14,6 +23,7 @@ export interface Album {
   cover: string;
   sourceUrl: string;
   description?: string;
+  popularity?: ArchivePopularity;
   trackCount: number;
   duration: number;
 }
@@ -35,6 +45,8 @@ export interface Track {
   cover: string;
   sourceUrl: string;
   source: 'archive' | 'jamendo' | 'local';
+  popularity?: ArchivePopularity;
+  viralRank?: number;
 }
 
 export interface Artist {

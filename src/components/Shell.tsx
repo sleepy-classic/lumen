@@ -18,13 +18,14 @@ export function TopBar() {
   const { t } = useT();
   const path = useRoute().path;
   return (
-    <header className="topbar glass glass-4">
+    <header className="topbar glass glass-2" data-testid="topbar">
       <Link to="/" className="brand" aria-label={t('brandAria')}>
-        <Logo size={28} />
+        <Logo size={27} />
         <span className="brand-word">lumen</span>
       </Link>
+      <span className="topbar-live" aria-hidden="true"><span className="topbar-live-dot" />prism</span>
       <Link to="/settings" className={`icon-btn topbar-gear ${path === '/settings' ? 'is-on' : ''}`} aria-label={t('navSettings')} aria-current={path === '/settings' ? 'page' : undefined}>
-        <Icon name="settings" size={22} />
+        <Icon name="settings" size={21} />
       </Link>
     </header>
   );
@@ -33,14 +34,16 @@ export function TopBar() {
 export function Dock() {
   const { t } = useT();
   const path = useRoute().path;
+  const activeIndex = Math.max(0, TABS.findIndex((tab) => tab.match(path)));
   return (
-    <nav className="dock glass glass-4" aria-label={t('navPrimary')}>
+    <nav className="dock glass glass-4" aria-label={t('navPrimary')} style={{ ['--dock-index' as string]: activeIndex }}>
+      <span className="dock-lens" aria-hidden="true" />
       {TABS.map((tab) => {
         const active = tab.match(path);
         return (
           <Link key={tab.to} to={tab.to} className={`dock-item ${active ? 'is-active' : ''}`} aria-current={active ? 'page' : undefined}>
             <span className="dock-icon">
-              <Icon name={tab.icon} size={23} filled={false} />
+              <Icon name={tab.icon} size={22} filled={false} />
             </span>
             <span className="dock-label">{t(tab.key)}</span>
           </Link>
@@ -69,16 +72,19 @@ export function Rail() {
     { to: '/community', key: 'navCommunity', icon: 'user', active: path === '/community' },
     { to: '/settings', key: 'navSettings', icon: 'settings', active: path === '/settings' },
   ];
+  const active = Math.max(0, items.findIndex((it) => it.active));
   return (
-    <aside className="rail glass glass-3" aria-label={t('navPrimary')}>
+    <aside className="rail glass glass-3" aria-label={t('navPrimary')} style={{ ['--rail-index' as string]: active }}>
       <Link to="/" className="brand rail-brand" aria-label={t('brandAria')}>
-        <Logo size={34} />
+        <Logo size={36} />
         <span className="brand-word">lumen</span>
       </Link>
+      <span className="rail-tag">liquid radio</span>
       <nav className="rail-nav" aria-label={t('navPrimary')}>
+        <span className="rail-lens" aria-hidden="true" />
         {items.map((it) => (
           <Link key={it.to} to={it.to} className={`rail-item ${it.active ? 'is-active' : ''}`} aria-current={it.active ? 'page' : undefined}>
-            <Icon name={it.icon} size={21} />
+            <Icon name={it.icon} size={19} />
             <span>{t(it.key)}</span>
           </Link>
         ))}

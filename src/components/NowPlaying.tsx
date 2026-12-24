@@ -52,6 +52,8 @@ export function sourceParts(source: string, sourceId: string, lang: Lang): { kin
       return { name: T('sourceCatalog') };
     case 'recap':
       return { name: T('sourceRecap') };
+    case 'home':
+      return { name: sourceId === 'viral-chart' ? T('homeViralChart') : T('homeViralNow') };
     default:
       return { name: T('sourceTrack') };
   }
@@ -557,13 +559,21 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
         </header>
 
         <div className="np-body">
-          <button type="button" className="np-art" onClick={() => player.toggle()} aria-label={playing ? t('pause') : t('play')} tabIndex={-1}>
-            <span key={`art-${track.id}`} className="np-art-inner">
-              <Art seed={track.albumId} palette={artPalette(track.albumId)} cover={track.cover} variant="orb" eager radius={30} />
-            </span>
-          </button>
+          <div className="np-hero">
+            <div className="np-art-wrap" key={`artwrap-${track.id}`}>
+              <button type="button" className="np-art" onClick={() => player.toggle()} aria-label={playing ? t('pause') : t('play')} tabIndex={-1}>
+                <span className="np-art-inner">
+                  <Art seed={track.albumId} palette={artPalette(track.albumId)} cover={track.cover} variant="prism" eager radius={30} />
+                </span>
+                <span className="np-art-glare" aria-hidden="true" />
+              </button>
+              <span className="np-art-refl" aria-hidden="true">
+                <Art seed={track.albumId} palette={artPalette(track.albumId)} variant="prism" radius={30} />
+              </span>
+            </div>
 
           <div className="np-info" key={`info-${track.id}-${version}`}>
+            <span className="np-eyebrow">{t('homeNowPlaying')}</span>
             <h1 className="np-title" aria-label={track.title}>
               {words.map((w, i) => (
                 <span className="np-word" key={`${w}-${i}`} style={{ ['--i' as string]: i } as CSSProperties} aria-hidden="true">
@@ -592,6 +602,7 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
               )}
             </div>
           </div>
+          </div>
 
           {error && (
             <div className="np-error" role="alert">
@@ -602,6 +613,7 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
             </div>
           )}
 
+          <div className="np-deck glass glass-2">
           <Scrubber track={track} />
 
           <div className="np-loop" role="group" aria-label={playerT(lang, 'abLoop')}>
@@ -650,8 +662,9 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
               <Icon name={repeat === 'one' ? 'repeatOne' : 'repeat'} size={22} />
             </button>
           </div>
+          </div>
 
-          <div className="np-secondary">
+          <div className="np-secondary glass glass-1">
             <button type="button" className={`icon-btn np-mini ${liked ? 'is-liked' : ''}`} onClick={() => void toggleLikeWithToast(track)} aria-label={liked ? t('playerUnlike') : t('playerLike')} aria-pressed={liked}>
               <Icon name="heart" size={22} filled={liked} />
             </button>
@@ -715,6 +728,7 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
             >
               <Icon name="note" size={18} />
               <span>{t('playerLyrics')}</span>
+              <span className="np-lyrics-led" data-on={lyricsOpen ? 'true' : 'false'} aria-hidden="true" />
               <Icon name={lyricsOpen ? 'chevronUp' : 'chevronDown'} size={18} />
             </button>
             {lyricsOpen && (

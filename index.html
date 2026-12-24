@@ -6,9 +6,9 @@
     <title>Lumen — Free music, lit from within</title>
     <meta
       name="description"
-      content="Lumen is a free music web app for the iPhone home screen. Stream Creative Commons and public domain recordings from the Internet Archive under liquid glass. No ads, no account, no tracking."
+      content="Lumen is a free music web app for the iPhone home screen. Stream viral and popular Creative Commons and public domain recordings from the Internet Archive in liquid prism glass. No ads, no account, no tracking."
     />
-    <meta name="theme-color" content="#05081a" />
+    <meta name="theme-color" content="#08090d" />
     <meta name="color-scheme" content="dark light" />
     <meta name="application-name" content="Lumen" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -21,21 +21,24 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <style>
-      /* Launch splash: paints the brand instantly while the app bundle loads. */
-      html, body { margin: 0; background: var(--bg-0, #05081a); }
+      /* Launch splash: Prism identity. Paints instantly while the app bundle loads. */
+      html, body { margin: 0; background: var(--bg-0, #08090d); }
       html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-      body { color: var(--ink, #f6faff); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-      .boot { position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; overflow: hidden; padding: 24px; background: var(--bg-0, #05081a); }
-      .boot::before { content: ''; position: absolute; inset: -12%; pointer-events: none; background: radial-gradient(34% 30% at 20% 16%, var(--art-1, #3aa8ff), transparent 68%), radial-gradient(32% 28% at 84% 22%, var(--art-3, #ff7bd0), transparent 68%), radial-gradient(48% 40% at 50% 98%, var(--art-2, #5a6bff), transparent 70%); opacity: 0.4; filter: blur(42px); }
-      html[data-lum='light'] .boot::before { opacity: 0.5; }
-      .boot-inner { position: relative; max-width: 340px; text-align: center; }
-      .boot-mark { display: block; width: 104px; height: 104px; margin: 0 auto 24px; filter: drop-shadow(0 18px 34px rgba(20, 60, 140, 0.4)); }
-      .boot-title { margin: 0 0 10px; font-size: 46px; line-height: 1; font-weight: 800; letter-spacing: -0.035em; color: var(--ink, #f6faff); }
-      .boot-tag { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 500; color: var(--ink-2, #d5e1f6); }
-      .boot-bar { width: 116px; height: 4px; margin: 28px auto 0; border-radius: 99px; background: var(--track, rgba(255, 255, 255, 0.16)); overflow: hidden; }
-      .boot-bar i { display: block; width: 42%; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--art-1, #7fdcff), var(--art-2, #5a6bff)); animation: boot-slide 1.15s cubic-bezier(0.45, 0, 0.3, 1) infinite; }
-      @keyframes boot-slide { from { transform: translateX(-110%); } to { transform: translateX(350%); } }
-      @media (prefers-reduced-motion: reduce) { .boot-bar i { animation: none; width: 100%; } }
+      body { color: var(--ink, #f8f6f1); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+      .boot { position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; overflow: hidden; padding: 28px; background: var(--bg-0, #08090d); }
+      .boot::before { content: ''; position: absolute; inset: -20%; pointer-events: none; background: radial-gradient(38% 32% at 12% 8%, #ff6b3d, transparent 66%), radial-gradient(44% 38% at 94% 92%, #3d7dff, transparent 68%), radial-gradient(26% 24% at 86% 14%, #ffd166, transparent 70%); opacity: 0.42; filter: blur(64px); animation: boot-drift 7s ease-in-out infinite alternate; }
+      .boot::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(80% 62% at 50% 48%, transparent 30%, color-mix(in srgb, var(--bg-0, #08090d) 82%, transparent) 100%); }
+      html[data-lum='light'] .boot::before { opacity: 0.34; }
+      html[data-lum='light'] .boot::after { background: radial-gradient(80% 62% at 50% 48%, transparent 34%, color-mix(in srgb, var(--bg-0, #f5f0e8) 80%, transparent) 100%); }
+      .boot-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+      .boot-tile { width: 108px; height: 108px; display: block; margin-bottom: 22px; border-radius: 30px; box-shadow: 0 28px 60px -18px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.12); }
+      .boot-title { margin: 0 0 8px; font-size: 46px; line-height: 1; font-weight: 800; letter-spacing: -0.065em; color: var(--ink, #f8f6f1); }
+      .boot-tag { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 500; letter-spacing: 0.005em; color: var(--ink-2, #aeb3c2); }
+      .boot-bar { width: 124px; height: 3px; margin: 26px auto 0; border-radius: 99px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+      .boot-bar i { display: block; width: 46%; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ff6b3d, #ffd166 45%, #68c8ff); animation: boot-slide 1.15s cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+      @keyframes boot-slide { from { transform: translateX(-110%); } to { transform: translateX(330%); } }
+      @keyframes boot-drift { from { transform: translate3d(-2%, -1%, 0) scale(1); } to { transform: translate3d(2%, 2%, 0) scale(1.08); } }
+      @media (prefers-reduced-motion: reduce) { .boot-bar i, .boot::before { animation: none; } .boot-bar i { width: 100%; } }
     </style>
     <script src="/boot.js"></script>
   </head>
@@ -43,27 +46,41 @@
     <div id="root">
       <div class="boot" role="status" aria-live="polite">
         <div class="boot-inner">
-          <svg class="boot-mark" viewBox="0 0 104 104" aria-hidden="true">
+          <svg class="boot-tile" viewBox="0 0 512 512" aria-hidden="true">
             <defs>
-              <linearGradient id="bm-ring" x1="8" y1="6" x2="96" y2="98" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stop-color="#ffffff" />
-                <stop offset="0.42" stop-color="#9fe6ff" />
-                <stop offset="1" stop-color="#5a6bff" />
+              <linearGradient id="bt-tile" x1="0.1" y1="0" x2="0.9" y2="1">
+                <stop offset="0" stop-color="#171a2a"/><stop offset="0.48" stop-color="#0b0d17"/><stop offset="1" stop-color="#05060c"/>
               </linearGradient>
-              <radialGradient id="bm-core" cx="0.36" cy="0.32" r="0.74">
-                <stop offset="0" stop-color="#ffffff" />
-                <stop offset="0.5" stop-color="#b9f0ff" />
-                <stop offset="1" stop-color="#6a8bff" />
-              </radialGradient>
+              <radialGradient id="bt-a" cx="0.14" cy="0.08" r="0.62"><stop offset="0" stop-color="#ff6b3d" stop-opacity="0.72"/><stop offset="1" stop-color="#ff6b3d" stop-opacity="0"/></radialGradient>
+              <radialGradient id="bt-b" cx="0.92" cy="0.9" r="0.66"><stop offset="0" stop-color="#4a8dff" stop-opacity="0.62"/><stop offset="1" stop-color="#4a8dff" stop-opacity="0"/></radialGradient>
+              <linearGradient id="bt-prism" x1="0.12" y1="0.04" x2="0.88" y2="0.96">
+                <stop offset="0" stop-color="#ffffff"/><stop offset="0.18" stop-color="#ffe2a1"/><stop offset="0.38" stop-color="#ff8a4c"/><stop offset="0.56" stop-color="#ff4f8f"/><stop offset="0.76" stop-color="#9a78ff"/><stop offset="1" stop-color="#5ecbff"/>
+              </linearGradient>
+              <linearGradient id="bt-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.92"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.18"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.58"/></linearGradient>
+              <radialGradient id="bt-lens" cx="0.34" cy="0.28" r="0.86"><stop offset="0" stop-color="#2a2f48"/><stop offset="0.48" stop-color="#10121e"/><stop offset="1" stop-color="#06070e"/></radialGradient>
+              <radialGradient id="bt-core" cx="0.38" cy="0.32" r="0.72"><stop offset="0" stop-color="#ffffff"/><stop offset="0.46" stop-color="#ffe7ae"/><stop offset="1" stop-color="#ff8a3d"/></radialGradient>
+              <radialGradient id="bt-halo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd27a" stop-opacity="0.68"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
             </defs>
-            <circle cx="52" cy="52" r="44" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.2)" stroke-width="1" />
-            <circle cx="52" cy="52" r="33" fill="none" stroke="url(#bm-ring)" stroke-width="6.5" />
-            <circle cx="52" cy="52" r="17" fill="url(#bm-core)" />
-            <ellipse cx="45" cy="43" rx="10" ry="6" fill="rgba(255,255,255,0.6)" transform="rotate(-28 45 43)" />
-            <circle cx="84" cy="26" r="5.5" fill="#fff" />
-            <path d="M14 78 Q52 66 90 78" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round" />
+            <rect width="512" height="512" rx="116" fill="url(#bt-tile)"/>
+            <rect width="512" height="512" rx="116" fill="url(#bt-a)"/>
+            <rect width="512" height="512" rx="116" fill="url(#bt-b)"/>
+            <ellipse cx="256" cy="256" rx="205" ry="86" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="4" transform="rotate(-38 256 256)"/>
+            <g transform="rotate(-38 256 256)">
+              <rect x="177" y="64" width="158" height="384" rx="79" fill="#000" fill-opacity="0.42"/>
+              <rect x="181" y="68" width="150" height="376" rx="75" fill="url(#bt-prism)"/>
+              <ellipse cx="232" cy="136" rx="30" ry="56" fill="#ffffff" fill-opacity="0.5" transform="rotate(-14 232 136)"/>
+              <rect x="181" y="68" width="150" height="376" rx="75" fill="none" stroke="url(#bt-rim)" stroke-width="5"/>
+            </g>
+            <circle cx="256" cy="256" r="112" fill="url(#bt-halo)"/>
+            <circle cx="256" cy="256" r="80" fill="url(#bt-lens)"/>
+            <circle cx="256" cy="256" r="80" fill="none" stroke="url(#bt-rim)" stroke-width="5"/>
+            <circle cx="256" cy="256" r="27" fill="url(#bt-core)"/>
+            <ellipse cx="247" cy="245" rx="11" ry="7" fill="#ffffff" fill-opacity="0.86" transform="rotate(-28 247 245)"/>
+            <path d="M214 222 A 58 58 0 0 1 272 202" fill="none" stroke="#ffffff" stroke-opacity="0.58" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="386" cy="142" r="13" fill="#ffffff"/>
+            <rect x="3" y="3" width="506" height="506" rx="113" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="6"/>
           </svg>
-          <h1 class="boot-title">Lumen</h1>
+          <h1 class="boot-title">lumen</h1>
           <p class="boot-tag">Free music, lit from within.</p>
           <div class="boot-bar" aria-hidden="true"><i></i></div>
         </div>

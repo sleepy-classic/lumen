@@ -123,7 +123,7 @@ export function Search() {
   const liveIds = useMemo(() => (live ? live.tracks.map((x) => x.id) : []), [live]);
   const hasQuery = trimmed.length > 0;
   const nothing = hasQuery && local.tracks.length === 0 && local.albums.length === 0 && local.artists.length === 0 && !live?.loading && (liveTracksExtra.length === 0 && (live?.albums.length || 0) === 0);
-  const suggestions = ['Scott Buckley', 'Kai Engel', 'Jazz', 'Boogie Belgique', 'Piano', 'King Gizzard'];
+  const suggestions = ['Nine Inch Nails', 'Kevin MacLeod', 'ProleteR', 'Boogie Belgique', 'Jazz', 'Piano'];
 
   const commitSearch = (value: string) => {
     const v = value.trim();
@@ -131,9 +131,10 @@ export function Search() {
   };
 
   return (
-    <div className="page page-search">
-      <header className="page-head">
-        <h1 className="page-title">{t('searchTitle')}</h1>
+    <div className="page page-search" data-testid="search-page">
+      <header className="page-head search-head">
+        <span className="eyebrow"><span className="eyebrow-dot" aria-hidden="true" />{t('homeKickerNow')}</span>
+        <h1 className="page-title search-title">{t('searchTitle')}</h1>
         <p className="page-sub">{t('searchSub')}</p>
       </header>
 

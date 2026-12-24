@@ -3,20 +3,22 @@
 **Free music, lit from within.** A liquid-glass music player for the iPhone home screen. Lumen streams only Creative Commons and public-domain recordings from the Internet Archive, and shows the artist, licence and licence link on every track.
 
 **Live:** https://sleepy-classic.github.io/lumen/
-**Old host:** https://lumen-fq3u1u.freebuff.site
+**Freebuff host:** https://lumen-fq3u1u.freebuff.site
+
+Lumen is now **Prism**: ink-black liquid glass, vivid coral accents, asymmetric squircle panels, editorial display type and a live WebGL glass background. See [CHANGELOG.md](CHANGELOG.md) for the full redesign.
 
 ![Lumen home screen in the Solar theme](screenshots/home-dark.png)
 
 ## Screenshots
 
-All phone screenshots are 390 × 844 CSS px at 2× DPR, rendered by the end-to-end test run (`docs/e2e-report.json`). Home, Search, Settings, Stats, Following and Downloads are shown in Solar (dark) and Tide (light); the rest are dark-theme captures and extras.
+All phone screenshots are 390 × 844 CSS px at 2× DPR, rendered by the end-to-end test run (`docs/e2e-report.json`) against the Prism design. Home, Search, Library, Now Playing, Settings, Stats, Following and Downloads are shown in Solar (dark) and Tide (light); the rest are dark-theme captures and extras.
 
 | Screen | Dark — Solar | Light — Tide |
 | --- | --- | --- |
 | Home | ![Home dark](screenshots/home-dark.png) | ![Home light](screenshots/home-light.png) |
 | Search | ![Search dark](screenshots/search-dark.png) | ![Search light](screenshots/search-light.png) |
-| Library | ![Library dark](screenshots/library-dark.png) | — |
-| Now Playing | ![Now Playing dark](screenshots/now-playing-dark.png) | — |
+| Library | ![Library dark](screenshots/library-dark.png) | ![Library light](screenshots/library-light.png) |
+| Now Playing | ![Now Playing dark](screenshots/now-playing-dark.png) | ![Now Playing light](screenshots/now-playing-light.png) |
 | Now Playing — synced lyrics | ![Now Playing with lyrics](screenshots/now-playing-lyrics-dark.png) | — |
 | Fullscreen lyrics | ![Fullscreen lyrics](screenshots/lyrics-fullscreen-dark.png) | — |
 | Lyrics — honest empty state | ![No lyrics state](screenshots/lyrics-empty-dark.png) | — |
@@ -35,8 +37,8 @@ Extras: [Settings in German](screenshots/settings-de.png) · [desktop home, 1440
 
 ## What it does
 
-- **Home** — greeting, a For You hero card, seven hand-built mixes, fresh albums and recently played.
-- **Search** — instant local search over the 130-track catalogue (tracks, albums, artists, genres), plus a live search that queries the Internet Archive audio API and shows extra CC/PD recordings with their licence.
+- **Home** — Prism front page: time-aware greeting, featured Viral now card with artist, real Archive downloads and licence, Viral now rail, Viral chart, mixes, fresh albums and recently played.
+- **Search** — instant local search over the 229-track catalogue (tracks, albums, artists, genres), plus a live search that queries the Internet Archive audio API and shows extra CC/PD recordings with their licence.
 - **Library** — four tabs: playlists (create, rename, add, reorder by drag or buttons, delete), liked tracks, recently played and pinned (offline) tracks. A listening Recap page shows minutes, plays, top artists, top tracks, top genres and a month-by-month view, all from local history, with links to Stats, Following and Downloads.
 - **Stats & fun** — lazy `/stats` page computes from real local play events: top songs, artists and genres for all time, this year or the last 30 days; current and longest listening streaks; all 13 library badges with real progress; a month-by-month listening calendar; and a five-round guess-the-song quiz built from real catalog metadata and your own play counts. Everything rule-based is labelled rule-based and not AI.
 - **Following** — Follow / Following on artist pages and a lazy `/following` page with followed artists, real catalog albums by them and per-artist release-alert preferences. The page says plainly that it is not a live release feed, that alert wishes are saved locally only with no push server, and that no concert dates are shown because there is no free concert-data source.
@@ -48,13 +50,12 @@ Extras: [Settings in German](screenshots/settings-de.png) · [desktop home, 1440
 - **Shared links** — `#/playlist/…` opens a shared playlist (guest/local links carry the data in the URL; signed-in links use the share id) with Play playlist and Add to my library; `#/story/track/…` resolves a track with Play track, Go to album and Go to artist. Both work from a cold load with no account, and unknown links show an honest missing state.
 - **Album, Artist, Mix, Playlist pages**, with deep links (`/album/…`, `/playlist/…`).
 - **Running order and resume** — queue, position and history survive a reload.
-- **Home and widgets** — the design module's reorderable shelves and twelve glass widgets, wired to the shell player through `lumen:*` events.
 - **Discover** — search, browse (genre, mood, collection, country), mixes, radio and prompt views from the discover module; live Archive results pass the licence allow-list before playback.
-- **Themes** — Solar (dark), Tide (light), Bloom, Grove and Iris in dark and light modes, with custom accent colour, text size, motion and haptics from the design theme engine. Custom accents are contrast-checked before they apply.
+- **Themes** — Prism theme picker in Settings: Solar (ink glass, coral accent, default), Tide, Bloom, Grove and Iris, each in dark and light mode, with custom accent colour, text size, motion, haptics and language. A live contrast report shows each pair, and custom accents are contrast-checked before they apply.
 - **Library extras** — smart playlists, import/export, bin, duplicate cleanup, explicit filter and private session come from the library module.
 - **Share studio** — lyric and recap cards export as PNG from the design module.
 - **Languages** — English and German.
-- **Motion** — Full, Calm and Still. The single background canvas reacts to audio energy and pointer parallax, updates its palette in place on theme changes, pauses when the tab is hidden and drops quality automatically on slow devices.
+- **Motion** — spring presses, page transitions, song-change snap and art pop, sheets and thumb-following scrubbing, with reduced-motion and the in-app motion switch respected. The single WebGL `glass3d` background reacts to audio energy, artwork colours, scroll and device tilt, updates in place on theme changes, pauses when the tab is hidden, drops quality on slow devices and draws a still frame when motion is off.
 - **Media Session** — lock-screen/notification metadata and transport controls via the Media Session API.
 - **Offline** — service worker precaches the app shell; tracks you pin are stored in the Cache API (with HTTP Range support) and replay with the network off.
 - **PWA** — web manifest, maskable icons, Apple touch icon, standalone display, Add to Home Screen.
@@ -64,12 +65,12 @@ Extras: [Settings in German](screenshots/settings-de.png) · [desktop home, 1440
 
 The catalogue is generated by `scripts/build-catalog.mjs` from real Internet Archive items and committed as `src/data/catalog.json`:
 
-- **19 albums, 130 tracks**, 7 licence variants: CC0 1.0 (2 albums), CC BY 4.0 (7), CC BY 3.0 (2), CC BY-SA 3.0 (1), CC BY-NC-SA 4.0 (2), CC BY-NC-ND 4.0 (1), CC BY-NC-ND 3.0 (4).
-- Every track row and the Now Playing screen show artist, licence code and a link to the licence deed; album pages link to the source item on archive.org.
+- **42 albums, 229 tracks**, 15.3 hours, 11 licence variants: CC BY 4.0 (12 albums), CC BY-NC-ND 3.0 (8), CC BY-NC-SA 3.0 (5), CC BY-SA 3.0 (4), CC BY 3.0 (3), CC0 1.0 (3), CC BY-NC-ND 4.0 (2), CC BY-NC-SA 4.0 (2), CC BY-SA 4.0 (1), CC BY-NC 4.0 (1), Public Domain Mark 1.0 (1).
+- The 99 new tracks were selected from real Internet Archive items with download, week and month counts. Recognisable legal artists include Nine Inch Nails (*Ghosts I–IV*, *The Slip*), Kevin MacLeod (*Monkeys Spinning Monkeys*, Classical Sampler), Boogie Belgique, ProleteR, Aydio, Mounika, Dumbo Gets Mad, Riding Alone for Thousands of Miles, Miranda Shvangiradze, Jahzzar, Scott Buckley, Alexander Nakarada, Keys of Moon, Nomyn, Komiku, The Freak Fandango Orchestra, Dhalius Music, Artur Bayramgalin, Dmitriy Samoylenko, Nameless Dancers, and public-domain 1920s/30s recordings by Al Jolson, Gene Austin, Fred Astaire and Paul Whiteman.
+- **Viral now** and the **Viral chart** rank tracks with real Archive item popularity (`downloads + week * 52 + month * 12`) mixed with local plays; one row per album. `viralTrackIds` seeds the top 30 (at most two tracks per album). Full catalogue facts: [`docs/catalog-viral.md`](docs/catalog-viral.md).
+- No commercial copyrighted song was streamed, hosted, embedded or faked. Every track row and the Now Playing screen show artist, licence code and a link to the licence deed; album pages link to the source item on archive.org.
 - Nothing is re-hosted. Audio and cover art stream from archive.org with `crossOrigin="anonymous"`.
 - The live Archive search (`advancedsearch.php`) filters to Creative Commons and public-domain licences; anything you choose to play from those results shows its licence chip before you play it.
-
-Artists include Kimiko Ishizaka, Kai Engel, Scott Buckley, Lee Rosevere, Monplaisir, Kevin MacLeod, Boogie Belgique, ProleteR, Aydio, Candlegravity, Musopen and King Gizzard & The Lizard Wizard.
 
 ## Measured results
 
@@ -78,8 +79,8 @@ Reports are committed in [`docs/`](docs/). All numbers are from headless Chromiu
 | Check | Result | Report |
 | --- | --- | --- |
 | Static quality checks | 63 / 63 pass | [`docs/checks.json`](docs/checks.json) |
-| Browser end-to-end checks (mobile + desktop, 5 themes, 2 languages, lyrics, community, shared links, sync, new pages, offline) | 102 / 102 pass | [`docs/e2e-report.json`](docs/e2e-report.json) |
-| Real streams (HTTP Range `bytes=0-2047` per track) | 130 / 130 → HTTP 206, `audio/mpeg`, CORS `*`, median 646 ms | [`docs/stream-verification.json`](docs/stream-verification.json) |
+| Browser end-to-end checks (mock-free mobile + desktop, 5 themes, 2 themes light, 2 languages, lyrics, community, shared links, sync, new pages, offline, 44 px touch targets) | 102 / 102 pass | [`docs/e2e-report.json`](docs/e2e-report.json) |
+| Real streams (HTTP Range `bytes=0-2047` per track) | 229 / 229 → HTTP 206, `audio/mpeg`, CORS `*`, median 534 ms | [`docs/stream-verification.json`](docs/stream-verification.json) |
 | Live site checks (perf, playback, Media Session, lyrics, CSP, community, manifest, SW, offline reload) | 17 / 17 pass | [`docs/live-report.json`](docs/live-report.json) |
 | Module test suites | player 172 / 172, library 77 / 77, discover 140 pass + 8 skip, design 51 / 51, lyrics 33 / 33, account 33 / 33, social 27 / 27 | `npm run test:modules` |
 
@@ -103,29 +104,29 @@ First load is measured on the deployed site; the catalogue, CSS and app code are
 
 - **Stack:** Vite 8, React 19, TypeScript 7, hand-written CSS (`src/styles/app.css`), a tiny History-API router, no UI or CSS framework. Playwright and sharp are dev-only.
 - **Audio:** the player module owns a two-deck core with a lazy-loaded Web Audio graph (10-band EQ, bass boost, loudness normalisation, crossfade, gapless, A-B loop, speed, sleep timer, waveform seek, cover palette tint, Media Session). Volume and fades run through the gain node because iOS ignores `element.volume`. The engine chunk loads on first intent (pointer, touch, key or non-home route). One analyser feeds the background canvas.
-- **Liquid glass:** 33 `--lu-*` tokens per theme from the design module (dark and light variants), mapped once onto the shell's `--lu-*`/`--lm-player-*` variables. Every shipped theme and mode passes the 4.5:1 body-text gate (lowest measured pair 4.52:1); custom accents must pass before they apply. Glass depth levels, refracted rims and shadows live in `src/styles/app.css` and `src/features/design/styles/`.
-- **Canvas background:** one `<canvas>`, one `requestAnimationFrame` loop, energy-reactive orbs + pointer parallax, paused on `visibilitychange`. Theme and motion changes update the canvas in place through `subscribeDesign` (no teardown), narrow phones start at the medium tier, quality drops on slow frames, and it is fully still under reduced motion or the "Still" setting.
+- **Prism liquid glass:** 33 `--lu-*` tokens per theme from `src/features/design/themes.ts` (five themes × dark/light), mapped once onto the shell's `--lu-*`/`--lm-player-*` variables in `src/styles/app.css`. Every shipped theme and mode passes the 4.5:1 body-text gate; custom accents must pass before they apply. Glass depth levels (`glass` 1–5), refracted rims, rim light, inner shadows, asymmetric squircle radii and the full shell live in `src/styles/app.css`; legacy module sheets are restyled in `community.css`, `extras.css`, `lyrics.css`, `player.css`, `account.css` and `social.css`.
+- **Live glass background:** `src/components/Background.tsx` — one `<canvas>`, one `requestAnimationFrame` loop, WebGL fragment shader for SDF glass capsule, orb and lens with refraction, dispersion, environment reflection, Fresnel rim, hard specular, caustics, volume beams, dust, grain and vignette. Audio energy and pulse, palette pulled from the current artwork and theme, scroll and device-tilt parallax, paused on `visibilitychange`, auto quality drop, still frame under reduced motion or motion off, 2D canvas fallback, and it never paints before first content (not the LCP element).
 - **Service worker:** generated at build time by `scripts/build-sw.mjs` into `dist/sw.js` (revision 3). Base-aware precache for `/lumen/`, a `404.html` SPA fallback, network-first navigations with a redirect-safe offline shell, cache-first hashed assets, Range-aware track cache (`lumen-tracks-v1`) and separate cover cache. Registration waits 2.5 s after `load` so the background precache does not compete with the first interactions. The version hash changes when the precache list or `SW_REVISION` changes.
 - **Host:** GitHub Pages is the deployed target; `vite.config.ts` builds with `base` and injects the CSP meta tag (`script-src 'self'`; archive.org for images/media/connect; LRCLIB and MyMemory for lyrics; Supabase REST + WebSocket for optional sync/realtime), and `scripts/build-sw.mjs` writes `404.html`. The Freebuff host worker (`worker/site-worker.js`) still serves the same build with header CSP and hardening headers at the old URL.
-- **Modules wired:** `src/features/player` (two-deck engine, Web Audio graph, waveform, Media Session), `src/features/library` (playlists, folders, likes, smart lists, import/export, bin, duplicates, private session, explicit filter), `src/features/discover` (search, browse, trending, mixes, prompt, radio, licence allow-list), `src/features/design` (theme engine, twelve widgets, home shelves, share studio, theme panel), `src/features/lyrics` (LyricsPanel inside Now Playing with the real player clock, fullscreen Escape guard, LRCLIB + MyMemory, honest empty state), and `src/features/account` + `src/features/social` (createAccountArea, createSocialArea and createPlaybackBridge wired through the lazy `src/lib/community.ts` runtime and `src/lib/playback-gate.ts`; private session calls `syncWithPrivacy(true)`; explicit filter; guest mode default). `account.css` and `social.css` load once in the lazy `/community` chunk, and `src/styles/community.css` maps all eight `--lm-*` variables onto the shell `--lu-*` tokens. `cssCodeSplit` keeps the lyrics and community CSS out of the first load.
-- **PWA assets:** manifest, 192/512/maskable icons and Apple touch icon generated by `scripts/build-icons.mjs`; `robots.txt` and `sitemap.xml` in `public/`.
+- **Modules wired:** `src/features/player` (two-deck engine, Web Audio graph, waveform, Media Session), `src/features/library` (playlists, folders, likes, smart lists, import/export, bin, duplicates, private session, explicit filter), `src/features/discover` (Prism-styled search, browse, trending, mixes, prompt, radio, licence allow-list), `src/features/design` (theme tokens, contrast gate, figure/theme helpers, share studio for Recap), `src/features/lyrics` (LyricsPanel inside Now Playing with the real player clock, fullscreen Escape guard, LRCLIB + MyMemory, honest empty state), and `src/features/account` + `src/features/social` (createAccountArea, createSocialArea and createPlaybackBridge wired through the lazy `src/lib/community.ts` runtime and `src/lib/playback-gate.ts`; private session calls `syncWithPrivacy(true)`; explicit filter; guest mode default). Home (`src/pages/Home.tsx`) and Settings (`src/pages/Settings.tsx` + `src/components/ThemePicker.tsx`) are native React screens; the old design demo home, widgets and theme panel are no longer mounted. `account.css` and `social.css` load once in the lazy `/community` chunk, and `src/styles/community.css` maps all eight `--lm-*` variables onto the shell `--lu-*` tokens. `cssCodeSplit` keeps the lyrics and community CSS out of the first load.
+- **PWA assets:** Prism manifest, 192/512/maskable icons, Apple touch icon and favicons drawn and generated by `scripts/build-icons.mjs` (SVG → PNG); `robots.txt` and `sitemap.xml` in `public/`.
 
 ```
 index.html              boot splash, iOS meta, pre-paint theme script
 public/                 manifest, icons, robots.txt, sitemap.xml, boot.js
 src/
-  data/                 catalog.json (19 albums, 130 tracks), mixes
+  data/                 catalog.json (42 albums, 229 tracks), cover palettes, mixes
   features/player       two-deck audio engine, Web Audio graph, player views, player.css
   features/library      playlist/folder/like/smart/bin store and UI helpers
   features/discover     search, browse, mixes, radio, prompt views
-  features/design       theme engine, widgets, home shelves, share studio, theme panel, styles
+  features/design       Prism theme tokens, contrast gate, share studio; legacy demo fixtures for tests
   features/lyrics       LyricsPanel, fullscreen lyrics, LRCLIB + MyMemory controller, lyrics.css
   features/account      account area (guest/demo + Supabase), settings, sync, account.css
   features/social       social area, playback bridge, playlists, feed, live rooms, comments, social.css
   lib/                  player adapter, design bridge/events, archive API, offline cache, lazy community runtime, playback gate, supabase-config, store, router, i18n
-  components/           Shell, Background, PlayerBar, NowPlaying (with lyrics panel), OverlaySheets, TrackRow, Icon, …
-  pages/                Home, Search, Library, Playlist, Album, Artist, Mix, ForYou, Recap, Stats, Following, Downloads, Settings, Community, SharedLink
-  styles/app.css        shell visual system mapped to the design tokens
+  components/           Shell, Background (glass3d WebGL), PlayerBar, NowPlaying (with lyrics panel), ThemePicker (Prism settings), OverlaySheets, TrackRow, Icon, Art, …
+  pages/                Home (Prism), Search, Library, Playlist, Album, Artist, Mix, ForYou, Recap, Stats, Following, Downloads, Settings, Community, SharedLink
+  styles/app.css        Prism design system: tokens, glass recipe, type, motion and every shell screen
   styles/community.css  maps the account/social --lm-* variables onto the shell --lu-* tokens
 scripts/                catalog, icons, service worker, check, e2e, live, verify-streams
 tests/                  player, library, discover, design, lyrics, account and social test suites
@@ -144,9 +145,9 @@ npm run build          # typecheck, Vite build, generate dist/sw.js
 npm run preview        # http://localhost:4173 (needed by the browser checks)
 npm run check          # 63 static checks -> docs/checks.json
 npm run test:modules   # player, library, discover, design, lyrics, account and social test suites
-npm run check:e2e      # 102 browser checks + screenshots -> docs/e2e-report.json
+npm run check:e2e      # browser checks + screenshots -> docs/e2e-report.json
 npm run check:live     # throttled perf + live playback/PWA checks -> docs/live-report.json
-npm run check:streams  # 130 HTTP Range probes + live site probes
+npm run check:streams  # 229 HTTP Range probes + live site probes
 ```
 
 `check:e2e` and `check:live` need Playwright's Chromium (`npx playwright install chromium`). On a minimal Linux container without system libraries or fonts, run `node scripts/setup-browser-libs.mjs` first; it extracts the needed Ubuntu packages and Inter into `~/.local/pwlibs` without root, and the scripts pick them up automatically. On macOS or a normal desktop nothing extra is needed.

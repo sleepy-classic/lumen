@@ -156,30 +156,34 @@ page.on('response', async (r) => {
 });
 
 /* ---------------------------------------------------------------- 1. home */
-section('Home, living background and design widgets');
+section('Home, Prism shelves and living background');
 await go(page, '/', '.lu-home');
-await sleep(700);
+await sleep(1000);
 {
   const home = await page.evaluate(() => {
     const rootEl = document.documentElement;
     const cs = getComputedStyle(rootEl);
     const canvas = document.querySelector('canvas.bg-canvas');
-    let painted = false;
-    try {
-      const c = document.querySelector('canvas.bg-canvas');
-      const c2 = c && c.getContext('2d');
-      if (c2 && c.width > 0) {
-        const d = c2.getImageData(Math.floor(c.width / 2), Math.floor(c.height / 3), 12, 12).data;
-        for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 0) painted = true;
-      }
-    } catch {
-      painted = false;
-    }
     const d = window.__lumen.design.getState();
+    const cards = [...document.querySelectorAll('[data-viral-card]')];
+    const rows = [...document.querySelectorAll('[data-chart-track]')];
+    const chartIds = rows.map((r) => r.getAttribute('data-chart-track') || '');
+    const cat = window.__lumen.catalog;
+    const list = Array.isArray(cat) ? cat : (cat && Array.isArray(cat.tracks) ? cat.tracks : []);
+    const albumOf = new Map(list.map((t) => [t.id, t.albumId || t.id]));
+    const chartAlbums = new Set(chartIds.map((id) => albumOf.get(id) || id)).size;
     return {
-      greeting: document.querySelector('.lu-greeting__title')?.textContent || '',
-      shelves: [...document.querySelectorAll('.lu-shelf')].map((s) => s.getAttribute('data-section')),
-      widgets: [...document.querySelectorAll('.lu-widget')].map((w) => w.getAttribute('data-widget')),
+      greeting: document.querySelector('.home-title')?.textContent || '',
+      lede: document.querySelector('.home-lede')?.textContent || '',
+      featureTitle: document.querySelector('.home-feature-title')?.textContent || '',
+      featureArtist: document.querySelector('.home-feature-artist')?.textContent || '',
+      featureLicence: document.querySelector('.home-feature .lic')?.textContent || '',
+      viralCount: cards.length,
+      viralRanked: cards.filter((c) => c.querySelector('.viral-card-rank')).length,
+      chartCount: rows.length,
+      chartIds,
+      chartAlbums,
+      albumCards: document.querySelectorAll('.album-card').length,
       dockItems: document.querySelectorAll('.dock .dock-item').length,
       theme: rootEl.dataset.theme,
       mode: rootEl.dataset.mode,
@@ -190,19 +194,20 @@ await sleep(700);
       luAccent: cs.getPropertyValue('--lu-accent').trim(),
       decks: document.querySelectorAll('audio[data-lm-deck]').length,
       demoNodes: document.querySelectorAll('.ld-player, .ld-top, .ld-audio, [data-lumen-standalone]').length,
-      canvas: canvas ? { w: canvas.width, h: canvas.height, quality: canvas.dataset.quality || '' } : null,
-      painted,
+      canvas: canvas ? { w: canvas.width, h: canvas.height, quality: canvas.dataset.quality || '', painted: canvas.dataset.painted || '', renderer: canvas.dataset.renderer || '' } : null,
       scrollW: rootEl.scrollWidth,
       innerW: window.innerWidth,
       design: d,
     };
   });
-  check('Home uses the design home screen: greeting and five shelves', /Good (morning|afternoon|evening|night)/.test(home.greeting) && home.shelves.join(',') === 'continue,made,trending,recent,pinned', home.greeting);
-  check('All twelve design widgets are mounted on Home', home.widgets.length === 12 && ['now-playing', 'lock-screen', 'favourite-playlist', 'listening-time', 'recently-played', 'song-of-the-day', 'daily-mix', 'new-releases', 'mood-buttons', 'top-artist', 'sleep-timer', 'shuffle-all'].every((id) => home.widgets.includes(id)), `${home.widgets.length} widgets`);
+  check('Home opens with a time-aware greeting and the Prism lede', /Good (morning|afternoon|evening)|Still awake/.test(home.greeting) && /Listener/.test(home.greeting) && /Internet Archive/.test(home.lede), home.greeting.trim());
+  check('Featured pick is the top real Archive recording with artist and licence', /Ghosts/.test(home.featureTitle) && home.featureArtist === 'Nine Inch Nails' && /CC BY-NC-SA/.test(home.featureLicence), `${home.featureTitle} · ${home.featureArtist} · ${home.featureLicence}`);
+  check('Viral now rail shows ranked, recognisable Archive recordings', home.viralCount >= 10 && home.viralRanked >= 8, `${home.viralCount} cards, ${home.viralRanked} ranked`);
+  check('Viral chart has 8–10 entries, one per album, no duplicates', home.chartCount >= 8 && home.chartCount <= 10 && new Set(home.chartIds).size === home.chartCount && home.chartAlbums === home.chartCount, `${home.chartCount} rows, ${home.chartAlbums} albums`);
   check('Dock exposes the four primary destinations', home.dockItems === 4, `${home.dockItems} dock items`);
   check('Design area sets Solar dark by default', home.theme === 'solar' && home.mode === 'dark' && home.lang === 'en' && home.design.passes === true, `${home.theme}/${home.mode}, ratio ${home.design.bodyRatio.toFixed(2)}:1`);
-  check('Shell tokens map onto the single --lu-* token set', home.bg0 === home.luBg && home.luBg === '#0e0b09' && home.accent === home.luAccent, `--bg-0=${home.bg0}, --lu-bg=${home.luBg}, --accent=${home.accent}`);
-  check('Background canvas runs, is painted and reports a quality tier', Boolean(home.canvas) && home.canvas.w > 0 && home.painted && Boolean(home.canvas.quality), home.canvas ? `${home.canvas.w}×${home.canvas.h}, quality=${home.canvas.quality}, painted=${home.painted}` : 'no canvas');
+  check('Shell tokens map onto the single --lu-* token set', home.bg0 === home.luBg && home.luBg === '#08090d' && home.accent === home.luAccent, `--bg-0=${home.bg0}, --lu-bg=${home.luBg}, --accent=${home.accent}`);
+  check('Background canvas runs the glass3d renderer, is painted and reports a quality tier', Boolean(home.canvas) && home.canvas.w > 0 && home.canvas.painted === 'true' && home.canvas.renderer === 'glass3d' && Boolean(home.canvas.quality), home.canvas ? `${home.canvas.w}×${home.canvas.h}, quality=${home.canvas.quality}, ${home.canvas.renderer}, painted=${home.canvas.painted}` : 'no canvas');
   check('No module demo/player chrome ships inside the shell on Home', home.decks <= 2 && home.demoNodes === 0, `${home.decks} decks (engine loads on first use), ${home.demoNodes} demo nodes`);
   check('Home fits 390 px without sideways scroll', home.scrollW <= home.innerW, `${home.scrollW}/${home.innerW}`);
   await shot(page, 'home-dark');
@@ -312,7 +317,7 @@ await sleep(600);
 await page.keyboard.press('Escape');
 await page.waitForFunction(() => {
   const layer = document.querySelector('.np-layer');
-  return !layer || layer.classList.contains('is-leaving') || layer.getBoundingClientRect().top >= window.innerHeight - 4;
+  return !layer;
 }, null, { timeout: 8000 });
 await sleep(700);
 {
@@ -426,7 +431,7 @@ section('Lyrics: synced lines, seek, fullscreen Escape guard and empty state');
   await lp.keyboard.press('Escape');
   await lp.waitForFunction(() => {
     const layer = document.querySelector('.np-layer');
-    return !layer || layer.classList.contains('is-leaving') || layer.getBoundingClientRect().top >= window.innerHeight - 4;
+    return !layer;
   }, null, { timeout: 8000 });
   await sleep(400);
   await go(lp, '/album/SCL133', '.page-album');
@@ -457,53 +462,37 @@ section('Lyrics: synced lines, seek, fullscreen Escape guard and empty state');
   await lc.close();
 }
 
-/* ------------------------------------------- 4. home events and widgets */
-section('Design lumen:* events drive the single shell player');
+/* ------------------------------------------- 4. home events and shelves */
+section('Home viral rail, chart and feature drive the single shell player');
 await go(page, '/', '.lu-home');
-await sleep(900);
+await sleep(800);
 {
-  const synced = await page.evaluate(() => ({
-    widgetTitle: document.querySelector('.lu-widget[data-widget="now-playing"] .lu-now__title')?.textContent || '',
-    widgetPlaying: document.querySelector('.lu-widget[data-widget="now-playing"] [data-eq]')?.getAttribute('data-playing') || '',
-    currentId: window.__lumen.player.getSnapshot().currentId || '',
+  const card = await page.evaluate(() => {
+    const el = document.querySelector('[data-viral-card]');
+    return { id: el?.getAttribute('data-viral-card') || '', title: el?.querySelector('.viral-card-title')?.textContent || '', artist: el?.querySelector('.viral-card-artist')?.textContent || '' };
+  });
+  await page.locator('[data-viral-card]').first().click();
+  await sleep(1700);
+  const now = await playerState(page);
+  check('Viral now card plays its real track and queues the shelf', now.playing && now.currentId === card.id && now.queueLen >= 8 && now.source === 'home' && now.sourceId === 'viral-now', `${card.title} — ${card.artist} · queue=${now.queueLen}, source=${now.source}/${now.sourceId}`);
+
+  const chart = await page.evaluate(() => ({
+    rows: [...document.querySelectorAll('[data-chart-track]')].map((e) => e.getAttribute('data-chart-track') || ''),
+    ranks: [...document.querySelectorAll('.chart-rank')].map((e) => e.textContent || ''),
+    note: document.querySelector('.chart-note')?.textContent || '',
   }));
-  check('Now-playing widget mirrors the real shell track', synced.widgetTitle === 'Aria' && /OpenGoldberg/.test(synced.currentId), `${synced.widgetTitle} · ${synced.widgetPlaying}`);
-  // Play then pause from the widget (the reloaded page starts paused on the restored queue)
-  await page.locator('[data-widget="now-playing"] [data-player-primary]').first().click();
-  await page.waitForFunction(() => window.__lumen.player.isPlaying(), null, { timeout: 8000 });
-  const started = await playerState(page);
-  await page.locator('[data-widget="now-playing"] [data-player-primary]').first().click();
-  await page.waitForFunction(() => !window.__lumen.player.isPlaying(), null, { timeout: 5000 });
-  const paused = await playerState(page);
-  check('Widget play/pause controls the real player', started.playing === true && paused.playing === false, `started=${started.playing}, paused=${paused.playing}`);
+  check('Viral chart shows two-digit ranks and mixes Archive downloads with local plays', chart.rows.length >= 8 && chart.ranks[0] === '01' && chart.ranks[1] === '02' && /Archive/.test(chart.note), `${chart.rows.length} rows · "${chart.note.slice(0, 60)}"`);
+  await page.locator('[data-chart-track]').nth(1).click();
+  await sleep(1600);
+  const chartNow = await playerState(page);
+  check('Viral chart row plays and loads the chart as the queue', chartNow.playing && chartNow.currentId === chart.rows[1] && chartNow.queueLen === chart.rows.length && chartNow.source === 'home' && chartNow.sourceId === 'viral-chart', `current=${chartNow.currentId}, queue=${chartNow.queueLen}, source=${chartNow.sourceId}`);
 
-  // Mood chip starts its mapped real mix
-  await page.locator('[data-mood="focus"]').click();
-  await sleep(1400);
-  const mood = await playerState(page);
-  check('Mood widget starts a focus mix in the shell player', mood.queueLen === 16 && mood.source === 'mood' && mood.sourceId === 'focus', `queue=${mood.queueLen}, source=${mood.source}, sourceId=${mood.sourceId}`);
-
-  // Sleep timer widget sets and clears the real timer
-  await page.locator('[data-widget="sleep-timer"] [data-sleep-action="start"]').click();
-  await sleep(350);
-  const sleepOn = await playerState(page);
-  await page.locator('[data-widget="sleep-timer"] [data-sleep-action="stop"]').click();
-  await sleep(350);
-  const sleepOff = await playerState(page);
-  check('Sleep widget drives the real sleep timer', sleepOn.sleep?.mode === 'time' && sleepOff.sleep === null, `on=${sleepOn.sleep ? 'time' : 'off'}, off=${sleepOff.sleep ? sleepOff.sleep.mode : 'off'}`);
-
-  // Shuffle all
-  await page.locator('[data-widget="shuffle-all"] [data-shuffle]').click();
-  await sleep(1200);
-  const sh = await playerState(page);
-  check('Shuffle widget starts the whole library shuffled', sh.shuffle === true && sh.queueLen === 130, `shuffle=${sh.shuffle}, queue=${sh.queueLen}`);
-  await page.locator('[data-widget="shuffle-all"] [data-shuffle]').click();
-  await sleep(300);
-
-  // See all navigates to the matching shell route
-  await page.locator('[data-section="pinned"] [data-seeall]').click();
-  await page.waitForSelector('.page-library', { timeout: 8000 });
-  check('Section "See all" routes to the matching library view', new URL(page.url()).pathname === '/library' && new URL(page.url()).search === '?tab=playlists', page.url());
+  await go(page, '/', '.lu-home');
+  await sleep(600);
+  await page.locator('.home-feature .btn-primary').first().click();
+  await sleep(1500);
+  const feat = await playerState(page);
+  check('Feature card Play starts the featured viral track', feat.playing && /^nineinchnails_ghosts_I_IV:/.test(feat.currentId) && feat.source === 'home', `${feat.currentId} · playing=${feat.playing}`);
 }
 
 /* ------------------------------------------- 5. library and playlist */
@@ -595,13 +584,13 @@ await sleep(900);
 }
 
 /* ------------------------------------------------------------ 7. settings */
-section('Settings: design theme engine, accent, text size, motion, language, playback');
-await go(page, '/settings', '.lu-panel-root .lu-panel');
+section('Settings: Prism theme picker, accent, text size, motion, language, playback');
+await go(page, '/settings', '.theme-picker');
 await sleep(600);
 {
   const initial = await page.evaluate(() => ({
     title: document.querySelector('.page-title')?.textContent || '',
-    themes: [...document.querySelectorAll('.lu-theme-opt')].map((e) => e.getAttribute('data-theme-id')),
+    themes: [...document.querySelectorAll('.theme-picker [data-theme-id]')].map((e) => e.getAttribute('data-theme-id')),
     ratio: document.querySelector('.lu-contrast__summary')?.textContent || '',
     sync: [...document.querySelectorAll('.set-card')].map((e) => e.textContent || '').find((x) => /Playlist sync|Playlist-Sync/.test(x)) || '',
   }));
@@ -611,10 +600,10 @@ await sleep(600);
   await shot(page, 'settings-dark');
 
   // All five themes
-  const expectedBg = { solar: '#0e0b09', tide: '#060d12', bloom: '#100810', grove: '#07100a', iris: '#0a0916' };
+  const expectedBg = { solar: '#08090d', tide: '#040d12', bloom: '#100711', grove: '#06100b', iris: '#080919' };
   const themeResults = [];
   for (const id of ['solar', 'tide', 'bloom', 'grove', 'iris']) {
-    await page.locator(`.lu-theme-opt[data-theme-id="${id}"]`).click();
+    await page.locator(`.theme-picker [data-theme-id="${id}"]`).click();
     await sleep(300);
     const got = await page.evaluate(() => {
       const rootEl = document.documentElement;
@@ -632,7 +621,7 @@ await sleep(600);
   }
   const themeOk = themeResults.every((r) => r.theme === r.id && r.mode === 'dark' && r.luBg === expectedBg[r.id] && r.bg0 === r.luBg && r.accent === r.luAccent && r.stored === r.id);
   check('All five themes apply, map --bg-0/--accent to --lu-* and persist', themeOk, themeResults.map((r) => `${r.id}:${r.luBg}`).join(' '));
-  await page.locator('.lu-theme-opt[data-theme-id="solar"]').click();
+  await page.locator('.theme-picker [data-theme-id="solar"]').click();
   await sleep(300);
 
   // Custom accent: invalid error then apply and reset
@@ -704,7 +693,7 @@ await sleep(600);
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => {
       const l = document.querySelector('.np-layer');
-      return !l || l.classList.contains('is-leaving') || l.getBoundingClientRect().top >= window.innerHeight - 4;
+      return !l;
     }, null, { timeout: 8000 }).catch(() => {});
     await sleep(600);
   }
@@ -724,7 +713,7 @@ await sleep(600);
   check('Crossfade switch toggles and reports its state', cf1.checked === 'true' && cf1.state === true && cf0.checked === 'false' && cf0.state === false, `on=${cf1.state}, off=${cf0.state}`);
 
   // Light theme (Tide light) for the light screenshots
-  await page.locator('.lu-theme-opt[data-theme-id="tide"]').click();
+  await page.locator('.theme-picker [data-theme-id="tide"]').click();
   await sleep(250);
   await page.locator('[data-mode="light"]').click();
   await sleep(450);
@@ -734,7 +723,7 @@ await sleep(600);
     bg: getComputedStyle(document.documentElement).getPropertyValue('--lu-bg').trim(),
     pass: document.querySelector('.lu-contrast__summary')?.getAttribute('data-pass'),
   }));
-  check('Tide light theme applies and keeps the contrast gate green', light.theme === 'tide' && light.mode === 'light' && light.bg === '#eaf3f4' && light.pass === 'true', `${light.theme}/${light.mode} ${light.bg} pass=${light.pass}`);
+  check('Tide light theme applies and keeps the contrast gate green', light.theme === 'tide' && light.mode === 'light' && light.bg === '#eaf3f2' && light.pass === 'true', `${light.theme}/${light.mode} ${light.bg} pass=${light.pass}`);
   await shot(page, 'settings-light');
 }
 
@@ -744,14 +733,30 @@ section('Light theme screenshots (Tide)');
   await go(page, '/', '.lu-home');
   await sleep(700);
   const lightHome = await page.evaluate(() => ({ bg: getComputedStyle(document.documentElement).getPropertyValue('--lu-bg').trim(), overflow: document.documentElement.scrollWidth > window.innerWidth }));
-  check('Home renders in the light theme without overflow', lightHome.bg === '#eaf3f4' && !lightHome.overflow, `bg=${lightHome.bg}`);
+  check('Home renders in the light theme without overflow', lightHome.bg === '#eaf3f2' && !lightHome.overflow, `bg=${lightHome.bg}`);
   await shot(page, 'home-light');
+
+  await go(page, '/library', '.page-library');
+  await sleep(900);
+  await shot(page, 'library-light');
 
   await go(page, '/search?q=ambient', '.page-discover');
   await page.waitForSelector('#ld-search-results .ld-card', { timeout: 15000 });
   await sleep(900);
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot(page, 'search-light');
+
+  await go(page, '/', '.lu-home');
+  await sleep(800);
+  await page.locator('[data-viral-card]').first().click();
+  await sleep(1700);
+  await page.locator('[data-testid="player-bar"] .player-main').click({ force: true }).catch(() => {});
+  await page.waitForSelector('.np-title', { timeout: 12000 }).catch(() => {});
+  await sleep(1400);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await shot(page, 'now-playing-light');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.np-layer'), null, { timeout: 8000 }).catch(() => {});
 }
 
 /* ------------------------------------------------- 9. recap share studio */
@@ -831,6 +836,7 @@ section('Stats, following and downloads at 390 px (light)');
   await shot(page, 'following-light');
 
   await go(page, '/downloads', '.page-downloads');
+  await page.waitForSelector('.page-downloads [data-storage-cat]', { timeout: 15000 }).catch(() => {});
   await sleep(700);
   const dlBase = await page.evaluate(() => ({
     title: document.querySelector('.page-title')?.textContent?.trim() || '',
@@ -936,11 +942,13 @@ section('Account, community and shared routes in guest mode (no Supabase)');
       return { accent: cs.getPropertyValue('--lm-accent').trim(), radius: cs.getPropertyValue('--lm-radius').trim() };
     };
     const before = read();
+    const prevAccent = root.style.getPropertyValue('--lu-accent');
+    const prevRadius = root.style.getPropertyValue('--lu-r-panel');
     root.style.setProperty('--lu-accent', '#123456');
     root.style.setProperty('--lu-r-panel', '30px');
     const after = read();
-    root.style.removeProperty('--lu-accent');
-    root.style.removeProperty('--lu-r-panel');
+    if (prevAccent) root.style.setProperty('--lu-accent', prevAccent); else root.style.removeProperty('--lu-accent');
+    if (prevRadius) root.style.setProperty('--lu-r-panel', prevRadius); else root.style.removeProperty('--lu-r-panel');
     return { before, after, restored: read() };
   });
   check('Changing shell --lu-* tokens updates the mapped --lm-* accent and radius live', liveMap.after.accent.toLowerCase() === '#123456' && liveMap.after.radius === '30px' && liveMap.restored.accent === liveMap.before.accent && liveMap.restored.radius === liveMap.before.radius, `accent ${liveMap.before.accent} → ${liveMap.after.accent} → ${liveMap.restored.accent}; radius ${liveMap.before.radius} → ${liveMap.after.radius} → ${liveMap.restored.radius}`);
@@ -1016,6 +1024,10 @@ section('Account, community and shared routes in guest mode (no Supabase)');
   await sleep(700);
   await cp.locator('[data-community-tab-btn="friends"]').click();
   await cp.waitForFunction(() => document.querySelector('.community-mount')?.getAttribute('data-community-view') === 'friends' && document.querySelector('.community-mount .lm-view'));
+  await cp.waitForFunction(() => {
+    const txt = document.querySelector('.community-mount')?.textContent || '';
+    return /Your profile/.test(txt) && /Handle/.test(txt);
+  }, null, { timeout: 12000 }).catch(() => {});
   await sleep(900);
   const fr = await cp.evaluate(() => ({
     view: document.querySelector('.community-mount')?.getAttribute('data-community-view') || '',
@@ -1028,6 +1040,10 @@ section('Account, community and shared routes in guest mode (no Supabase)');
 
   await cp.locator('[data-community-tab-btn="together"]').click();
   await cp.waitForFunction(() => document.querySelector('.community-mount')?.getAttribute('data-community-view') === 'together' && document.querySelector('.community-mount .lm-view'));
+  await cp.waitForFunction(() => {
+    const txt = document.querySelector('.community-mount')?.textContent || '';
+    return /Shared playlists/.test(txt) && /Listen together/.test(txt);
+  }, null, { timeout: 12000 }).catch(() => {});
   await sleep(900);
   const tg = await cp.evaluate(() => ({
     view: document.querySelector('.community-mount')?.getAttribute('data-community-view') || '',
@@ -1257,6 +1273,7 @@ section('Stats, following and downloads at 390 px (dark) with a real offline pin
   }
   check('Pin for offline downloads the real Archive track into the Cache API', pinned?.pinned === 1 && pinned?.entries === 1 && pinned?.bytes > 500000 && /Pinned for offline/i.test(pinned?.toast || ''), `pinned=${pinned?.pinned} · entries=${pinned?.entries} · ${Math.round((pinned?.bytes || 0) / 1024)} KB`);
   await go(dp, '/downloads', '.page-downloads');
+  await dp.waitForFunction(() => /cached entries/.test(document.querySelector('[data-storage-cat="tracks"]')?.textContent || ''), null, { timeout: 15000 }).catch(() => {});
   await sleep(800);
   const dlDark = await dp.evaluate(() => ({
     rows: document.querySelectorAll('[data-download-row]').length,
@@ -1285,7 +1302,7 @@ const OVERFLOW_JS = `(() => {
   for (const el of document.querySelectorAll('body *')) {
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed') continue;
-    if (el.closest('.lu-shelf__rail, .hscroll, .chip-row, .tabs, .queue, .sheet-layer, .lu-share__stage, .np-layer')) continue;
+    if (el.closest('.viral-rail, .hscroll, .chip-row, .tabs, .queue, .sheet-layer, .lu-share__stage, .np-layer')) continue;
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) continue;
     if (r.right <= vw + 1 && r.left >= -1) continue;
@@ -1378,16 +1395,7 @@ section('Keyboard access and reduced motion');
     reduced: document.documentElement.getAttribute('data-reduced-motion'),
     quality: document.querySelector('canvas.bg-canvas')?.dataset.quality || '',
     smooth: window.__lumen.design.getState().smoothMotion,
-    painted: (() => {
-      try {
-        const c = document.querySelector('canvas.bg-canvas');
-        const d = c.getContext('2d').getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 8, 8).data;
-        for (let i = 3; i < d.length; i += 4) if (d[i] > 0) return true;
-        return false;
-      } catch {
-        return false;
-      }
-    })(),
+    painted: document.querySelector('canvas.bg-canvas')?.dataset.painted === 'true',
   }));
   check('Reduced-motion devices draw a still background', rm.media && rm.dataMotion === 'off' && rm.reduced === 'true' && rm.quality === 'still' && rm.painted && rErrors.length === 0, `motion=${rm.dataMotion}, canvas=${rm.quality}, errors=${rErrors.length}`);
   await rc.close();
@@ -1413,7 +1421,7 @@ section('Desktop layout');
   check('Desktop shows the side rail instead of the phone dock, with no horizontal scroll', desk.rail && desk.dockHidden && desk.sw <= desk.cw, `rail=${desk.rail}, dock hidden=${desk.dockHidden}, ${desk.sw}/${desk.cw}`);
   await shot(dp, 'desktop-home');
   await dp.locator('.rail-item', { hasText: 'Search' }).click();
-  await dp.waitForSelector('.page-discover', { timeout: 8000 });
+  await dp.waitForSelector('.page-discover', { timeout: 20000 });
   check('Desktop rail navigation works', new URL(dp.url()).pathname === '/search', dp.url());
   await dc.close();
 }

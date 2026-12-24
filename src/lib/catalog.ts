@@ -11,6 +11,7 @@ interface RawAlbum {
   cover: string;
   sourceUrl: string;
   description?: string;
+  popularity?: Album['popularity'];
 }
 interface RawTrack {
   id: string;
@@ -21,6 +22,8 @@ interface RawTrack {
   duration: number;
   size: number;
   file: string;
+  popularity?: Track['popularity'];
+  viralRank?: number;
 }
 
 const rawAlbums = raw.albums as RawAlbum[];
@@ -57,6 +60,8 @@ export const tracks: Track[] = rawTracks.map((rt) => {
     cover: a.cover,
     sourceUrl: a.sourceUrl,
     source: 'archive',
+    popularity: rt.popularity,
+    viralRank: rt.viralRank,
   };
 });
 
@@ -235,6 +240,18 @@ export function artPalette(seed: string, base?: [string, string, string]): [stri
   const h2 = (h1 + 38 + (h % 40)) % 360;
   const h3 = (h1 + 300 - (h % 30)) % 360;
   return [`hsl(${h1} 78% 56%)`, `hsl(${h2} 82% 46%)`, `hsl(${h3} 74% 62%)`];
+}
+
+/* Real Internet Archive popularity (item downloads/week/month) and the
+   curated viral seed list. Nothing here is invented or estimated. */
+export const viralTrackIds: string[] = Array.isArray((raw as { viralTrackIds?: unknown }).viralTrackIds)
+  ? ((raw as { viralTrackIds: string[] }).viralTrackIds).filter((id) => trackMap.has(id))
+  : [];
+
+export const viralTracks: Track[] = viralTrackIds.map((id) => trackMap.get(id)!).filter(Boolean);
+
+export function archiveDownloads(track: Track): number {
+  return Math.max(0, track.popularity?.downloads || 0);
 }
 
 export const catalogStats = {

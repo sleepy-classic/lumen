@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
+import { ThemePicker } from '../components/ThemePicker';
 import { useT } from '../lib/i18n';
 import * as store from '../lib/store';
-import { getDesignArea } from '../lib/design';
-import { mountThemePanel, type ThemePanelView } from '../features/design/theme-panel.ts';
 import { storageInfo, syncStorageSupported, type StorageInfo } from '../lib/offline';
 import { clearOffline } from '../lib/actions';
 import { Link } from '../components/Link';
@@ -62,7 +61,6 @@ export function Settings() {
   const { t, lang } = useT();
   const audio = usePlayer((s) => s);
   const pinnedCount = store.useStore((s) => s.pinned.length);
-  const themeRef = useRef<HTMLDivElement>(null);
   const [storage, setStorage] = useState<StorageInfo | null>(null);
   const [clearing, setClearing] = useState(false);
   const [ready, setReady] = useState(false);
@@ -77,29 +75,21 @@ export function Settings() {
     };
   }, [pinnedCount]);
 
-  /* Paint the header first, then mount the heavy panel and cards on the next task. */
+  /* Paint the header first, then mount the heavier cards on the next task. */
   useEffect(() => {
     const id = window.setTimeout(() => setReady(true), 0);
     return () => window.clearTimeout(id);
   }, []);
 
-  /* Theme, accent, text size, motion, haptics and language come from the design area. */
-  useEffect(() => {
-    if (!ready) return;
-    const el = themeRef.current;
-    if (!el) return;
-    const view: ThemePanelView = mountThemePanel(el, getDesignArea());
-    return () => view.destroy();
-  }, [ready]);
-
   return (
     <div className="page page-settings">
-      <header className="page-head">
+      <header className="page-head page-head-settings">
+        <span className="eyebrow">{t('settingsAppearanceNew')}</span>
         <h1 className="page-title">{t('settingsTitle')}</h1>
         <p className="page-sub">{t('settingsSub')}</p>
       </header>
 
-      <div ref={themeRef} className="settings-theme-mount" />
+      <ThemePicker />
 
       {ready && (
         <>

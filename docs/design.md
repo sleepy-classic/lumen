@@ -1,15 +1,40 @@
-# Lumen — Design and widgets area
+# Lumen — Prism design system and design module
 
-This area owns the look of Lumen: twelve glass widgets, a reorderable home
-screen, the theme system with its contrast gate, and canvas share cards.
-Everything lives in `src/features/design/` (code) and `tests/design/` (tests,
-screenshots, exported cards). `src/features/design/standalone.html` is a
-working demo page that acts as a tiny shell.
+Lumen's shipped interface is **Prism**: ink-black liquid glass, vivid coral
+accents, asymmetric squircle panels, editorial display headings and a living
+WebGL glass background. It was rebuilt from scratch — there is no legacy flat
+sheet left in the app.
 
-The module is framework-free DOM + TypeScript with **zero runtime
-dependencies**, no external fonts, no images, no trackers and no network calls.
-It was built without access to the core shell, so this file is the contract:
-what the shell mounts, what it listens to, and what it must do in return.
+## Shipped Prism system (app)
+
+| Part | Where | What it does |
+| --- | --- | --- |
+| Tokens and palettes | `src/features/design/themes.ts`, `contrast.ts` | Five themes (Solar default, Tide, Bloom, Grove, Iris) × dark/light, 33 `--lu-*` tokens each, custom accent sanitisation and the 4.5:1 contrast gate. |
+| Token bridge | `src/styles/app.css` | Maps `--bg-0`, `--ink`, `--accent`, `--focus`, `--lm-player-*` onto the single `--lu-*` set. No hardcoded theme colours in shell CSS. |
+| Material | `src/styles/app.css`, `src/styles/community.css`, `src/styles/extras.css` | Five glass depth levels (`glass` 1–5): layered `backdrop-filter` blur + saturation, diagonal sheen, refraction edge, rim light, inner shadow and soft drop shadow; themed for light mode. Radii use a large three-corner squircle plus one tight corner. |
+| Type | `src/styles/app.css`, `index.html` | `--font-display`: New York / ui-serif / Georgia for headings; `--font-body`: system UI stack. No external fonts, no `@font-face`. |
+| Motion | `src/styles/app.css` | Spring presses, page-transition rise, song-change snap and art pop, sheet slides, thumb-following scrubbing. All animation is disabled for reduced motion and `data-motion='off'`. |
+| Identity | `src/components/Icon.tsx` (`Logo`), `scripts/build-icons.mjs`, `public/icons/*`, `index.html` | Drawn Prism mark: orbit ring, prism capsule, dark aperture, warm core. Generated SVG + PNG favicon, 192/512/maskable/Apple icons and a matching pre-paint splash. |
+| Live background | `src/components/Background.tsx` | One WebGL canvas, one loop: SDF glass capsule, orb and lens with refraction, dispersion (high tier), environment reflections, Fresnel rim, speculars, caustics, volume beams, dust, grain and vignette; audio energy, theme + artwork palette blending, scroll and device-tilt parallax, hidden-tab pause, quality drop, reduced-motion still frame, never the LCP element, 2D fallback. |
+| Home | `src/pages/Home.tsx` | Greeting, featured Viral now card, Viral now rail, Viral chart (real Archive popularity plus local plays, one row per album), mixes, fresh albums, recently played. |
+| Settings picker | `src/components/ThemePicker.tsx` | Mode, five theme cards with contrast badges, custom accent with live gate, text size, motion, haptics, language and the contrast report (`data-testid="theme-picker"`). |
+| Other screens | `src/features/discover/styles.ts`, `src/features/lyrics/lyrics.css`, `src/features/player/player.css`, `src/features/account/ui/account.css`, `src/features/social/ui/social.css`, `src/styles/community.css`, `src/styles/extras.css` | Discover search/browse, lyrics, player defaults, account/social, stats, following and downloads restyled onto Prism tokens and radii; `--lm-*` maps onto `--lu-*`. |
+| Share studio | `src/features/design/share-studio.ts`, `share.ts` | Recap and lyric PNG cards, still used by `/recap`. |
+
+First load ships one CSS file (`src/styles/app.css`) plus the player engine CSS;
+the old `features/design/styles/*.css` files are no longer imported by the app.
+
+---
+
+## Legacy design module demo (kept for tests only)
+
+The rest of this file documents the framework-free design module: twelve glass
+widgets, a reorderable demo home, the old theme panel, canvas share cards and
+`standalone.html`. The app no longer mounts the demo home, widgets or old theme
+panel — React pages (`Home.tsx`, `ThemePicker.tsx`) replace them. The module
+code and tests remain for the contrast gate, theme tokens, share studio and the
+standalone demo fixture. It has zero runtime dependencies, no external fonts,
+no images, no trackers and no network calls.
 
 ---
 

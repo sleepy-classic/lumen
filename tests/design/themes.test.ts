@@ -102,11 +102,11 @@ test('custom accent drives accent, aura and keeps the contrast gate green', () =
   assert.equal(resolveTheme({ themeId: 'tide', mode: 'dark', customAccent: '#ABC' }).accent, '#aabbcc');
   const plain = resolveTheme({ themeId: 'tide', mode: 'dark', customAccent: null });
   assert.equal(plain.accentSource, 'theme');
-  assert.equal(plain.accent, '#3fd6c9');
+  assert.equal(plain.accent, '#32e0c4');
   // Garbage falls back to the theme accent instead of breaking.
   assert.equal(normalizeHex('nope'), null);
   const fallback = resolveTheme({ themeId: 'tide', mode: 'dark', customAccent: 'nope' });
-  assert.equal(fallback.accent, '#3fd6c9');
+  assert.equal(fallback.accent, '#32e0c4');
 });
 
 test('unknown theme ids fall back to the first theme', () => {
@@ -118,9 +118,9 @@ test('unknown theme ids fall back to the first theme', () => {
 test('swatchColors previews a theme in the requested mode', () => {
   const dark = swatchColors('grove', 'dark');
   const light = swatchColors('grove', 'light');
-  assert.equal(dark.bg, '#07100a');
-  assert.equal(light.bg, '#eef4ea');
-  assert.equal(dark.accent, '#8fe06a');
+  assert.equal(dark.bg, '#06100b');
+  assert.equal(light.bg, '#ecf4e9');
+  assert.equal(dark.accent, '#9fe870');
   assert.notDeepEqual(dark.aura, light.aura);
   const custom = swatchColors('grove', 'dark', '#e0457a');
   assert.equal(custom.accent, '#e0457a');

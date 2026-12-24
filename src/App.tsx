@@ -9,7 +9,6 @@ import { translate } from './lib/i18n';
 import { showToast } from './lib/ui';
 import { player } from './lib/player';
 import { setLibraryLocale } from './lib/library';
-import { installDesignEvents } from './lib/design-events';
 import { Home } from './pages/Home';
 import { Settings } from './pages/Settings';
 
@@ -86,8 +85,6 @@ export function App() {
     player.setLocale(settings.lang);
     void setLibraryLocale(settings.lang);
   }, [settings.lang]);
-
-  useEffect(() => installDesignEvents(), []);
 
   useEffect(() => {
     document.documentElement.lang = settings.lang;

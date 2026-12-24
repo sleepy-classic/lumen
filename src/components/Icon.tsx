@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useId, type CSSProperties, type ReactNode } from 'react';
 
 /* Every glyph in Lumen is drawn here as SVG paths. No icon font, no emoji. */
 
@@ -299,21 +299,36 @@ export function Icon({
   );
 }
 
-/** The Lumen mark: a glass lens with a lit core. Drawn, never a bitmap. */
+/** The Lumen Prism mark: a tilted iridescent glass capsule with a dark lens
+    aperture and a lit core. Matches the PWA icon and splash, drawn in SVG. */
 export function Logo({ size = 30 }: { size?: number }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const prismId = `llp${uid}`;
+  const coreId = `llc${uid}`;
   return (
-    <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true" focusable="false" className="logo">
+    <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true" focusable="false" className="logo logo-prism">
       <defs>
-        <radialGradient id="lg-core" cx="36%" cy="32%" r="72%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.98" />
-          <stop offset="38%" stopColor="var(--art-1)" stopOpacity="0.95" />
-          <stop offset="100%" stopColor="var(--art-2)" stopOpacity="0.9" />
+        <linearGradient id={prismId} gradientUnits="userSpaceOnUse" x1="10" y1="4" x2="31" y2="36">
+          <stop offset="0%" stopColor="#ffe6b0" />
+          <stop offset="22%" stopColor="#ff6b3d" />
+          <stop offset="48%" stopColor="#ff4f8f" />
+          <stop offset="72%" stopColor="#8a6bff" />
+          <stop offset="100%" stopColor="#68c8ff" />
+        </linearGradient>
+        <radialGradient id={coreId} cx="36%" cy="30%" r="76%">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="42%" stopColor="#ffd166" />
+          <stop offset="100%" stopColor="#ff6b3d" />
         </radialGradient>
       </defs>
-      <circle cx="20" cy="20" r="15.5" fill="url(#lg-core)" />
-      <ellipse cx="20" cy="20" rx="18.2" ry="6.4" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.3" transform="rotate(-28 20 20)" />
-      <circle cx="14.6" cy="14" r="2.6" fill="#ffffff" fillOpacity="0.75" />
-      <circle cx="20" cy="20" r="17.4" fill="none" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" />
+      <ellipse cx="20" cy="20.5" rx="18.2" ry="7.4" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1" transform="rotate(-38 20 20.5)" />
+      <g transform="rotate(-38 20 20)">
+        <rect x="13.2" y="4.4" width="13.6" height="31.2" rx="6.8" fill={`url(#${prismId})`} stroke="rgba(255,255,255,.6)" strokeWidth="0.9" />
+        <rect x="15.8" y="7.8" width="2.6" height="8.4" rx="1.3" fill="#fff" fillOpacity="0.55" />
+      </g>
+      <circle cx="20" cy="20" r="6.9" fill="#0a0c15" stroke="#fff" strokeOpacity="0.82" strokeWidth="1.25" />
+      <path d="M16.6 17.7A4.7 4.7 0 0 1 21 15.5" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="1" strokeLinecap="round" />
+      <circle cx="20" cy="20" r="2.7" fill={`url(#${coreId})`} />
     </svg>
   );
 }
