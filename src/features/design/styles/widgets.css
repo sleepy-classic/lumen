@@ -1,0 +1,1091 @@
+/* ==========================================================================
+   Lumen design area — widgets.css
+   Twelve glass widgets on a container-query grid.
+
+   `.lu-widgets-root` is the query container (widgetboard):
+     < 36rem   1 column
+     36–44rem  2 columns
+     44–70rem  6 columns
+     >= 70rem  12 columns (five tidy row bands)
+   Each `.lu-widget` is its own container (widget), so a card adjusts its
+   inner layout to its own width, not the viewport.
+   ========================================================================== */
+
+.lu-widgets-root {
+  container-type: inline-size;
+  container-name: widgetboard;
+  min-width: 0;
+}
+
+.lu-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lu-gap);
+  align-items: stretch;
+}
+
+.lu-widget {
+  container-type: inline-size;
+  container-name: widget;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: var(--lu-pad);
+  border-radius: var(--lu-r-widget);
+}
+
+@container widgetboard (min-width: 36rem) {
+  .lu-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lu-widget[data-widget='now-playing'],
+  .lu-widget[data-widget='new-releases'],
+  .lu-widget[data-widget='mood-buttons'],
+  .lu-widget[data-widget='shuffle-all'] {
+    grid-column: span 2;
+  }
+}
+
+@container widgetboard (min-width: 44rem) {
+  .lu-board {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .lu-widget[data-widget='now-playing'],
+  .lu-widget[data-widget='new-releases'],
+  .lu-widget[data-widget='mood-buttons'],
+  .lu-widget[data-widget='shuffle-all'] {
+    grid-column: span 6;
+    grid-row: auto;
+  }
+  .lu-widget[data-widget='lock-screen'],
+  .lu-widget[data-widget='favourite-playlist'],
+  .lu-widget[data-widget='listening-time'],
+  .lu-widget[data-widget='recently-played'],
+  .lu-widget[data-widget='song-of-the-day'],
+  .lu-widget[data-widget='daily-mix'],
+  .lu-widget[data-widget='top-artist'],
+  .lu-widget[data-widget='sleep-timer'] {
+    grid-column: span 3;
+    grid-row: auto;
+  }
+}
+
+@container widgetboard (min-width: 70rem) {
+  .lu-board {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .lu-widget[data-widget='now-playing'] {
+    grid-column: span 6;
+    grid-row: span 2;
+  }
+  .lu-widget[data-widget='lock-screen'] {
+    grid-column: span 3;
+    grid-row: span 2;
+  }
+  .lu-widget[data-widget='favourite-playlist'],
+  .lu-widget[data-widget='listening-time'] {
+    grid-column: span 3;
+    grid-row: auto;
+  }
+  .lu-widget[data-widget='recently-played'],
+  .lu-widget[data-widget='song-of-the-day'],
+  .lu-widget[data-widget='daily-mix'],
+  .lu-widget[data-widget='top-artist'],
+  .lu-widget[data-widget='sleep-timer'],
+  .lu-widget[data-widget='shuffle-all'] {
+    grid-column: span 4;
+    grid-row: auto;
+  }
+  .lu-widget[data-widget='new-releases'],
+  .lu-widget[data-widget='mood-buttons'] {
+    grid-column: span 6;
+    grid-row: auto;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Shared widget furniture
+   -------------------------------------------------------------------------- */
+
+.lu-w__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 1.5rem;
+}
+
+.lu-w__title {
+  min-width: 0;
+  color: var(--lu-text-muted);
+  font-size: var(--lu-t-sm);
+  font-weight: 650;
+  letter-spacing: 0.005em;
+  line-height: 1.25;
+}
+
+.lu-w__aside {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--lu-text-muted);
+  font-size: var(--lu-t-sm);
+  font-weight: 550;
+  white-space: nowrap;
+  flex: none;
+}
+
+.lu-w__aside .lu-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.lu-w__aside--accent {
+  color: var(--lu-accent-text);
+}
+
+.lu-w__sub {
+  color: var(--lu-text-muted);
+  font-size: var(--lu-t-sm);
+  line-height: 1.4;
+}
+
+.lu-cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  border-radius: var(--lu-r-tile);
+  overflow: hidden;
+  background: var(--lu-surface-strong);
+  flex: none;
+}
+
+.lu-cover__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lu-cover--xs {
+  width: 2.5rem;
+  border-radius: 0.65rem;
+}
+
+.lu-cover--sm {
+  width: 2.75rem;
+  border-radius: 0.7rem;
+}
+
+.lu-cover--round {
+  border-radius: 50%;
+}
+
+.lu-mosaic {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.lu-mosaic__cell {
+  display: block;
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   1. Now playing
+   -------------------------------------------------------------------------- */
+
+.lu-now {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+  justify-content: center;
+  min-width: 0;
+}
+
+.lu-now__art {
+  position: relative;
+  width: min(100%, 15rem);
+  isolation: isolate;
+  flex: none;
+}
+
+.lu-now__art .lu-cover {
+  width: 100%;
+  border-radius: 1.2rem;
+  box-shadow: var(--lu-shadow-soft);
+}
+
+.lu-now__glow {
+  position: absolute;
+  inset: 14% 2% -10%;
+  z-index: -1;
+  border-radius: 40%;
+  background: radial-gradient(closest-side, var(--lu-aura-1), transparent 72%);
+  filter: blur(26px);
+  opacity: 0.6;
+}
+
+.lu-now__meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.lu-now__title {
+  font-size: var(--lu-t-2xl);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.lu-now__artist {
+  font-size: var(--lu-t-md);
+  font-weight: 550;
+  color: var(--lu-text-muted);
+  line-height: 1.35;
+}
+
+.lu-now__meta .lu-progress {
+  margin-top: 0.85rem;
+}
+
+.lu-now__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.65rem;
+  margin-left: -0.35rem;
+}
+
+@container widget (min-width: 27rem) {
+  .lu-now {
+    flex-direction: row;
+    align-items: center;
+    gap: 1.4rem;
+  }
+  .lu-now__art {
+    width: 12.25rem;
+  }
+  .lu-now__meta {
+    flex: 1 1 auto;
+  }
+}
+
+@container widget (min-width: 34rem) {
+  .lu-now__art {
+    width: 13.5rem;
+  }
+  .lu-now__title {
+    font-size: var(--lu-t-3xl);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Lock screen
+   -------------------------------------------------------------------------- */
+
+.lu-lock {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 21rem;
+  padding: 1rem 0.9rem 0.85rem;
+  border-radius: 1.4rem;
+  overflow: hidden;
+  text-align: center;
+  background:
+    radial-gradient(120% 70% at 18% 0%, color-mix(in srgb, var(--lu-aura-1) 42%, transparent), transparent 70%),
+    radial-gradient(100% 60% at 92% 100%, color-mix(in srgb, var(--lu-aura-2) 34%, transparent), transparent 72%),
+    linear-gradient(175deg, var(--lu-surface-strong), var(--lu-bg));
+  box-shadow:
+    inset 0 1px 0 var(--lu-edge-hi),
+    inset 0 0 0 1px var(--lu-edge-lo),
+    var(--lu-shadow-soft);
+}
+
+.lu-lock__top {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.05rem;
+}
+
+.lu-lock__time {
+  font-size: var(--lu-t-2xl);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.lu-lock__date {
+  font-size: var(--lu-t-xs);
+  color: var(--lu-text-muted);
+}
+
+.lu-lock__art {
+  width: min(68%, 9.5rem);
+  margin-top: 0.3rem;
+}
+
+.lu-lock__art .lu-cover {
+  width: 100%;
+  border-radius: 1.05rem;
+  box-shadow: 0 18px 30px -16px rgb(0 0 0 / 0.62);
+  transition: filter var(--lu-dur-3) var(--lu-ease);
+}
+
+.lu-lock[data-playing='false'] .lu-lock__art .lu-cover {
+  filter: saturate(0.72) brightness(0.88);
+}
+
+.lu-lock__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.lu-lock__title {
+  max-width: 100%;
+  font-size: var(--lu-t-md);
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lu-lock__artist {
+  font-size: var(--lu-t-xs);
+  color: var(--lu-text-muted);
+}
+
+.lu-progress--lock {
+  height: 0.3rem;
+}
+
+.lu-lock__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 0.1rem;
+}
+
+.lu-lock__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: auto;
+  padding-top: 0.25rem;
+  color: var(--lu-text-muted);
+  font-size: var(--lu-t-2xs);
+  font-weight: 650;
+}
+
+.lu-lock__brand .lu-mark {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+/* --------------------------------------------------------------------------
+   3. Favourite playlist
+   -------------------------------------------------------------------------- */
+
+.lu-fav {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 1.05rem;
+  min-width: 0;
+}
+
+.lu-fav__stack {
+  position: relative;
+  width: 5.9rem;
+  height: 5.9rem;
+  flex: none;
+}
+
+.lu-fav__card {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.55rem;
+  width: 4.8rem;
+  height: 4.8rem;
+  border-radius: 0.95rem;
+  box-shadow: var(--lu-shadow-soft);
+}
+
+.lu-fav__card--3 {
+  transform: translate(-0.35rem, -0.4rem) rotate(-8deg) scale(0.9);
+  opacity: 0.9;
+}
+
+.lu-fav__card--2 {
+  transform: translate(0.45rem, -0.5rem) rotate(7deg) scale(0.94);
+  opacity: 0.95;
+}
+
+.lu-fav__meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+}
+
+.lu-fav__name {
+  font-size: var(--lu-t-lg);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.lu-fav .lu-meta-line {
+  font-size: var(--lu-t-xs);
+  color: var(--lu-text-muted);
+}
+
+.lu-fav .lu-btn {
+  margin-top: 0.25rem;
+}
+
+/* --------------------------------------------------------------------------
+   4. Daily mix
+   -------------------------------------------------------------------------- */
+
+.lu-mix {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.lu-mix__art {
+  width: 6.6rem;
+  flex: none;
+}
+
+.lu-mix__art .lu-cover {
+  width: 100%;
+  border-radius: 1rem;
+  box-shadow: var(--lu-shadow-soft);
+}
+
+.lu-mix__meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+}
+
+.lu-mix__name {
+  font-size: var(--lu-t-xl);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+@container widget (max-width: 18.5rem) {
+  .lu-mix {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+  .lu-mix__art {
+    width: 5.5rem;
+  }
+}
+
+@container widget (min-width: 29rem) {
+  .lu-mix__art {
+    width: 7.75rem;
+  }
+  .lu-mix__name {
+    font-size: var(--lu-t-2xl);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. Song of the day
+   -------------------------------------------------------------------------- */
+
+.lu-sotd__quote {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.lu-sotd__quote p {
+  font-family: var(--lu-font-serif);
+  font-size: var(--lu-t-xl);
+  font-weight: 500;
+  line-height: 1.24;
+  letter-spacing: -0.012em;
+  color: var(--lu-text);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+@container widget (min-width: 25rem) {
+  .lu-sotd__quote p {
+    font-size: var(--lu-t-2xl);
+  }
+}
+
+.lu-sotd__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.35rem;
+}
+
+.lu-sotd__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.lu-sotd__text .lu-row__title {
+  font-size: var(--lu-t-md);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.lu-sotd__text .lu-row__sub {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.5rem;
+  color: var(--lu-text-muted);
+  font-size: var(--lu-t-xs);
+}
+
+/* --------------------------------------------------------------------------
+   6. Listening time today
+   -------------------------------------------------------------------------- */
+
+.lu-listen {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lu-listen__value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  line-height: 1;
+}
+
+.lu-listen__num {
+  font-size: var(--lu-t-4xl);
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.lu-listen__unit {
+  font-size: var(--lu-t-lg);
+  font-weight: 550;
+  color: var(--lu-text-muted);
+}
+
+.lu-listen__goal {
+  margin: 0.3rem 0 0.6rem;
+  font-size: var(--lu-t-xs);
+  color: var(--lu-text-muted);
+}
+
+.lu-bars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.28rem;
+  height: 3.75rem;
+  margin-top: 0.95rem;
+}
+
+.lu-bars__bar {
+  display: block;
+  height: var(--h, 20%);
+  min-height: 3px;
+  border-radius: var(--lu-r-pill);
+  background: color-mix(in srgb, var(--lu-accent) 48%, transparent);
+}
+
+.lu-bars__bar.is-peak {
+  background: linear-gradient(180deg, var(--lu-accent), var(--lu-accent-2));
+}
+
+.lu-bars__bar[data-zero='true'] {
+  background: var(--lu-track);
+}
+
+.lu-bars__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+  color: var(--lu-text-muted);
+  font-size: var(--lu-t-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+@container widget (min-width: 27rem) {
+  .lu-listen__num {
+    font-size: var(--lu-t-5xl);
+  }
+  .lu-bars {
+    height: 5rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. Top artist of the week
+   -------------------------------------------------------------------------- */
+
+.lu-artist {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.lu-artist__art {
+  width: 5.1rem;
+  height: 5.1rem;
+  box-shadow: var(--lu-shadow-soft);
+}
+
+.lu-artist__meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+}
+
+.lu-artist__name {
+  font-size: var(--lu-t-xl);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+@container widget (max-width: 17.5rem) {
+  .lu-artist {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.8rem;
+  }
+}
+
+@container widget (min-width: 29rem) {
+  .lu-artist__art {
+    width: 6.5rem;
+    height: 6.5rem;
+  }
+  .lu-artist__name {
+    font-size: var(--lu-t-2xl);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. New releases
+   -------------------------------------------------------------------------- */
+
+.lu-rel-rail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  flex: 1 1 auto;
+  align-content: start;
+  min-width: 0;
+}
+
+.lu-rel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+}
+
+.lu-rel__art {
+  width: 100%;
+  border-radius: 1rem;
+  box-shadow: var(--lu-shadow-soft);
+}
+
+.lu-rel__play {
+  position: absolute;
+  right: 0.45rem;
+  bottom: 0.45rem;
+}
+
+.lu-rel__title {
+  margin-top: 0.4rem;
+  font-size: var(--lu-t-sm);
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lu-rel__artist {
+  font-size: var(--lu-t-xs);
+  color: var(--lu-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lu-rel .lu-tag {
+  align-self: flex-start;
+  margin-top: 0.25rem;
+}
+
+@container widget (max-width: 25rem) {
+  .lu-rel-rail {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(8.5rem, 10rem);
+    grid-template-columns: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 0.45rem;
+    scroll-snap-type: x proximity;
+  }
+  .lu-rel {
+    scroll-snap-align: start;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   9. Mood buttons
+   -------------------------------------------------------------------------- */
+
+.lu-mood__status {
+  margin-top: -0.25rem;
+}
+
+.lu-moods {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  flex: 1 1 auto;
+  align-content: start;
+}
+
+.lu-mood {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  min-height: 4.6rem;
+  padding: 0.65rem 0.4rem;
+  border: 0;
+  border-radius: 1.1rem;
+  background: var(--lu-chip);
+  color: var(--lu-text);
+  box-shadow: inset 0 0 0 1px var(--lu-border);
+  font-size: var(--lu-t-sm);
+  font-weight: 650;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+}
+
+.lu-mood .lu-icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--lu-accent-text);
+}
+
+.lu-mood:hover {
+  background: var(--lu-chip-hover);
+  transform: translateY(-1px);
+}
+
+.lu-mood:active {
+  transform: scale(0.96);
+}
+
+.lu-mood[aria-pressed='true'] {
+  background: var(--lu-accent);
+  color: var(--lu-on-accent);
+  box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--lu-accent) 60%, #000);
+}
+
+.lu-mood[aria-pressed='true'] .lu-icon {
+  color: var(--lu-on-accent);
+}
+
+@container widget (max-width: 24rem) {
+  .lu-moods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lu-mood {
+    flex-direction: row;
+    min-height: 3rem;
+    gap: 0.5rem;
+    padding: 0.5rem 0.7rem;
+  }
+}
+
+@container widget (min-width: 32rem) {
+  .lu-mood {
+    min-height: 5.4rem;
+    font-size: var(--lu-t-md);
+  }
+  .lu-mood .lu-icon {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   10. Sleep timer
+   -------------------------------------------------------------------------- */
+
+.lu-sleep {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.lu-sleep .lu-seg {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  border-radius: 1rem;
+}
+
+.lu-sleep .lu-seg__btn {
+  padding: 0.4rem 0.25rem;
+  border-radius: 0.7rem;
+  font-size: var(--lu-t-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.lu-sleep__status {
+  min-height: 1.25em;
+  color: var(--lu-text-muted);
+  font-size: var(--lu-t-sm);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.lu-sleep[data-state='running'] .lu-sleep__status {
+  color: var(--lu-text);
+  font-weight: 600;
+}
+
+.lu-sleep__actions {
+  margin-top: auto;
+  display: flex;
+  padding-top: 0.15rem;
+}
+
+.lu-sleep__actions .lu-btn {
+  flex: 1 1 auto;
+}
+
+/* --------------------------------------------------------------------------
+   11. Shuffle all
+   -------------------------------------------------------------------------- */
+
+.lu-shuffle {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.lu-shuffle__btn {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  padding: 0.8rem 0.9rem;
+  border: 0;
+  border-radius: 1.15rem;
+  background: var(--lu-chip);
+  color: var(--lu-text);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--lu-border);
+}
+
+.lu-shuffle__btn:hover {
+  background: var(--lu-chip-hover);
+}
+
+.lu-shuffle__btn:active {
+  transform: scale(0.985);
+}
+
+.lu-shuffle__glyph {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--lu-r-pill);
+  background: var(--lu-accent);
+  color: var(--lu-on-accent);
+  flex: none;
+}
+
+.lu-shuffle__glyph .lu-icon {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+.lu-shuffle__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.lu-shuffle__label {
+  font-size: var(--lu-t-lg);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+.lu-shuffle__meta {
+  font-size: var(--lu-t-xs);
+  color: var(--lu-text-muted);
+}
+
+.lu-shuffle__state {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: var(--lu-r-pill);
+  background: var(--lu-chip);
+  color: var(--lu-text);
+  flex: none;
+}
+
+.lu-shuffle__state .lu-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.lu-shuffle__btn[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--lu-accent);
+}
+
+.lu-shuffle__btn[aria-pressed='true'] .lu-shuffle__state {
+  background: var(--lu-accent);
+  color: var(--lu-on-accent);
+}
+
+.lu-shuffle__btn[aria-pressed='true'] .lu-shuffle__state .lu-icon {
+  stroke-width: 2.4;
+}
+
+/* --------------------------------------------------------------------------
+   12. Recently played
+   -------------------------------------------------------------------------- */
+
+.lu-list {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.lu-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 0.28rem 0;
+}
+
+.lu-row__meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+}
+
+.lu-row__meta .lu-row__title,
+.lu-row__meta .lu-row__sub {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lu-row__title {
+  font-size: var(--lu-t-md);
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  line-height: 1.3;
+}
+
+.lu-row__sub {
+  font-size: var(--lu-t-xs);
+  color: var(--lu-text-muted);
+  line-height: 1.35;
+}
+
+.lu-row__side {
+  flex: none;
+  font-size: var(--lu-t-xs);
+  color: var(--lu-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@container widget (min-width: 29rem) {
+  .lu-row {
+    padding: 0.4rem 0;
+  }
+}
+
+/* Widget-level contrast safety for tiny text on tinted chips is covered by the
+   theme gate; hover lift on cover art is limited to devices with hover. */
+@media (hover: hover) and (pointer: fine) {
+  .lu-rel:hover .lu-cover,
+  .lu-mix:hover .lu-cover {
+    transform: translateY(-2px);
+    transition: transform var(--lu-dur-2) var(--lu-ease);
+  }
+}

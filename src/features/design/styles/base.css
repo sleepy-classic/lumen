@@ -1,0 +1,784 @@
+/* ==========================================================================
+   Lumen design area — base.css
+   Tokens, scoped reset, glass material, controls, focus, motion.
+
+   Colour tokens (--lu-bg, --lu-text, --lu-accent, --lu-glass-* …) are written
+   on <html> (or a custom root) by createDesignArea(). The :root block below
+   is the first-paint fallback (Solar, dark) and can be overridden by the core
+   shell's own token sheet because every name is prefixed --lu-.
+   ========================================================================== */
+
+:root {
+  --lu-bg: #0e0b09;
+  --lu-surface: #1b1613;
+  --lu-surface-strong: #241d18;
+  --lu-text: #fbf4ea;
+  --lu-text-muted: #c9bbac;
+  --lu-accent: #ffb25c;
+  --lu-accent-2: #ff7e5f;
+  --lu-accent-3: #ffe2a8;
+  --lu-on-accent: #0a0a0f;
+  --lu-accent-text: #ffb25c;
+  --lu-aura-1: #ff9a3d;
+  --lu-aura-2: #e0457b;
+  --lu-aura-3: #ffd27a;
+  --lu-aura-4: #5b3fd6;
+  --lu-border: rgba(255, 255, 255, 0.11);
+  --lu-glass-hi: rgba(57, 52, 50, 0.66);
+  --lu-glass-lo: rgba(26, 21, 18, 0.5);
+  --lu-glass-inset: rgba(255, 255, 255, 0.06);
+  --lu-glass-inset-strong: rgba(255, 255, 255, 0.1);
+  --lu-edge-hi: rgba(255, 255, 255, 0.24);
+  --lu-edge-lo: rgba(255, 255, 255, 0.07);
+  --lu-edge-shade: rgba(0, 0, 0, 0.28);
+  --lu-sheen: rgba(255, 154, 61, 0.22);
+  --lu-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.74), 0 8px 22px -12px rgba(0, 0, 0, 0.46);
+  --lu-shadow-soft: 0 16px 34px -20px rgba(0, 0, 0, 0.62), 0 4px 12px -8px rgba(0, 0, 0, 0.4);
+  --lu-focus: #ffb25c;
+  --lu-selection: rgba(255, 178, 92, 0.4);
+  --lu-scrim: rgba(5, 6, 12, 0.58);
+  --lu-track: rgba(255, 255, 255, 0.14);
+  --lu-chip: rgba(255, 255, 255, 0.08);
+  --lu-chip-hover: rgba(255, 255, 255, 0.14);
+  --lu-danger: #ff9b9b;
+  --lu-success: #9be9a8;
+}
+
+/* --------------------------------------------------------------------------
+   Static tokens. Everything text-sized multiplies by --lu-font-scale so the
+   text-size setting scales type inside the module without touching the page.
+   -------------------------------------------------------------------------- */
+
+.lu-app {
+  --lu-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI Variable Display", "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --lu-font-serif: ui-serif, "New York", "Iowan Old Style", "Palatino Linotype", Palatino,
+    "Book Antiqua", Georgia, serif;
+
+  --lu-t-2xs: calc(0.6875rem * var(--lu-font-scale, 1));
+  --lu-t-xs: calc(0.75rem * var(--lu-font-scale, 1));
+  --lu-t-sm: calc(0.8125rem * var(--lu-font-scale, 1));
+  --lu-t-md: calc(0.9375rem * var(--lu-font-scale, 1));
+  --lu-t-lg: calc(1.0625rem * var(--lu-font-scale, 1));
+  --lu-t-xl: calc(1.25rem * var(--lu-font-scale, 1));
+  --lu-t-2xl: calc(1.5rem * var(--lu-font-scale, 1));
+  --lu-t-3xl: calc(1.875rem * var(--lu-font-scale, 1));
+  --lu-t-4xl: calc(2.25rem * var(--lu-font-scale, 1));
+  --lu-t-5xl: calc(2.75rem * var(--lu-font-scale, 1));
+  --lu-t-6xl: calc(3.25rem * var(--lu-font-scale, 1));
+
+  --lu-r-panel: 26px;
+  --lu-r-widget: 22px;
+  --lu-r-tile: 14px;
+  --lu-r-sm: 10px;
+  --lu-r-pill: 999px;
+  --lu-gap: 1.125rem;
+  --lu-pad: 1.25rem;
+
+  --lu-ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+  --lu-ease-spring: cubic-bezier(0.22, 0.9, 0.24, 1);
+  --lu-dur-1: 120ms;
+  --lu-dur-2: 200ms;
+  --lu-dur-3: 320ms;
+  --lu-dur-theme: 480ms;
+
+  color: var(--lu-text);
+  font-family: var(--lu-font-sans);
+  font-size: var(--lu-t-md);
+  line-height: 1.45;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  caret-color: var(--lu-accent-text);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--lu-text-muted) 55%, transparent) transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   Scoped reset
+   -------------------------------------------------------------------------- */
+
+.lu-app *,
+.lu-app *::before,
+.lu-app *::after {
+  box-sizing: border-box;
+}
+
+.lu-app :where(h1, h2, h3, h4, p, ul, ol, li, figure, blockquote, fieldset) {
+  margin: 0;
+  padding: 0;
+}
+
+.lu-app :where(ul, ol) {
+  list-style: none;
+}
+
+.lu-app :where(button, input) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+.lu-app :where(button) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.lu-app :where(a) {
+  color: var(--lu-accent-text);
+}
+
+.lu-app [hidden] {
+  display: none !important;
+}
+
+.lu-app ::selection {
+  background: var(--lu-selection);
+  color: var(--lu-text);
+}
+
+.lu-app ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.lu-app ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.lu-app ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--lu-text-muted) 45%, transparent);
+  border-radius: 999px;
+}
+
+/* Focus: a clear ring on keyboard focus, nothing extra on pointer press. */
+.lu-app :focus-visible {
+  outline: 2px solid var(--lu-focus);
+  outline-offset: 2px;
+}
+
+.lu-app :focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* --------------------------------------------------------------------------
+   Utilities
+   -------------------------------------------------------------------------- */
+
+.lu-sr,
+.lu-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.lu-clamp-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.lu-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.6rem;
+}
+
+/* Semantic hooks for card kinds and the colour field wrapper. */
+.lu-card--continue,
+.lu-card--mix,
+.lu-card--album {
+  min-width: 0;
+}
+
+.lu-color {
+  display: inline-flex;
+  align-items: center;
+}
+
+.lu-icon {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+.lu-mark {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+}
+
+/* --------------------------------------------------------------------------
+   Liquid glass: a translucent pane with a bright top edge, a soft sheen from
+   the top-left and one soft drop shadow. No border, no stacked blur inside.
+   -------------------------------------------------------------------------- */
+
+.lu-glass {
+  position: relative;
+  background:
+    radial-gradient(120% 95% at 0% 0%, var(--lu-sheen) 0%, transparent 54%),
+    linear-gradient(180deg, var(--lu-glass-hi) 0%, var(--lu-glass-lo) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(1.65);
+  backdrop-filter: blur(26px) saturate(1.65);
+  box-shadow:
+    inset 0 1px 0 0 var(--lu-edge-hi),
+    inset 0 0 0 1px var(--lu-edge-lo),
+    inset 0 -1px 0 0 var(--lu-edge-shade),
+    var(--lu-shadow);
+  border-radius: var(--lu-r-panel);
+}
+
+/* --------------------------------------------------------------------------
+   Controls
+   -------------------------------------------------------------------------- */
+
+.lu-btn,
+.lu-iconbtn,
+.lu-play,
+.lu-mood,
+.lu-choice,
+.lu-tab,
+.lu-seg__btn,
+.lu-size,
+.lu-theme-opt,
+.lu-handle,
+.lu-textbtn,
+.lu-shuffle__btn,
+.lu-switch {
+  transition:
+    transform var(--lu-dur-1) var(--lu-ease),
+    background-color var(--lu-dur-2) var(--lu-ease),
+    color var(--lu-dur-2) var(--lu-ease),
+    box-shadow var(--lu-dur-2) var(--lu-ease),
+    opacity var(--lu-dur-2) var(--lu-ease);
+}
+
+.lu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 1.05rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: var(--lu-chip);
+  color: var(--lu-text);
+  font-size: var(--lu-t-sm);
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  line-height: 1.1;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.lu-btn .lu-icon {
+  width: 1.05em;
+  height: 1.05em;
+}
+
+.lu-btn:hover:not(:disabled) {
+  background: var(--lu-chip-hover);
+}
+
+.lu-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.lu-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.lu-btn--accent {
+  background: var(--lu-accent);
+  color: var(--lu-on-accent);
+  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--lu-accent) 55%, #000);
+}
+
+.lu-btn--accent:hover:not(:disabled) {
+  background: var(--lu-accent);
+  box-shadow: 0 14px 26px -12px color-mix(in srgb, var(--lu-accent) 65%, #000);
+  transform: translateY(-1px);
+}
+
+.lu-btn--accent:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* Soft glass button: sits on glass panels without competing with the accent. */
+.lu-btn--soft {
+  background: color-mix(in srgb, var(--lu-surface-strong) 54%, transparent);
+  box-shadow: inset 0 1px 0 var(--lu-edge-hi), inset 0 0 0 1px var(--lu-edge-lo);
+}
+
+.lu-btn--soft:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--lu-surface-strong) 80%, transparent);
+}
+
+.lu-btn--ghost {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--lu-border);
+}
+
+.lu-btn--lg {
+  min-height: 3rem;
+  padding: 0.75rem 1.4rem;
+  border-radius: 1rem;
+  font-size: var(--lu-t-md);
+}
+
+.lu-btn--sm {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 0.75rem;
+  font-size: var(--lu-t-xs);
+}
+
+.lu-iconbtn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lu-r-pill);
+  background: transparent;
+  color: var(--lu-text);
+  cursor: pointer;
+  flex: none;
+}
+
+.lu-iconbtn .lu-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.lu-iconbtn--ghost:hover {
+  background: var(--lu-chip);
+}
+
+.lu-iconbtn--soft {
+  background: var(--lu-chip);
+  box-shadow: inset 0 0 0 1px var(--lu-border);
+}
+
+.lu-iconbtn--soft:hover {
+  background: var(--lu-chip-hover);
+}
+
+.lu-iconbtn--soft:active {
+  transform: scale(0.93);
+}
+
+.lu-iconbtn--glass {
+  background: color-mix(in srgb, var(--lu-surface-strong) 60%, transparent);
+  box-shadow: inset 0 1px 0 var(--lu-edge-hi), inset 0 0 0 1px var(--lu-edge-lo);
+}
+
+.lu-iconbtn--glass:hover {
+  background: color-mix(in srgb, var(--lu-surface-strong) 82%, transparent);
+}
+
+.lu-iconbtn--glass:active {
+  transform: scale(0.93);
+}
+
+.lu-iconbtn--sm {
+  width: 2rem;
+  height: 2rem;
+}
+
+.lu-iconbtn--sm .lu-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.lu-play {
+  display: inline-grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lu-r-pill);
+  background: var(--lu-accent);
+  color: var(--lu-on-accent);
+  box-shadow: 0 14px 26px -14px color-mix(in srgb, var(--lu-accent) 55%, #000);
+  cursor: pointer;
+  flex: none;
+}
+
+.lu-play .lu-icon {
+  width: 46%;
+  height: 46%;
+}
+
+.lu-play:hover {
+  transform: scale(1.06);
+}
+
+.lu-play:active {
+  transform: scale(0.93);
+}
+
+.lu-play--md {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.lu-play--lg {
+  width: 4.25rem;
+  height: 4.25rem;
+}
+
+.lu-play--sm {
+  width: 2rem;
+  height: 2rem;
+}
+
+.lu-play--sm:hover {
+  transform: scale(1.1);
+}
+
+.lu-play--glass {
+  background: color-mix(in srgb, var(--lu-surface-strong) 72%, transparent);
+  color: var(--lu-text);
+  box-shadow: inset 0 1px 0 var(--lu-edge-hi), inset 0 0 0 1px var(--lu-edge-lo), 0 10px 20px -12px rgb(0 0 0 / 0.55);
+}
+
+.lu-play--glass:hover {
+  background: color-mix(in srgb, var(--lu-surface-strong) 92%, transparent);
+}
+
+.lu-textbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.55rem;
+  border: 0;
+  border-radius: 0.65rem;
+  background: transparent;
+  color: var(--lu-text-muted);
+  font-size: var(--lu-t-sm);
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lu-textbtn .lu-icon {
+  width: 1em;
+  height: 1em;
+}
+
+.lu-textbtn:hover {
+  color: var(--lu-text);
+  background: var(--lu-chip);
+}
+
+.lu-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--lu-r-pill);
+  background: var(--lu-chip);
+  box-shadow: inset 0 0 0 1px var(--lu-border);
+  font-size: var(--lu-t-xs);
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--lu-text);
+}
+
+.lu-chip--static {
+  cursor: default;
+}
+
+.lu-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.58rem;
+  border-radius: var(--lu-r-pill);
+  background: var(--lu-accent);
+  color: var(--lu-on-accent);
+  font-size: var(--lu-t-2xs);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 8px 16px -10px color-mix(in srgb, var(--lu-accent) 55%, #000);
+}
+
+.lu-tag--soft {
+  background: var(--lu-chip);
+  color: var(--lu-text);
+  box-shadow: inset 0 0 0 1px var(--lu-border);
+}
+
+.lu-progress {
+  position: relative;
+  width: 100%;
+  height: 0.375rem;
+  border-radius: var(--lu-r-pill);
+  background: var(--lu-track);
+  overflow: hidden;
+}
+
+.lu-progress__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: block;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--lu-accent), var(--lu-accent-2));
+  transition: inline-size var(--lu-dur-3) var(--lu-ease);
+}
+
+/* Equaliser: four bars that breathe while audio plays. */
+.lu-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 1.1rem;
+  width: 1.2rem;
+  flex: none;
+}
+
+.lu-eq i {
+  display: block;
+  flex: 1 1 0;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--lu-accent-text);
+  transform-origin: 50% 100%;
+  animation: lu-eq 1s ease-in-out infinite alternate;
+}
+
+.lu-eq i:nth-child(1) { animation-delay: -0.55s; }
+.lu-eq i:nth-child(2) { animation-delay: -0.2s; animation-duration: 0.82s; }
+.lu-eq i:nth-child(3) { animation-delay: -0.7s; animation-duration: 1.18s; }
+.lu-eq i:nth-child(4) { animation-delay: -0.35s; animation-duration: 0.9s; }
+
+.lu-eq[data-playing='false'] i {
+  animation: none;
+  transform: scaleY(0.34);
+}
+
+@keyframes lu-eq {
+  from { transform: scaleY(0.28); }
+  to { transform: scaleY(1); }
+}
+
+/* Segmented control (mode, language, sleep length, timer options). */
+.lu-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  max-width: 100%;
+  border-radius: var(--lu-r-pill);
+  background: var(--lu-chip);
+  box-shadow: inset 0 0 0 1px var(--lu-border);
+}
+
+.lu-seg__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.95rem;
+  border: 0;
+  border-radius: var(--lu-r-pill);
+  background: transparent;
+  color: var(--lu-text-muted);
+  font-size: var(--lu-t-sm);
+  font-weight: 650;
+  line-height: 1.1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lu-seg__btn .lu-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.lu-seg__btn:hover:not(:disabled):not([aria-pressed='true']) {
+  color: var(--lu-text);
+  background: var(--lu-chip);
+}
+
+.lu-seg__btn[aria-pressed='true'],
+.lu-seg__btn.is-on {
+  background: var(--lu-accent);
+  color: var(--lu-on-accent);
+  box-shadow: 0 8px 16px -10px color-mix(in srgb, var(--lu-accent) 50%, #000);
+}
+
+.lu-seg__btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.lu-seg--wide {
+  display: flex;
+  width: 100%;
+}
+
+.lu-seg--wide .lu-seg__btn {
+  flex: 1 1 0;
+  min-height: 2.75rem;
+  font-size: var(--lu-t-md);
+}
+
+.lu-seg--sm {
+  padding: 3px;
+}
+
+.lu-seg--sm .lu-seg__btn {
+  min-height: 1.85rem;
+  padding: 0.2rem 0.65rem;
+  font-size: var(--lu-t-xs);
+}
+
+.lu-input {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.8rem;
+  border: 0;
+  border-radius: 0.8rem;
+  background: var(--lu-chip);
+  color: var(--lu-text);
+  box-shadow: inset 0 0 0 1px var(--lu-border);
+  font-size: var(--lu-t-md);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.lu-input::placeholder {
+  color: var(--lu-text-muted);
+  opacity: 0.9;
+}
+
+.lu-input[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 2px var(--lu-danger);
+}
+
+.lu-handle {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.7rem;
+  background: transparent;
+  color: var(--lu-text-muted);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  flex: none;
+}
+
+.lu-handle .lu-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.lu-handle:hover {
+  background: var(--lu-chip);
+  color: var(--lu-text);
+}
+
+.lu-handle:active {
+  cursor: grabbing;
+  background: var(--lu-chip-hover);
+}
+
+/* --------------------------------------------------------------------------
+   Motion: the view entrance is one authored moment; everything else reacts
+   to input. The device preference and the switch both turn motion off.
+   -------------------------------------------------------------------------- */
+
+@keyframes lu-view-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lu-soft-pulse {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+[data-motion='off'] .lu-app *,
+[data-motion='off'] .lu-app *::before,
+[data-motion='off'] .lu-app *::after,
+.lu-app[data-motion='off'] *,
+.lu-app[data-motion='off'] *::before,
+.lu-app[data-motion='off'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lu-app *,
+  .lu-app *::before,
+  .lu-app *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-motion='off'] .lu-live-bg,
+  .lu-live-bg {
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lu-glass {
+    background: var(--lu-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .lu-glass {
+    background: var(--lu-surface-strong);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: inset 0 0 0 2px var(--lu-text), var(--lu-shadow);
+  }
+
+  .lu-btn--ghost,
+  .lu-seg,
+  .lu-chip,
+  .lu-tag--soft,
+  .lu-iconbtn--soft {
+    box-shadow: inset 0 0 0 1.5px var(--lu-text-muted);
+  }
+}

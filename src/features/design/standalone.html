@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-theme="solar" data-mode="dark" data-motion="smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- No trackers, no external fonts, no network calls: everything is served from this folder. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <meta name="theme-color" content="#0e0b09">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lumen design area: glass widgets, a theme picker with contrast checks, and canvas share cards.">
+  <title>Lumen — Design, widgets and share cards</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles/widgets.css">
+  <link rel="stylesheet" href="./styles/screens.css">
+  <script src="./dist/standalone.js" defer></script>
+</head>
+<body class="lu-app" data-lumen-standalone>
+  <a class="lu-skip" href="#lu-main" translate="no">Skip to content</a>
+  <canvas id="lu-live-bg" class="lu-live-bg" aria-hidden="true"></canvas>
+  <div class="lu-stage">
+    <header class="lu-topbar lu-glass" id="lu-topbar"></header>
+    <main class="lu-main" id="lu-main" tabindex="-1">
+      <section class="lu-view" id="panel-home" role="tabpanel" aria-labelledby="tab-home" tabindex="0"></section>
+      <section class="lu-view" id="panel-widgets" role="tabpanel" aria-labelledby="tab-widgets" tabindex="0" hidden>
+        <div data-viewhead="widgets"></div>
+        <div id="lu-widgets-mount"></div>
+      </section>
+      <section class="lu-view" id="panel-theme" role="tabpanel" aria-labelledby="tab-theme" tabindex="0" hidden></section>
+      <section class="lu-view" id="panel-share" role="tabpanel" aria-labelledby="tab-share" tabindex="0" hidden></section>
+    </main>
+    <footer class="lu-footer">
+      <span class="lu-footer__mark" aria-hidden="true"></span>
+      <p id="lu-footer-note"></p>
+    </footer>
+  </div>
+  <noscript><p class="lu-noscript">Lumen needs JavaScript to draw the live light, the glass widgets and the share cards.</p></noscript>
+</body>
+</html>
