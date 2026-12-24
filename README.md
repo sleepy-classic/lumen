@@ -73,25 +73,25 @@ Reports are committed in [`docs/`](docs/). All numbers are from headless Chromiu
 | --- | --- | --- |
 | Static quality checks | 61 / 61 pass | [`docs/checks.json`](docs/checks.json) |
 | Browser end-to-end checks (mobile + desktop, 5 themes, 2 languages, lyrics, community, shared links, offline) | 91 / 91 pass | [`docs/e2e-report.json`](docs/e2e-report.json) |
-| Real streams (HTTP Range `bytes=0-2047` per track) | 130 / 130 → HTTP 206, `audio/mpeg`, CORS `*`, median 679 ms | [`docs/stream-verification.json`](docs/stream-verification.json) |
+| Real streams (HTTP Range `bytes=0-2047` per track) | 130 / 130 → HTTP 206, `audio/mpeg`, CORS `*`, median 777 ms | [`docs/stream-verification.json`](docs/stream-verification.json) |
 | Live site checks (perf, playback, Media Session, lyrics, CSP, community, manifest, SW, offline reload) | 17 / 17 pass | [`docs/live-report.json`](docs/live-report.json) |
 | Module test suites | player 172 / 172, library 77 / 77, discover 140 pass + 8 skip, design 51 / 51, lyrics 33 / 33, account 33 / 33, social 27 / 27 | `npm run test:modules` |
 
-Live performance on https://sleepy-classic.github.io/lumen/ (Slow 4G + 4× CPU slowdown, 390 × 844, run 2026-12-24T14:58Z):
+Live performance on https://sleepy-classic.github.io/lumen/ (Slow 4G + 4× CPU slowdown, 390 × 844, run 2026-12-24T15:54Z):
 
 | Metric | Value |
 | --- | --- |
-| LCP | 2216 ms on `h1.lu-greeting__title`; home DOM ready at 2490 ms |
-| FCP | 876 ms |
+| LCP | 2416 ms on `h1.lu-greeting__title`; home DOM ready at 2700 ms |
+| FCP | 916 ms |
 | CLS | 0 |
-| INP (observed, 9 interactions) | 184 ms |
-| TTFB | 171 ms |
-| First load before images | **196.3 KB transferred in 4 requests** — JS 170.1 KB (169.8 KB compressed), CSS 23.0 KB (22.7 KB compressed), HTML 2.5 KB, `boot.js` 0.7 KB |
+| INP (observed, 9 interactions) | 200 ms |
+| TTFB | 172 ms |
+| First load before images | **197.8 KB transferred in 4 requests** — JS 171.5 KB (171.2 KB compressed), CSS 23.1 KB (22.8 KB compressed), HTML 2.5 KB, `boot.js` 0.7 KB |
 | Fonts / third-party | 0 B fonts, 0 B third-party (GitHub Pages adds no beacon; CSP is a build-time meta tag) |
 
-Live playback check: "Aria" by Kimiko Ishizaka streamed from archive.org with `206 audio/mpeg`, `Content-Range: bytes 0-5849599/5849600`, and `currentTime` advanced 3.13 s → 4.64 s of 299.52 s. Lock-screen metadata reported `Aria — Kimiko Ishizaka · Open Goldberg Variations (playing)`. With the network switched off, a reload of the album page still rendered from the 27-file service-worker shell cache. A deep link to `/lumen/album/OpenGoldbergVariations` returns `404.html` (HTTP 404) and opens the album in 668 ms.
+Live playback check: "Aria" by Kimiko Ishizaka streamed from archive.org with `302` → `206 audio/mpeg`, `Content-Range: bytes 0-5849599/5849600`, and `currentTime` advanced 3.11 s → 4.62 s of 299.52 s. Lock-screen metadata reported `Aria — Kimiko Ishizaka · Open Goldberg Variations (playing)`. Now Playing mounted the live lyrics panel with the shell "Lyrics" label and the honest "No lyrics for this track" state for Aria. With the network switched off, a reload of the album page still rendered from the 35-file service-worker shell cache. A deep link to `/lumen/album/OpenGoldbergVariations` returns `404.html` (HTTP 404) and opens the album in 554 ms. The live site checks also passed the CSP host check (archive.org, LRCLIB, MyMemory, Supabase REST + realtime) and `/lumen/community` in guest mode with the sync-off note and mapped `--lm-*` tokens. One earlier throttled run the same day measured LCP 2912 ms and INP 272 ms and failed those two thresholds; the rerun above passed 17 / 17.
 
-First load is measured on the deployed site; the catalogue, CSS and app code are the only things loaded before images. Cover art is requested lazily per view. The GitHub Pages workflow builds with `BASE_PATH=/lumen/`, so hashed asset names differ from the root-host build even though the bytes match.
+First load is measured on the deployed site; the catalogue, CSS and app code are the only things loaded before images. Cover art is requested lazily per view. The GitHub Pages workflow builds with `BASE_PATH=/lumen/`, so hashed asset names differ from the root-host build and the small base-path constant in the router is baked in differently.
 
 ## How it is built
 
@@ -100,8 +100,8 @@ First load is measured on the deployed site; the catalogue, CSS and app code are
 - **Liquid glass:** 33 `--lu-*` tokens per theme from the design module (dark and light variants), mapped once onto the shell's `--lu-*`/`--lm-player-*` variables. Every shipped theme and mode passes the 4.5:1 body-text gate (lowest measured pair 4.52:1); custom accents must pass before they apply. Glass depth levels, refracted rims and shadows live in `src/styles/app.css` and `src/features/design/styles/`.
 - **Canvas background:** one `<canvas>`, one `requestAnimationFrame` loop, energy-reactive orbs + pointer parallax, paused on `visibilitychange`. Theme and motion changes update the canvas in place through `subscribeDesign` (no teardown), narrow phones start at the medium tier, quality drops on slow frames, and it is fully still under reduced motion or the "Still" setting.
 - **Service worker:** generated at build time by `scripts/build-sw.mjs` into `dist/sw.js` (revision 3). Base-aware precache for `/lumen/`, a `404.html` SPA fallback, network-first navigations with a redirect-safe offline shell, cache-first hashed assets, Range-aware track cache (`lumen-tracks-v1`) and separate cover cache. Registration waits 2.5 s after `load` so the background precache does not compete with the first interactions. The version hash changes when the precache list or `SW_REVISION` changes.
-- **Host:** GitHub Pages is the deployed target; `vite.config.ts` builds with `base` and injects the CSP meta tag (`script-src 'self'`, archive.org for images/media/connect, Supabase for connect), and `scripts/build-sw.mjs` writes `404.html`. The Freebuff host worker (`worker/site-worker.js`) still serves the same build with header CSP and hardening headers at the old URL.
-- **Modules wired:** `src/features/player` (two-deck engine, Web Audio graph, waveform, Media Session), `src/features/library` (playlists, folders, likes, smart lists, import/export, bin, duplicates, private session, explicit filter), `src/features/discover` (search, browse, trending, mixes, prompt, radio, licence allow-list) and `src/features/design` (theme engine, twelve widgets, home shelves, share studio, theme panel). The separate lyrics, account and social module folders in the repository are left untouched.
+- **Host:** GitHub Pages is the deployed target; `vite.config.ts` builds with `base` and injects the CSP meta tag (`script-src 'self'`; archive.org for images/media/connect; LRCLIB and MyMemory for lyrics; Supabase REST + WebSocket for optional sync/realtime), and `scripts/build-sw.mjs` writes `404.html`. The Freebuff host worker (`worker/site-worker.js`) still serves the same build with header CSP and hardening headers at the old URL.
+- **Modules wired:** `src/features/player` (two-deck engine, Web Audio graph, waveform, Media Session), `src/features/library` (playlists, folders, likes, smart lists, import/export, bin, duplicates, private session, explicit filter), `src/features/discover` (search, browse, trending, mixes, prompt, radio, licence allow-list), `src/features/design` (theme engine, twelve widgets, home shelves, share studio, theme panel), `src/features/lyrics` (LyricsPanel inside Now Playing with the real player clock, fullscreen Escape guard, LRCLIB + MyMemory, honest empty state), and `src/features/account` + `src/features/social` (createAccountArea, createSocialArea and createPlaybackBridge wired through the lazy `src/lib/community.ts` runtime and `src/lib/playback-gate.ts`; private session calls `syncWithPrivacy(true)`; explicit filter; guest mode default). `account.css` and `social.css` load once in the lazy `/community` chunk, and `src/styles/community.css` maps all eight `--lm-*` variables onto the shell `--lu-*` tokens. `cssCodeSplit` keeps the lyrics and community CSS out of the first load.
 - **PWA assets:** manifest, 192/512/maskable icons and Apple touch icon generated by `scripts/build-icons.mjs`; `robots.txt` and `sitemap.xml` in `public/`.
 
 ```
@@ -184,7 +184,7 @@ Never put a `service_role` key in the client or in this repository; the client r
 - **Push notifications.** Notification switches store preferences only; real push delivery is not built and needs a server.
 - **Lyrics live data.** Browser checks verified synced lines for ProleteR — April Showers and the honest empty state for Aria (Open Goldberg Variations) and Kai Engel — Waking Stars. The MyMemory second-language translation was covered by module tests with stubbed fetches, not by a browser run here; live lyric requests depend on LRCLIB/MyMemory availability and rate limits.
 - **Explicit filter cold start.** The account/social runtime is lazy. The first track played on a cold start can begin before the bridge loads, so the account explicit filter applies from the next check (once `/community`, a shared link, or the first track start has loaded the runtime).
-- **Lab numbers.** LCP, INP and CLS come from one throttled Chromium session; INP is observed event timing over a small number of interactions, not field data. Real-device numbers will differ, and GitHub Pages latency varies between runs.
+- **Lab numbers.** LCP, INP and CLS come from one throttled Chromium session; INP is observed event timing over 9 interactions, not field data. Real-device numbers will differ, and GitHub Pages latency varies between runs: an earlier run on the same day failed the LCP and INP thresholds (2912 ms and 272 ms).
 - **Crossfade and sleep timer** are covered by unit-level UI checks, not by listening tests.
 - **The old Freebuff host.** Freebuff's edge injects a Cloudflare beacon script into HTML responses; Lumen's CSP refuses it, so it never runs. This produces one blocked-request console message on that host only; GitHub Pages adds no beacon.
 

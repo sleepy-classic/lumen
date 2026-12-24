@@ -1,39 +1,39 @@
 {
-  "ranAt": "2026-12-24T14:58:29.832Z",
+  "ranAt": "2026-12-24T15:54:52.288Z",
   "url": "https://sleepy-classic.github.io/lumen",
   "throttled": {
-    "lcp": 2216,
+    "lcp": 2416,
     "lcpEl": "h1.lu-greeting__title",
-    "fcp": 876,
+    "fcp": 916,
     "cls": 0,
     "shifts": [],
-    "inp": 184,
+    "inp": 200,
     "interactions": 9,
     "eventDurations": [
-      120,
-      120,
-      120,
-      168,
-      168,
-      168,
+      152,
+      152,
+      152,
+      200,
+      200,
+      200,
       184,
       184,
       184
     ],
-    "ttfb": 171,
-    "domContentLoaded": 1579,
-    "load": 1594,
-    "navTransfer": 2516,
+    "ttfb": 172,
+    "domContentLoaded": 1639,
+    "load": 1652,
+    "navTransfer": 2542,
     "cpuThrottled": true,
-    "dcl": 2497,
+    "dcl": 2711,
     "firstLoad": {
-      "navBytes": 2516,
-      "jsBytes": 174223,
-      "cssBytes": 23525,
-      "totalTransferBytes": 201004,
-      "encodedBodyBytes": 199804,
-      "jsEncoded": 173923,
-      "cssEncoded": 23225,
+      "navBytes": 2542,
+      "jsBytes": 175654,
+      "cssBytes": 23607,
+      "totalTransferBytes": 202543,
+      "encodedBodyBytes": 201343,
+      "jsEncoded": 175354,
+      "cssEncoded": 23307,
       "imageBytes": 0,
       "fontBytes": 0,
       "thirdPartyBytes": 0,
@@ -45,28 +45,28 @@
           "type": "script",
           "transfer": 740,
           "encoded": 440,
-          "duration": 162
+          "duration": 172
         },
         {
-          "name": "/lumen/assets/index-DiUG2VGP.js",
+          "name": "/lumen/assets/index-o3J6M6_h.js",
           "type": "script",
-          "transfer": 174223,
-          "encoded": 173923,
-          "duration": 1111
+          "transfer": 175654,
+          "encoded": 175354,
+          "duration": 1122
         },
         {
-          "name": "/lumen/assets/style-iHJ9A8RJ.css",
+          "name": "/lumen/assets/index-BKjWn4uc.css",
           "type": "link",
-          "transfer": 23525,
-          "encoded": 23225,
-          "duration": 381
+          "transfer": 23607,
+          "encoded": 23307,
+          "duration": 375
         }
       ]
     },
-    "homeReadyMs": 2490
+    "homeReadyMs": 2700
   },
   "playback": {
-    "pos": 3.13,
+    "pos": 3.11,
     "dur": 299.52,
     "cur": "OpenGoldbergVariations:Kimiko Ishizaka - J.S. Bach- -Open- Goldberg Variations, BWV 988 (Piano) - 01 Aria.mp3",
     "playing": true,
@@ -74,8 +74,8 @@
     "mdArtist": "Kimiko Ishizaka",
     "mdAlbum": "Open Goldberg Variations",
     "mdState": "playing",
-    "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://archive.org https://*.archive.org; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org https://*.supabase.co; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'",
-    "positionAfter": 4.64,
+    "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://archive.org https://*.archive.org; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org https://*.supabase.co wss://*.supabase.co https://lrclib.net https://api.mymemory.translated.net; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'",
+    "positionAfter": 4.62,
     "mediaResponses": [
       {
         "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2001%20Aria.mp3",
@@ -90,16 +90,16 @@
         "type": "text/html; charset=UTF-8"
       },
       {
-        "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2001%20Aria.mp3",
-        "status": 302,
-        "range": "",
-        "type": "text/html; charset=UTF-8"
-      },
-      {
         "url": "https://dn710308.ca.archive.org/0/items/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2001%20Aria.mp3",
         "status": 206,
         "range": "bytes 0-5849599/5849600",
         "type": "audio/mpeg"
+      },
+      {
+        "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2001%20Aria.mp3",
+        "status": 302,
+        "range": "",
+        "type": "text/html; charset=UTF-8"
       },
       {
         "url": "https://dn710308.ca.archive.org/0/items/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2002%20Variatio%201%20a%201%20Clav..mp3",
@@ -111,13 +111,26 @@
   },
   "screenshots": [
     "live-throttled-home.png",
-    "live-now-playing.png"
+    "live-now-playing.png",
+    "live-community.png"
   ],
+  "lyrics": {
+    "panel": true,
+    "toggle": "Lyrics",
+    "state": "No lyrics for this track",
+    "lines": 0
+  },
+  "community": {
+    "guest": true,
+    "syncNote": true,
+    "tokens": true,
+    "overflow": false
+  },
   "checks": [
     {
       "name": "Throttled mobile LCP is fast (< 2.5 s)",
       "ok": true,
-      "detail": "2216 ms on h1.lu-greeting__title (Slow 4G, 4x CPU)"
+      "detail": "2416 ms on h1.lu-greeting__title (Slow 4G, 4x CPU)"
     },
     {
       "name": "Throttled mobile CLS is good (< 0.1)",
@@ -127,12 +140,12 @@
     {
       "name": "Observed INP (event timing) is good (≤ 200 ms)",
       "ok": true,
-      "detail": "184 ms over 9 interactions"
+      "detail": "200 ms over 9 interactions"
     },
     {
       "name": "First load stays well under 200 KB before images (unthrottled bytes)",
       "ok": true,
-      "detail": "JS 169.8 KB + CSS 22.7 KB compressed (encoded); transferred JS 170.1 KB + CSS 23.0 KB; whole first load 196.3 KB in 4 requests"
+      "detail": "JS 171.2 KB + CSS 22.8 KB compressed (encoded); transferred JS 171.5 KB + CSS 23.1 KB; whole first load 197.8 KB in 4 requests"
     },
     {
       "name": "No external fonts or third-party trackers load",
@@ -142,12 +155,12 @@
     {
       "name": "Deep link opens the album page directly on the live site (SPA fallback)",
       "ok": true,
-      "detail": "668 ms to interactive track list (HTTP 404 served by 404.html fallback)"
+      "detail": "554 ms to interactive track list (HTTP 404 served by 404.html fallback)"
     },
     {
       "name": "A real track streams on the live site and currentTime advances",
       "ok": true,
-      "detail": "Aria @ 3.13s → 4.64s of 299.52s"
+      "detail": "Aria @ 3.11s → 4.62s of 299.52s"
     },
     {
       "name": "Live audio responses are HTTP 206 audio/mpeg from archive.org",
@@ -165,9 +178,19 @@
       "detail": "Aria — Kimiko Ishizaka · Open Goldberg Variations (playing)"
     },
     {
+      "name": "LyricsPanel is live inside Now Playing with the shell \"Lyrics\" label",
+      "ok": true,
+      "detail": "panel=true · toggle=\"Lyrics\" · state=\"No lyrics for this track\""
+    },
+    {
+      "name": "Live CSP allows LRCLIB, MyMemory, Supabase realtime and archive.org",
+      "ok": true,
+      "detail": "connect-src has archive.org + lrclib.net + api.mymemory.translated.net + wss://*.supabase.co"
+    },
+    {
       "name": "Service worker is active on the live site and precaches the shell",
       "ok": true,
-      "detail": "27 precached files · controller=true · caches=lumen-shell-2a321a2bb633, lumen-img-v1"
+      "detail": "35 precached files · controller=true · caches=lumen-shell-1f2bd6066182, lumen-img-v1"
     },
     {
       "name": "Web app manifest is served and linked for Add to Home Screen",
@@ -180,11 +203,16 @@
       "detail": "album page rendered with the network off"
     },
     {
+      "name": "Live /community renders the account UI in guest mode with the sync-off note",
+      "ok": true,
+      "detail": "guest=true · syncNote=true · tokens=true · overflow=false"
+    },
+    {
       "name": "No console errors on the live run",
       "ok": true,
       "detail": "clean (deep-link document 404 was the SPA fallback)"
     }
   ],
-  "passed": 14,
+  "passed": 17,
   "failed": 0
 }
