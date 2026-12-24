@@ -3,6 +3,7 @@ import * as store from './store';
 import type { RepeatMode, SleepTimer, Track } from './types';
 import { clamp } from './format';
 import { recordLibraryListen } from './library';
+import { isTrackAllowedByBridge, notifyTrackStart } from './playback-gate';
 import coverColorsJson from '../data/cover-palette.json';
 import type {
   AudioSettings,
@@ -82,6 +83,7 @@ let lastSleepJson = 'null';
 let lastLegacyCrossfade: boolean | null = null;
 let listenSince: number | null = null;
 let lastQueueSave = 0;
+let lastStartedId: string | null = null;
 /** Saved queue restored from storage but not yet loaded into the decks (no network until play). */
 let lazyQueue: { ids: string[]; order: number[]; index: number; position: number } | null = null;
 
@@ -278,6 +280,10 @@ function syncFromState(): void {
     const shell = currentTrack?.id === snap.track.id ? currentTrack : store.resolveTrack(snap.track.id);
     if (shell) currentTrack = shell;
   }
+  if (playing && currentTrack && lastStartedId !== currentTrack.id) {
+    lastStartedId = currentTrack.id;
+    notifyTrackStart(currentTrack);
+  }
   if (playing && !wasPlaying && currentTrack && listenSince === null) listenSince = performance.now();
   if (!playing && wasPlaying) {
     flushListen();
@@ -300,6 +306,10 @@ function syncFromTrack(track: PlayerTrack): void {
   position = 0;
   positionAt = performance.now();
   if (pendingRestore && pendingRestore.id !== track.id) pendingRestore = null;
+  if (wasPlaying && shell && lastStartedId !== shell.id) {
+    lastStartedId = shell.id;
+    notifyTrackStart(shell);
+  }
   updateStoreQueue();
   emit();
   notifyPos();
@@ -625,9 +635,15 @@ export function setRepeat(mode: RepeatMode): void {
 }
 
 export function playContext(ids: string[], index: number, src: string, srcId = '', opts: { shuffle?: boolean } = {}): void {
-  const clean = ids.filter((id) => store.resolveTrack(id));
+  /* Explicit-filter hook: bridge.isAllowed runs before anything is queued. */
+  const wantedId = ids[index];
+  const filtered = ids.filter((id) => {
+    const track = store.resolveTrack(id);
+    return Boolean(track) && isTrackAllowedByBridge(track);
+  });
+  const clean = filtered;
   if (!clean.length) return;
-  const wanted = ids[index] || clean[0];
+  const wanted = wantedId && clean.includes(wantedId) ? wantedId : clean[0];
   const startIndex = Math.max(0, clean.indexOf(wanted));
   source = src;
   sourceId = srcId;
@@ -652,6 +668,7 @@ export function playContext(ids: string[], index: number, src: string, srcId = '
 }
 
 export function playTrack(track: Track, context?: { ids: string[]; source: string; sourceId?: string; shuffle?: boolean }): void {
+  if (!isTrackAllowedByBridge(track)) return;
   store.cacheTrack(track);
   if (context) {
     const ids = context.ids.includes(track.id) ? context.ids : [track.id, ...context.ids];

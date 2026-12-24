@@ -3,11 +3,15 @@
    Runs against a production build (vite preview, default http://localhost:4173).
 
    Covers the integrated shell: design-driven home and widgets, real Archive
-   playback and stream (HTTP 206), now playing sheet (lyrics-free), queue and
-   controls, library playlists, discover search (no module player), design
-   theme engine (5 themes, custom accent, text size, motion, haptics, German),
-   light theme, recap share studio, lumen:* events, offline-safe layout audits
-   at 390/320 px, reduced motion, keyboard focus and desktop layout.
+   playback and stream (HTTP 206), now playing sheet with the mounted lyrics
+   panel (real clock, synced LRCLIB lines, fullscreen Escape guard, honest
+   empty state), queue and controls, library playlists, discover search (no
+   module player), design theme engine (5 themes, custom accent, text size,
+   motion, haptics, German), account and community in guest mode (lazy
+   account/social modules, --lm-* → --lu-* tokens, private session, explicit
+   filter, playback bridge), shared #/playlist/ and #/story/ routes, light
+   theme, recap share studio, lumen:* events, offline-safe layout audits at
+   390/320 px, reduced motion, keyboard focus and desktop layout.
    Writes the required 390 px screenshots, screenshots/ and docs/e2e-report.json. */
 import { access, mkdir, writeFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -136,9 +140,11 @@ const page = await ctx.newPage();
 page.on('console', (m) => {
   if (m.type() !== 'error') return;
   const text = m.text();
+  const loc = m.location?.().url || '';
   if (/ERR_ABORTED|Failed to load resource.*(net::ERR_|archive\.org)/i.test(text) && !offlinePhase) return;
   if (/ERR_INTERNET_DISCONNECTED|Failed to fetch|Load failed/i.test(text) && offlinePhase) return;
-  const loc = m.location?.().url || '';
+  /* LRCLIB/MyMemory status errors are expected and shown as honest UI states. */
+  if (/lrclib\.net|api\.mymemory\.translated\.net/i.test(`${loc} ${text}`) && /Failed to load resource|status of (404|429|5\d\d)/i.test(text)) return;
   consoleErrors.push(`[${currentSection}] ` + text.slice(0, 160) + (loc ? ` @ ${loc.slice(0, 140)}` : ''));
 });
 page.on('pageerror', (e) => consoleErrors.push(`pageerror: ${e.message}`));
@@ -228,10 +234,17 @@ await sleep(600);
 }
 
 /* --------------------------------------------------------- 3. now playing */
-section('Now playing sheet (lyrics-free)');
+section('Now playing sheet with the mounted lyrics panel');
 await page.locator('.player-main').click();
 await page.waitForSelector('.np-title', { timeout: 8000 });
-await sleep(1100);
+await page.waitForSelector('.np-lyrics .ly-panel', { timeout: 8000 });
+await page.waitForFunction(() => {
+  const p = document.querySelector('.np-lyrics');
+  if (!p) return false;
+  const title = p.querySelector('.ly-state-title')?.textContent || '';
+  return p.querySelectorAll('.ly-line').length > 0 || Boolean(title && !/Looking for lyrics|Suche/i.test(title));
+}, null, { timeout: 25000 });
+await sleep(600);
 {
   const np = await page.evaluate(() => {
     const layer = document.querySelector('.np-layer');
@@ -243,14 +256,20 @@ await sleep(1100);
       licenceHref: document.querySelector('.np-licence')?.getAttribute('href') || '',
       credits: document.querySelector('.np-credit')?.textContent || '',
       playLabel: document.querySelector('.np-play')?.getAttribute('aria-label') || '',
-      lyricsUi: layer ? layer.querySelectorAll('[class*="lyric"], [data-lyrics]').length : -1,
+      lyricsPanel: Boolean(layer?.querySelector('.np-lyrics .ly-panel')),
+      lyricsToggle: document.querySelector('.np-lyrics-toggle')?.textContent?.trim() || '',
+      lyricsToggleExpanded: document.querySelector('.np-lyrics-toggle')?.getAttribute('aria-expanded') || '',
+      lyricsTitle: document.querySelector('.np-lyrics .ly-state-title')?.textContent?.trim() || '',
+      lyricsLines: document.querySelectorAll('.np-lyrics .ly-line').length,
       decks: document.querySelectorAll('audio[data-lm-deck]').length,
       playingAudio: [...document.querySelectorAll('audio')].filter((a) => !a.paused).length,
       textLength: text.length,
     };
   });
   check('Now playing shows title, artist, licence and source credits', np.title.includes('Aria') && np.artist === 'Kimiko Ishizaka' && np.licenceText === 'CC0 1.0' && np.licenceHref.startsWith('https://creativecommons.org/') && /Internet Archive/.test(np.credits), `${np.title} · ${np.artist} · ${np.licenceText}`);
-  check('Player is lyrics-free and has exactly one active audio deck', np.lyricsUi === 0 && np.decks === 2 && np.playingAudio <= 1, `lyrics UI=${np.lyricsUi}, decks=${np.decks}, playing=${np.playingAudio}`);
+  check('LyricsPanel is mounted in Now Playing under the shell "Lyrics" toggle', np.lyricsPanel && np.lyricsToggle === 'Lyrics' && np.lyricsToggleExpanded === 'true', `panel=${np.lyricsPanel} · toggle="${np.lyricsToggle}"`);
+  check('Instrumental "Aria" keeps the honest no-lyrics empty state', np.lyricsLines === 0 && /No lyrics for this track/i.test(np.lyricsTitle), `title="${np.lyricsTitle}", lines=${np.lyricsLines}`);
+  check('Player keeps exactly one active audio deck and two deck elements', np.decks === 2 && np.playingAudio <= 1, `decks=${np.decks}, playing=${np.playingAudio}`);
   await shot(page, 'now-playing-dark');
 
   // Scrubber: keyboard step
@@ -311,6 +330,131 @@ await sleep(700);
   });
   check('Compact player bar shows the current track and no lyrics surface', Boolean(bar) && bar.title === 'Aria' && bar.artist === 'Kimiko Ishizaka' && bar.visible && bar.lyrics === 0 && !bar.npOpen, bar ? `${bar.title} — ${bar.artist} · visible=${bar.visible}` : 'no bar');
   await shot(page, 'player-lyrics-free-dark');
+}
+
+/* ---------------------------- lyrics: synced, fullscreen, Escape, empty */
+section('Lyrics: synced lines, seek, fullscreen Escape guard and empty state');
+{
+  const lc = await browser.newContext(mobileOptions());
+  const lp = await lc.newPage();
+  const lErrors = [];
+  lp.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    const text = m.text();
+    const loc = m.location?.().url || '';
+    if (/lrclib\.net|api\.mymemory\.translated\.net/i.test(`${loc} ${text}`) && /Failed to load resource|status of (404|429|5\d\d)/i.test(text)) return;
+    if (/ERR_ABORTED|Failed to load resource.*(net::ERR_|archive\.org)/i.test(text)) return;
+    lErrors.push(text.slice(0, 160));
+  });
+  lp.on('pageerror', (e) => lErrors.push(`pageerror: ${e.message}`));
+  await go(lp, '/album/DWK123', '.page-album');
+  await sleep(500);
+  await lp.getByRole('button', { name: 'Play album' }).click();
+  await waitPlaying(lp, 1.0);
+  await lp.locator('.player-main').click();
+  await lp.waitForSelector('.np-lyrics .ly-panel', { timeout: 8000 });
+  await lp.waitForFunction(() => document.querySelectorAll('.np-lyrics .ly-line').length >= 10, null, { timeout: 20000 });
+  await sleep(600);
+  const synced = await lp.evaluate(() => {
+    const panel = document.querySelector('.np-lyrics .ly-panel');
+    return {
+      title: document.querySelector('.np-title')?.textContent?.trim() || '',
+      lines: panel?.querySelectorAll('.ly-line').length || 0,
+      syncedLines: panel?.querySelectorAll('.ly-line.is-synced').length || 0,
+      badge: panel?.querySelector('.ly-badge')?.textContent?.trim() || '',
+      toggle: document.querySelector('.np-lyrics-toggle')?.textContent?.trim() || '',
+    };
+  });
+  check('Synced LRCLIB lyrics render inside Now Playing with the Synced badge', synced.title.replace(/\s+/g, '').includes('AprilShowers') && synced.lines >= 10 && synced.syncedLines === synced.lines && /Synced/i.test(synced.badge) && synced.toggle === 'Lyrics', `${synced.lines} synced lines · ${synced.title} · toggle=${synced.toggle}`);
+
+  const line4 = lp.locator('.np-lyrics .ly-line').nth(3);
+  const targetText = ((await line4.locator('.ly-line-text').textContent()) || '').trim();
+  await line4.click();
+  await lp.waitForFunction(() => window.__lumen.player.getPosition() > 5, null, { timeout: 8000 }).catch(() => {});
+  await sleep(1000);
+  const tapped = await lp.evaluate(() => {
+    const active = document.querySelector('.np-lyrics .ly-line.is-active');
+    return {
+      pos: window.__lumen.player.getPosition(),
+      activeLine: active ? Number(active.getAttribute('data-line')) : -1,
+      activeText: active?.querySelector('.ly-line-text')?.textContent?.trim() || '',
+      aria: active?.getAttribute('aria-current') || '',
+      activeCount: document.querySelectorAll('.np-lyrics .ly-line.is-active').length,
+    };
+  });
+  check('Tapping a lyric line seeks the real player and highlights that line', tapped.activeLine === 3 && tapped.activeCount === 1 && tapped.activeText === targetText && tapped.aria === 'true' && tapped.pos > 5, `pos ${tapped.pos.toFixed(1)} s · line ${tapped.activeLine + 1}: "${tapped.activeText.slice(0, 32)}"`);
+
+  await lp.locator('.np-lyrics-toggle').click();
+  await sleep(250);
+  const collapsed = await lp.evaluate(() => ({
+    expanded: document.querySelector('.np-lyrics-toggle')?.getAttribute('aria-expanded') || '',
+    body: Boolean(document.querySelector('.np-lyrics-body')),
+    panel: Boolean(document.querySelector('.np-lyrics .ly-panel')),
+  }));
+  await lp.locator('.np-lyrics-toggle').click();
+  await lp.waitForSelector('.np-lyrics .ly-panel');
+  await sleep(500);
+  const reopened = await lp.evaluate(() => ({
+    expanded: document.querySelector('.np-lyrics-toggle')?.getAttribute('aria-expanded') || '',
+    panel: Boolean(document.querySelector('.np-lyrics .ly-panel')),
+  }));
+  check('The shell toggle collapses and reopens the lyrics panel', collapsed.expanded === 'false' && !collapsed.body && !collapsed.panel && reopened.expanded === 'true' && reopened.panel, `collapsed=${!collapsed.panel}, reopened=${reopened.panel}`);
+
+  await lp.evaluate(() => document.querySelector('.np-lyrics')?.scrollIntoView({ block: 'center' }));
+  await sleep(500);
+  await shot(lp, 'now-playing-lyrics-dark');
+
+  await lp.locator('.np-lyrics .ly-panel .ly-icon-btn').first().click();
+  await lp.waitForSelector('.ly-fs', { timeout: 5000 });
+  await sleep(650);
+  const fs = await lp.evaluate(() => ({
+    open: Boolean(document.querySelector('.ly-fs')),
+    lines: document.querySelectorAll('.ly-fs .ly-line').length,
+  }));
+  await shot(lp, 'lyrics-fullscreen-dark');
+  await lp.keyboard.press('Escape');
+  await lp.waitForFunction(() => !document.querySelector('.ly-fs'), null, { timeout: 5000 });
+  await sleep(500);
+  const afterFsEsc = await lp.evaluate(() => ({
+    fs: Boolean(document.querySelector('.ly-fs')),
+    npOpen: Boolean(document.querySelector('.np-layer:not(.is-leaving)')),
+    npTitle: document.querySelector('.np-title')?.textContent?.trim() || '',
+  }));
+  check('Fullscreen lyrics opens over Now Playing with the synced lines', fs.open && fs.lines >= 10, `${fs.lines} lines`);
+  check('Escape closes fullscreen lyrics without closing the Now Playing sheet', !afterFsEsc.fs && afterFsEsc.npOpen && afterFsEsc.npTitle.replace(/\s+/g, '').includes('AprilShowers'), `fullscreen=${afterFsEsc.fs}, sheet=${afterFsEsc.npOpen}`);
+
+  await lp.keyboard.press('Escape');
+  await lp.waitForFunction(() => {
+    const layer = document.querySelector('.np-layer');
+    return !layer || layer.classList.contains('is-leaving') || layer.getBoundingClientRect().top >= window.innerHeight - 4;
+  }, null, { timeout: 8000 });
+  await sleep(400);
+  await go(lp, '/album/SCL133', '.page-album');
+  await sleep(500);
+  await lp.getByRole('button', { name: 'Play album' }).click();
+  await waitPlaying(lp, 0.9);
+  await lp.locator('.player-main').click();
+  await lp.waitForSelector('.np-lyrics .ly-panel', { timeout: 8000 });
+  await lp.waitForFunction(() => {
+    const p = document.querySelector('.np-lyrics');
+    const title = p?.querySelector('.ly-state-title')?.textContent || '';
+    return Boolean(title && !/Looking for lyrics|Suche/i.test(title));
+  }, null, { timeout: 25000 });
+  await sleep(500);
+  const empty = await lp.evaluate(() => ({
+    title: document.querySelector('.np-title')?.textContent?.trim() || '',
+    state: document.querySelector('.np-lyrics .ly-state-title')?.textContent?.trim() || '',
+    body: document.querySelector('.np-lyrics .ly-state-body')?.textContent?.trim() || '',
+    lines: document.querySelectorAll('.np-lyrics .ly-line').length,
+    retry: document.querySelectorAll('.np-lyrics .ly-retry').length,
+  }));
+  const cleanLyrics = lErrors.filter((e) => !/lrclib/i.test(e) && !/Failed to load resource.*404/i.test(e));
+  check('A track without synced lyrics shows the honest empty state, not fake lines', empty.title.replace(/\s+/g, '').includes('WakingStars') && /No lyrics for this track/i.test(empty.state) && empty.lines === 0 && empty.retry === 0 && empty.body.length > 20, `"${empty.state}" · lines=${empty.lines}, retry=${empty.retry}`);
+  await lp.evaluate(() => document.querySelector('.np-lyrics')?.scrollIntoView({ block: 'center' }));
+  await sleep(400);
+  await shot(lp, 'lyrics-empty-dark');
+  check('Lyrics browser run stayed free of unexpected console errors', cleanLyrics.length === 0, cleanLyrics.slice(0, 2).join(' | ') || '0 unexpected errors');
+  await lc.close();
 }
 
 /* ------------------------------------------- 4. home events and widgets */
@@ -546,6 +690,25 @@ await sleep(600);
   check('German switches shell and design views and the document language', de.lang === 'de' && de.h1 === 'Einstellungen' && de.dock.includes('Start') && de.stored === 'de' && de.storeLang === 'de', `${de.h1} · ${de.dock.join(' / ')}`);
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot(page, 'settings-de');
+
+  // The shell now-playing lyrics toggle uses the German playerLyrics string.
+  let deLyrics = { label: '', opened: false, dir: '' };
+  if (await page.locator('.player-main').count()) {
+    await page.locator('.player-main').click();
+    await page.waitForSelector('.np-lyrics-toggle', { timeout: 8000 }).catch(() => {});
+    deLyrics = await page.evaluate(() => ({
+      label: document.querySelector('.np-lyrics-toggle')?.textContent?.trim() || '',
+      opened: Boolean(document.querySelector('.np-layer:not(.is-leaving)')),
+      dir: document.documentElement.lang,
+    }));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => {
+      const l = document.querySelector('.np-layer');
+      return !l || l.classList.contains('is-leaving') || l.getBoundingClientRect().top >= window.innerHeight - 4;
+    }, null, { timeout: 8000 }).catch(() => {});
+    await sleep(600);
+  }
+  check('German shell shows the playerLyrics string "Songtext" inside Now Playing', deLyrics.opened && deLyrics.label === 'Songtext' && deLyrics.dir === 'de', `label="${deLyrics.label}"`);
   await page.locator('[data-lang="en"]').click();
   await sleep(400);
   check('Switching back to English restores labels', (await page.locator('.page-title').textContent()) === 'Settings' && (await page.evaluate(() => document.documentElement.lang)) === 'en', 'Settings');
@@ -620,7 +783,255 @@ await sleep(700);
   check('Share studio switches to a 1200×630 recap card and downloads a PNG', wide.w === 1200 && wide.h === 630 && downloaded === 'lumen-recap-1200x630.png', `${wide.w}×${wide.h} · ${downloaded || 'no download'}`);
 }
 
-/* ------------------------------------ 10. layout audit at 390 and 320 px */
+/* ------------------------------ 10. account, community and shared links */
+section('Account, community and shared routes in guest mode (no Supabase)');
+{
+  const cc = await browser.newContext(mobileOptions());
+  const cp = await cc.newPage();
+  const cErrors = [];
+  cp.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    const text = m.text();
+    const loc = m.location?.().url || '';
+    if (/lrclib\.net|api\.mymemory\.translated\.net/i.test(`${loc} ${text}`) && /Failed to load resource|status of (404|429|5\d\d)/i.test(text)) return;
+    if (/ERR_ABORTED|Failed to load resource.*(net::ERR_|archive\.org)/i.test(text)) return;
+    cErrors.push(text.slice(0, 160) + (loc ? ` @ ${loc.slice(0, 110)}` : ''));
+  });
+  cp.on('pageerror', (e) => cErrors.push(`pageerror: ${e.message}`));
+  await go(cp, '/community', '.page-community');
+  await cp.waitForSelector('.page-community .lm-area .lm-view', { timeout: 15000 });
+  await sleep(900);
+  const acc = await cp.evaluate(async () => {
+    const area = document.querySelector('.lm-area');
+    const cs = getComputedStyle(area);
+    const root = getComputedStyle(document.documentElement);
+    const rt = await window.__lumen.community.ensure();
+    const st = rt.area.account.getState();
+    return {
+      title: document.querySelector('.page-title')?.textContent?.trim() || '',
+      guestCopy: /Guest mode is on/.test(area?.textContent || ''),
+      demoNote: /Demo sign-in keeps accounts in this browser only/.test(area?.textContent || ''),
+      syncNote: document.querySelector('[data-sync-off]')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+      syncOffAttr: document.querySelector('[data-sync-off]')?.getAttribute('data-sync-off') || '',
+      isGuest: st.isGuest,
+      demo: st.demo,
+      syncConfigured: rt.syncConfigured,
+      lmAccent: cs.getPropertyValue('--lm-accent').trim(),
+      luAccent: root.getPropertyValue('--lu-accent').trim(),
+      lmText: cs.getPropertyValue('--lm-text').trim(),
+      luText: root.getPropertyValue('--lu-text').trim(),
+      lmDanger: cs.getPropertyValue('--lm-danger').trim(),
+      luDanger: root.getPropertyValue('--lu-danger').trim(),
+      lmOk: cs.getPropertyValue('--lm-ok').trim(),
+      luSuccess: root.getPropertyValue('--lu-success').trim(),
+      lmRadius: cs.getPropertyValue('--lm-radius').trim(),
+      tabMin: Math.min(...[...document.querySelectorAll('.tabs .tab')].map((el) => el.getBoundingClientRect().height)),
+      sw: document.documentElement.scrollWidth,
+      iw: window.innerWidth,
+    };
+  });
+  check('Community page mounts the account view in guest mode with no backend configured', acc.title === 'Account & community' && acc.guestCopy && acc.isGuest === true && acc.demo === true && acc.syncConfigured === false, `title="${acc.title}" · guest=${acc.isGuest}, demo=${acc.demo}, sync=${acc.syncConfigured}`);
+  check('Account UI shows an honest note that sync is off on this build', /Sync is off on this build/.test(acc.syncNote) && acc.syncOffAttr === 'true' && /Listening, likes, playlists and Recap work without an account/.test(acc.syncNote), acc.syncNote.slice(0, 110));
+  check('--lm-* account/social variables match the shell --lu-* design tokens', acc.lmAccent.toLowerCase() === acc.luAccent.toLowerCase() && acc.lmText.toLowerCase() === acc.luText.toLowerCase() && acc.lmDanger.toLowerCase() === acc.luDanger.toLowerCase() && acc.lmOk.toLowerCase() === acc.luSuccess.toLowerCase(), `accent ${acc.lmAccent}=${acc.luAccent}, text ${acc.lmText}=${acc.luText}, danger ${acc.lmDanger}=${acc.luDanger}, ok ${acc.lmOk}=${acc.luSuccess}`);
+  const liveMap = await cp.evaluate(() => {
+    const area = document.querySelector('.lm-area');
+    const root = document.documentElement;
+    const read = () => {
+      const cs = getComputedStyle(area);
+      return { accent: cs.getPropertyValue('--lm-accent').trim(), radius: cs.getPropertyValue('--lm-radius').trim() };
+    };
+    const before = read();
+    root.style.setProperty('--lu-accent', '#123456');
+    root.style.setProperty('--lu-r-panel', '30px');
+    const after = read();
+    root.style.removeProperty('--lu-accent');
+    root.style.removeProperty('--lu-r-panel');
+    return { before, after, restored: read() };
+  });
+  check('Changing shell --lu-* tokens updates the mapped --lm-* accent and radius live', liveMap.after.accent.toLowerCase() === '#123456' && liveMap.after.radius === '30px' && liveMap.restored.accent === liveMap.before.accent && liveMap.restored.radius === liveMap.before.radius, `accent ${liveMap.before.accent} → ${liveMap.after.accent} → ${liveMap.restored.accent}; radius ${liveMap.before.radius} → ${liveMap.after.radius} → ${liveMap.restored.radius}`);
+  check('Community account view fits 390 px with 44 px tabs', acc.sw <= acc.iw && acc.tabMin >= 43.5, `${acc.sw}/${acc.iw} · tab height ${Number.isFinite(acc.tabMin) ? acc.tabMin.toFixed(1) : acc.tabMin} px`);
+  await shot(cp, 'community-account-dark');
+
+  // Private session marks shared activity private and makes the bridge skip.
+  await cp.evaluate(async () => {
+    const rt = await window.__lumen.community.ensure();
+    window.__privacyCalls = [];
+    const orig = rt.social.activity.syncWithPrivacy;
+    rt.social.activity.syncWithPrivacy = async (v) => {
+      window.__privacyCalls.push(v);
+      return orig.call(rt.social.activity, v);
+    };
+  });
+  await cp.locator('.lm-area [data-focus="private"]').click();
+  await cp.waitForFunction(() => window.__lumen.community.current()?.area.account.getState().settings.privateSession === true, null, { timeout: 8000 });
+  await sleep(600);
+  const privOn = await cp.evaluate(async () => {
+    const rt = window.__lumen.community.current();
+    const result = await rt.bridge.onTrackStart({ id: 'DWK123:ProleteR_-_01_-_April_Showers.mp3', title: 'April Showers', artist: 'ProleteR' });
+    return { isPrivate: rt.area.account.getState().settings.privateSession, calls: window.__privacyCalls.slice(), result };
+  });
+  await cp.locator('.lm-area [data-focus="private"]').click();
+  await cp.waitForFunction(() => window.__lumen.community.current()?.area.account.getState().settings.privateSession === false, null, { timeout: 8000 });
+  await sleep(300);
+  check('Private session calls syncWithPrivacy(true) and the playback bridge skips with reason "private"', privOn.isPrivate === true && privOn.calls.includes(true) && privOn.result?.reason === 'private' && privOn.result?.shared === false && privOn.result?.taste === false, `calls=${JSON.stringify(privOn.calls)} · bridge=${JSON.stringify(privOn.result)}`);
+
+  // Explicit filter: bridge.isAllowed refuses explicit tracks and the player gate holds.
+  await cp.locator('.lm-area [data-action="explicit"][data-value="clean"]').click();
+  await cp.waitForFunction(() => window.__lumen.community.current()?.area.account.getState().settings.explicitFilter === 'clean', null, { timeout: 8000 });
+  await sleep(300);
+  const filt = await cp.evaluate(() => {
+    const rt = window.__lumen.community.current();
+    const before = window.__lumen.player.getSnapshot().currentId;
+    window.__lumen.player.playTrack({ id: 'explicit-e2e', title: 'Explicit test', artist: 'Tester', album: 'Test', duration: 10, explicit: true });
+    return {
+      filter: rt.area.account.getState().settings.explicitFilter,
+      allowedExplicit: rt.bridge.isAllowed({ id: 'explicit-e2e', title: 'Explicit test', artist: 'Tester', explicit: true }),
+      allowedClean: rt.bridge.isAllowed({ id: 'DWK123:ProleteR_-_01_-_April_Showers.mp3', title: 'April Showers', artist: 'ProleteR' }),
+      before,
+      after: window.__lumen.player.getSnapshot().currentId,
+    };
+  });
+  await cp.locator('.lm-area [data-action="explicit"][data-value="all"]').click();
+  await cp.waitForFunction(() => window.__lumen.community.current()?.area.account.getState().settings.explicitFilter === 'all', null, { timeout: 8000 });
+  await sleep(300);
+  check('Explicit=clean blocks explicit tracks in bridge.isAllowed and in the shell player gate', filt.filter === 'clean' && filt.allowedExplicit === false && filt.allowedClean === true && !filt.after, `allowed explicit=${filt.allowedExplicit}, clean=${filt.allowedClean}, current stayed ${filt.after ?? 'empty'}`);
+
+  // Guest playback works without any sign-in and the lazy bridge records local taste.
+  await go(cp, '/album/DWK123', '.page-album');
+  await sleep(500);
+  await cp.getByRole('button', { name: 'Play album' }).click();
+  await waitPlaying(cp, 1.0);
+  await sleep(700);
+  const guestPlay = await cp.evaluate(async () => {
+    const rt = await window.__lumen.community.ensure();
+    const st = rt.area.account.getState();
+    return {
+      isGuest: st.isGuest,
+      playing: window.__lumen.player.isPlaying(),
+      currentId: window.__lumen.player.getSnapshot().currentId || '',
+      position: window.__lumen.player.getPosition(),
+      taste: rt.social.taste.summary(),
+    };
+  });
+  check('Guest mode plays a real stream with no sign-in and the bridge records local taste', guestPlay.isGuest === true && guestPlay.playing && guestPlay.currentId.includes('April_Showers') && guestPlay.position > 0.8 && guestPlay.taste.plays >= 1, `guest=${guestPlay.isGuest} · playing=${guestPlay.playing} @ ${guestPlay.position.toFixed(1)} s · taste plays=${guestPlay.taste.plays}`);
+
+  // Friends and Together module views mount inside the lazy page.
+  await go(cp, '/community', '.page-community');
+  await cp.waitForSelector('.page-community .lm-area .lm-view', { timeout: 15000 });
+  await sleep(700);
+  await cp.locator('[data-community-tab-btn="friends"]').click();
+  await cp.waitForFunction(() => document.querySelector('.community-mount')?.getAttribute('data-community-view') === 'friends' && document.querySelector('.community-mount .lm-view'));
+  await sleep(900);
+  const fr = await cp.evaluate(() => ({
+    view: document.querySelector('.community-mount')?.getAttribute('data-community-view') || '',
+    text: (document.querySelector('.community-mount')?.textContent || '').replace(/\s+/g, ' '),
+    sw: document.documentElement.scrollWidth,
+    iw: window.innerWidth,
+  }));
+  check('Friends tab mounts the social profile view in guest mode without overflow', fr.view === 'friends' && /Your profile/.test(fr.text) && /Handle/.test(fr.text) && /this device/.test(fr.text) && fr.sw <= fr.iw, `view=${fr.view} · ${fr.sw}/${fr.iw}`);
+  await shot(cp, 'community-friends-dark');
+
+  await cp.locator('[data-community-tab-btn="together"]').click();
+  await cp.waitForFunction(() => document.querySelector('.community-mount')?.getAttribute('data-community-view') === 'together' && document.querySelector('.community-mount .lm-view'));
+  await sleep(900);
+  const tg = await cp.evaluate(() => ({
+    view: document.querySelector('.community-mount')?.getAttribute('data-community-view') || '',
+    text: (document.querySelector('.community-mount')?.textContent || '').replace(/\s+/g, ' '),
+    sw: document.documentElement.scrollWidth,
+    iw: window.innerWidth,
+  }));
+  check('Together tab mounts shared playlists, live rooms and comments in guest mode', tg.view === 'together' && /Shared playlists/.test(tg.text) && /Local demo/.test(tg.text) && /Listen together/.test(tg.text) && tg.sw <= tg.iw, `view=${tg.view} · ${tg.sw}/${tg.iw}`);
+
+  await cp.locator('[data-focus="playlist-title"]').fill('E2E share');
+  await cp.locator('[data-focus="playlist-description"]').fill('Link carried in the URL');
+  await cp.locator('[data-focus="playlist-create"]').click();
+  await cp.waitForFunction(() => [...document.querySelectorAll('.community-mount .lm-track-title')].some((el) => el.textContent?.trim() === 'E2E share'), null, { timeout: 8000 });
+  await sleep(400);
+  await cp.locator('.community-mount select[data-field^="add-track-"]').first().selectOption('DWK123:ProleteR_-_01_-_April_Showers.mp3');
+  await cp.locator('.community-mount [data-action="add-track"]').first().click();
+  await cp.waitForFunction(() => [...document.querySelectorAll('.community-mount .lm-chip')].some((el) => el.textContent?.includes('April Showers')), null, { timeout: 8000 });
+  await sleep(400);
+  await cp.locator('.community-mount [data-action="share-link"]').first().click();
+  await cp.waitForSelector('.community-mount input[data-focus^="link-"]', { timeout: 8000 });
+  await sleep(400);
+  const together = await cp.evaluate(() => ({
+    link: document.querySelector('.community-mount input[data-focus^="link-"]')?.value || '',
+    chips: document.querySelectorAll('.community-mount .lm-chip').length,
+    overflow: document.documentElement.scrollWidth > window.innerWidth,
+  }));
+  check('Together UI creates a local playlist, adds a catalog track and produces a share link', /#\/playlist\/local:/.test(together.link) && together.chips >= 1 && !together.overflow, `${together.chips} track chip · ${together.link.slice(0, 78)}…`);
+  await shot(cp, 'community-together-dark');
+
+  // Shared playlist deep link from a cold load.
+  await cp.goto(together.link, { waitUntil: 'load' });
+  await cp.waitForSelector('[data-shared-link="playlist"] .shared-track', { timeout: 15000 });
+  await sleep(600);
+  const sharedPl = await cp.evaluate(() => ({
+    title: document.querySelector('[data-shared-link="playlist"] .shared-title')?.textContent?.trim() || '',
+    meta: document.querySelector('[data-shared-link="playlist"] .shared-meta')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+    tracks: document.querySelectorAll('[data-shared-link="playlist"] .shared-track').length,
+    trackTitle: document.querySelector('[data-shared-link="playlist"] .shared-track strong')?.textContent?.trim() || '',
+    overflow: document.documentElement.scrollWidth > window.innerWidth,
+  }));
+  check('Opening a #/playlist/ link from cold load renders the shared playlist', sharedPl.title === 'E2E share' && sharedPl.tracks === 1 && sharedPl.trackTitle === 'April Showers' && /carried in the link/.test(sharedPl.meta) && !sharedPl.overflow, `${sharedPl.title} · ${sharedPl.tracks} track · ${sharedPl.meta}`);
+  await shot(cp, 'shared-playlist-dark');
+
+  await cp.locator('[data-shared-link="playlist"] .shared-actions .btn-primary').click();
+  await waitPlaying(cp, 1.0, 30000);
+  const sharedPlay = await cp.evaluate(() => ({
+    currentId: window.__lumen.player.getSnapshot().currentId || '',
+    playing: window.__lumen.player.isPlaying(),
+    source: window.__lumen.player.getSnapshot().source,
+    position: window.__lumen.player.getPosition(),
+  }));
+  check('Play from the shared playlist starts the real shell player', sharedPlay.playing && sharedPlay.currentId.includes('April_Showers') && sharedPlay.source === 'shared' && sharedPlay.position > 0.8, `${sharedPlay.currentId} · source=${sharedPlay.source}`);
+
+  await cp.locator('[data-shared-link="playlist"] .shared-actions .btn-quiet').click();
+  await cp.waitForFunction(() => [...document.querySelectorAll('[data-shared-link="playlist"] .shared-actions .btn')].some((b) => b.disabled && /Added to your library/.test(b.textContent || '')), null, { timeout: 8000 });
+  await sleep(400);
+  const imported = await cp.evaluate(() => {
+    const lib = window.__lumen.library.getState();
+    const pl = lib.playlists.find((p) => p.name === 'E2E share');
+    return { count: lib.playlists.length, found: Boolean(pl), tracks: pl?.trackIds || [], label: document.querySelector('[data-shared-link="playlist"] .shared-actions .btn-quiet')?.textContent?.trim() || '' };
+  });
+  check('Import adds the shared playlist and its tracks to the shell library', imported.found && imported.tracks.includes('DWK123:ProleteR_-_01_-_April_Showers.mp3') && /Added to your library/.test(imported.label), `${imported.label} · library playlists=${imported.count}`);
+
+  // Story deep link from a cold load.
+  await cp.goto(BASE + '/#/story/track/' + encodeURIComponent('DWK123:ProleteR_-_01_-_April_Showers.mp3'), { waitUntil: 'load' });
+  await cp.waitForSelector('[data-shared-link="story"] .shared-story-art', { timeout: 15000 });
+  await sleep(700);
+  const story = await cp.evaluate(() => ({
+    title: document.querySelector('[data-shared-link="story"] .shared-title')?.textContent?.trim() || '',
+    meta: document.querySelector('[data-shared-link="story"] .shared-meta')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+    actions: [...document.querySelectorAll('[data-shared-link="story"] .shared-actions .btn')].map((b) => b.textContent?.replace(/\s+/g, ' ').trim() || ''),
+    art: document.querySelectorAll('[data-shared-link="story"] .shared-story-art svg, [data-shared-link="story"] .shared-story-art img').length,
+    overflow: document.documentElement.scrollWidth > window.innerWidth,
+  }));
+  check('Opening a #/story/track/ link resolves the track with Play, album and artist actions', story.title === 'April Showers' && /ProleteR/.test(story.meta) && /Curses From Past Times/.test(story.meta) && story.actions.length === 3 && story.actions.some((a) => /Play track/.test(a)) && story.art >= 1 && !story.overflow, `${story.title} · ${story.meta} · actions=${story.actions.join(' / ')}`);
+  await shot(cp, 'shared-story-dark');
+  await cp.locator('[data-shared-link="story"] .shared-actions .btn-primary').click();
+  await waitPlaying(cp, 0.9, 30000);
+  const storyPlay = await cp.evaluate(() => ({ currentId: window.__lumen.player.getSnapshot().currentId || '', playing: window.__lumen.player.isPlaying() }));
+  check('Play track from a story link starts the real shell player', storyPlay.playing && storyPlay.currentId.includes('April_Showers'), storyPlay.currentId);
+
+  await cp.evaluate(() => { location.hash = '#/story/track/not-a-real-track'; });
+  await cp.waitForFunction(() => /Track not found/.test(document.querySelector('[data-shared-link="story"] .shared-title')?.textContent || ''), null, { timeout: 8000 });
+  const missing = await cp.evaluate(() => ({
+    title: document.querySelector('[data-shared-link="story"] .shared-title')?.textContent?.trim() || '',
+    note: document.querySelector('[data-shared-link="story"] .shared-meta')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+  }));
+  check('Unknown story track ids show an honest missing state', missing.title === 'Track not found' && missing.note.length > 20, `${missing.title} · ${missing.note.slice(0, 60)}`);
+
+  await cp.locator('[data-shared-link="story"] .back-link').click();
+  await cp.waitForSelector('.lu-home', { timeout: 8000 });
+  await sleep(400);
+  const homeBack = await cp.evaluate(() => ({ hash: location.hash, path: location.pathname, shared: Boolean(document.querySelector('[data-shared-link]')) }));
+  check('Back to Lumen from a shared route clears the hash and shows Home', homeBack.hash === '' && homeBack.shared === false && /\/$/.test(homeBack.path), `${homeBack.path}${homeBack.hash}`);
+  check('Community and shared routes stayed free of unexpected console errors', cErrors.length === 0, cErrors.slice(0, 3).join(' | ') || '0 unexpected errors');
+  await cc.close();
+}
+
+/* ------------------------------------ 11. layout audit at 390 and 320 px */
 const OVERFLOW_JS = `(() => {
   const vw = window.innerWidth;
   const bad = [];
@@ -646,7 +1057,7 @@ const OVERFLOW_JS = `(() => {
   return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, iw: vw, bad: [...new Set(bad)].slice(0, 6) };
 })()`;
 
-const ROUTES = ['/', '/search?q=ambient', '/library', '/for-you', '/recap', '/settings', '/album/OpenGoldbergVariations', '/mix/first-light', '/artist/scott-buckley', '/nope', '/discover'];
+const ROUTES = ['/', '/search?q=ambient', '/library', '/for-you', '/recap', '/settings', '/community', '/album/OpenGoldbergVariations', '/mix/first-light', '/artist/scott-buckley', '/nope', '/discover'];
 for (const width of [390, 320]) {
   section(`Layout audit at ${width} px`);
   const c = await browser.newContext(mobileOptions({ viewport: { width, height: width === 320 ? 700 : 844 } }));
@@ -654,11 +1065,12 @@ for (const width of [390, 320]) {
   const overflow = [];
   for (const route of ROUTES) {
     await go(p, route, '.page');
+    if (route === '/community') await p.waitForSelector('.page-community .lm-area .lm-view', { timeout: 15000 }).catch(() => {});
     await sleep(route.includes('search?') ? 2500 : 900);
     const r = await p.evaluate(OVERFLOW_JS);
     if (r.sw > r.cw || r.bad.length) overflow.push(`${route}: sw=${r.sw}/${r.cw} ${r.bad.join(', ')}`);
   }
-  check(`No sideways scroll or clipped content at ${width} px on 11 routes`, overflow.length === 0, overflow.length ? overflow.slice(0, 3).join(' | ') : 'all routes fit the viewport');
+  check(`No sideways scroll or clipped content at ${width} px on ${ROUTES.length} routes`, overflow.length === 0, overflow.length ? overflow.slice(0, 3).join(' | ') : 'all routes fit the viewport');
   if (width === 390) {
     const small = [];
     let total = 0;

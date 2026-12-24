@@ -63,6 +63,7 @@ export function Rail() {
     { to: '/library', key: 'navLibrary', icon: 'library', active: path === '/library' || path.startsWith('/playlist/') },
     { to: '/for-you', key: 'navForYou', icon: 'sparkles', active: path === '/for-you' },
     { to: '/recap', key: 'navRecap', icon: 'recap', active: path === '/recap' },
+    { to: '/community', key: 'navCommunity', icon: 'user', active: path === '/community' },
     { to: '/settings', key: 'navSettings', icon: 'settings', active: path === '/settings' },
   ];
   return (

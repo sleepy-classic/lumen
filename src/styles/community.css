@@ -1,0 +1,262 @@
+/* Account + social modules mapped onto the shell's single --lu-* token set.
+   Imported after account.css and social.css so these rules win. */
+
+.lm-area.lm-area {
+  --lm-text: var(--lu-text, #f4f6fb);
+  --lm-text-soft: var(--lu-text-muted, #c3cae2);
+  --lm-accent: var(--lu-accent, #ffb25c);
+  --lm-accent-strong: var(--lu-accent, #ffb25c);
+  --lm-danger: var(--lu-danger, #ffb4b4);
+  --lm-ok: var(--lu-success, #9be7c4);
+  --lm-radius: var(--lu-r-panel, 24px);
+  --lm-radius-sm: var(--lu-r-tile, 14px);
+  color: var(--lm-text);
+  font-family: var(--lu-font-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+}
+
+.lm-area .lm-glass {
+  background: linear-gradient(180deg, var(--lu-glass-hi) 0%, var(--lu-glass-lo) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid var(--lu-border);
+  box-shadow:
+    inset 0 1px 0 var(--lu-edge-hi),
+    inset 0 0 0 1px var(--lu-edge-lo),
+    var(--lu-shadow-soft);
+}
+
+.lm-area .lm-card-title .lm-icon,
+.lm-area .lm-note .lm-icon,
+.lm-area .lm-section-label .lm-icon {
+  color: var(--lu-accent-text);
+}
+
+.lm-area :focus-visible {
+  outline: 2px solid var(--lu-focus);
+  outline-offset: 2px;
+}
+
+.lm-area .lm-badge-soft {
+  background: color-mix(in srgb, var(--lu-accent) 26%, transparent);
+  border-color: var(--lu-border);
+  color: var(--lu-text);
+}
+
+.lm-area .lm-btn-primary {
+  background: var(--lu-accent);
+  border-color: transparent;
+  color: var(--lu-on-accent);
+  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--lu-accent) 55%, #000);
+}
+
+.lm-area .lm-btn-primary:hover:not(:disabled) {
+  background: var(--lu-accent);
+  filter: brightness(1.06);
+}
+
+.lm-area .lm-btn-ghost,
+.lm-area .lm-btn-icon {
+  background: var(--lu-chip);
+  border-color: var(--lu-border);
+  color: var(--lu-text);
+}
+
+.lm-area .lm-btn-ghost:hover:not(:disabled),
+.lm-area .lm-btn-icon:hover:not(:disabled) {
+  background: var(--lu-chip-hover);
+}
+
+.lm-area .lm-seg-btn[aria-pressed='true'],
+.lm-area .lm-seg-btn[aria-selected='true'] {
+  background: var(--lu-accent);
+  color: var(--lu-on-accent);
+  border-color: transparent;
+}
+
+.lm-area .lm-input,
+.lm-area .lm-select {
+  background-color: color-mix(in srgb, var(--lu-surface-strong) 62%, transparent);
+  border-color: var(--lu-border);
+  color: var(--lu-text);
+}
+
+.lm-area .lm-select option {
+  background: var(--lu-surface);
+  color: var(--lu-text);
+}
+
+.lm-area .lm-seg,
+.lm-area .lm-row,
+.lm-area .lm-playlist,
+.lm-area .lm-comment,
+.lm-area .lm-live-room,
+.lm-area .lm-profile-chip,
+.lm-area .lm-empty {
+  background: var(--lu-chip);
+  border-color: var(--lu-border);
+}
+
+.lm-area .lm-opened {
+  background: color-mix(in srgb, var(--lu-accent) 16%, transparent);
+  border-color: var(--lu-border);
+}
+
+.lm-area .lm-switch[aria-checked='true']::before {
+  background: var(--lu-accent);
+}
+
+.lm-area .lm-pill {
+  background: var(--lu-chip);
+  border-color: var(--lu-border);
+  color: var(--lu-text);
+}
+
+.lm-area .lm-match-score {
+  color: var(--lu-success);
+}
+
+/* Community page mount: the page already has a title and tabs. */
+.community-mount .lm-view-head {
+  display: none;
+}
+
+.community-mount .lm-cards {
+  margin-top: 2px;
+}
+
+.community-sync-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 4px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.community-sync-note strong {
+  color: var(--ink);
+}
+
+.community-sync-note .icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent-deep);
+}
+
+/* Shared #/playlist/ and #/story/ links */
+.shared-page {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.shared-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 24px;
+}
+
+.shared-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.shared-kicker {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.shared-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  line-height: 1.2;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.shared-meta {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.shared-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.shared-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shared-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--glass-tint-2);
+  border: 1px solid var(--glass-edge-soft);
+  min-width: 0;
+}
+
+.shared-track-index {
+  flex: none;
+  width: 22px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.shared-track-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.shared-track-text strong {
+  font-size: 14.5px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.shared-track-text span {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.shared-story-art {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 2px;
+}
+
+.shared-community-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}

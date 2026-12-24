@@ -5,6 +5,7 @@ import { Art } from './Art';
 import { useT, translate } from '../lib/i18n';
 import { player, usePlayer, subscribePosition, type Palette } from '../lib/player';
 import { WaveformSeekBar, rgbToHex, t as playerT, type WaveformColors } from '../features/player';
+import { LyricsPanel } from '../features/lyrics';
 import * as store from '../lib/store';
 import { getPlaylistName, isLiked, playlistCount, useLibraryVersion } from '../lib/library';
 import { albumMap, artistBySlug, artPalette, mixMap, slugify } from '../lib/catalog';
@@ -350,6 +351,41 @@ function QueueRow({
   );
 }
 
+/* ---------- lyrics (module panel, real player clock) ---------- */
+
+function NpLyrics({ track, playing, lang }: { track: Track; playing: boolean; lang: Lang }) {
+  const [position, setPosition] = useState(() => player.getPosition());
+  const [positionAt, setPositionAt] = useState(() => performance.now());
+
+  useEffect(() => {
+    const sync = () => {
+      setPosition(player.getPosition());
+      setPositionAt(performance.now());
+    };
+    sync();
+    return subscribePosition(sync);
+  }, [track.id]);
+
+  const lyricsTrack = useMemo(
+    () => ({ id: track.id, title: track.title, artist: track.artist, album: track.album, duration: track.duration }),
+    [track.id, track.title, track.artist, track.album, track.duration],
+  );
+
+  return (
+    <LyricsPanel
+      track={lyricsTrack}
+      position={position}
+      positionAt={positionAt}
+      playing={playing}
+      lang={lang}
+      onSeek={(seconds) => player.seek(seconds)}
+      onPlay={() => void player.play()}
+      onSetVolume={(v) => player.setVolume(v)}
+      getVolume={() => player.getSnapshot().volume}
+    />
+  );
+}
+
 /* ---------- Now Playing ---------- */
 
 export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -378,6 +414,7 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
   const [pinBusy, setPinBusy] = useState(false);
   const [queueOpen, setQueueOpen] = useState(false);
   const [queueSnap, setQueueSnap] = useState<'half' | 'full' | 'closed'>('closed');
+  const [lyricsOpen, setLyricsOpen] = useState(true);
   const [sleepLeft, setSleepLeft] = useState('');
   const npRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -416,6 +453,8 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
     const tm = setTimeout(() => closeBtnRef.current?.focus({ preventScroll: true }), 80);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        /* Fullscreen lyrics owns Escape: close it without closing Now Playing. */
+        if (document.querySelector('.ly-fs')) return;
         if (queueOpen) {
           setQueueOpen(false);
           setQueueSnap('closed');
@@ -665,6 +704,25 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
             </button>
             {playlistsLen === 0 && <span className="sr-only">0 playlists</span>}
           </p>
+
+          <div className={`np-lyrics ${lyricsOpen ? 'is-open' : ''}`}>
+            <button
+              type="button"
+              className="np-lyrics-toggle"
+              aria-expanded={lyricsOpen}
+              aria-controls="np-lyrics-body"
+              onClick={() => setLyricsOpen((v) => !v)}
+            >
+              <Icon name="note" size={18} />
+              <span>{t('playerLyrics')}</span>
+              <Icon name={lyricsOpen ? 'chevronUp' : 'chevronDown'} size={18} />
+            </button>
+            {lyricsOpen && (
+              <div id="np-lyrics-body" className="np-lyrics-body">
+                <NpLyrics track={track} playing={playing} lang={lang} />
+              </div>
+            )}
+          </div>
         </div>
 
         <QueueDrawer

@@ -115,6 +115,16 @@ for (const t of design.THEMES) {
   check('Old shell theme engine and theme data are removed', !(await exists('src/lib/theme.ts')) && !(await exists('src/data/themes.json')) && !/themes\.json/.test(mainSrc), 'src/lib/theme.ts and src/data/themes.json absent');
   const imports = ['features/design/styles/base.css', 'features/design/styles/widgets.css', 'features/design/styles/screens.css', 'features/player/player.css'];
   check('Player and design stylesheets are imported once each', imports.every((p) => mainSrc.split(p).length - 1 === 1), imports.map((p) => p.split('/').pop()).join(', '));
+
+  const communitySrc = await readFile(rel('src/lib/community.ts'), 'utf8');
+  const npSrc = await readFile(rel('src/components/NowPlaying.tsx'), 'utf8');
+  const appSrc = await readFile(rel('src/App.tsx'), 'utf8');
+  const routerSrc = await readFile(rel('src/lib/router.ts'), 'utf8');
+  check('Account and social stylesheets are imported once in the lazy community chunk', communitySrc.split('features/account/ui/account.css').length - 1 === 1 && communitySrc.split('features/social/ui/social.css').length - 1 === 1 && !mainSrc.includes('account.css') && !mainSrc.includes('social.css'), 'account.css + social.css once, not in first load');
+  check('--lm-* account/social tokens map onto the shell --lu-* design tokens', /--lm-text:\s*var\(--lu-text/.test(await readFile(rel('src/styles/community.css'), 'utf8')) && /--lm-accent:\s*var\(--lu-accent/.test(await readFile(rel('src/styles/community.css'), 'utf8')), 'community.css maps --lm-* to --lu-*');
+  check('LyricsPanel is mounted in Now Playing with the real position and the shell playerLyrics string', /<LyricsPanel/.test(npSrc) && /subscribePosition/.test(npSrc) && /getPosition\(\)/.test(npSrc) && /playerLyrics/.test(npSrc) && /document\.querySelector\('\.ly-fs'\)/.test(npSrc), 'real clock + Escape guard + playerLyrics');
+  check('Account, social and playback bridge are wired lazily with private-session sync and both hash routes', /createAccountArea/.test(communitySrc) && /createSocialArea/.test(communitySrc) && /createPlaybackBridge/.test(communitySrc) && /syncWithPrivacy\(true\)/.test(communitySrc) && /registerPlaybackBridgeLoader/.test(appSrc) && /useLocationHash/.test(appSrc) && /#\/playlist\//.test(appSrc) && /#\/story\/track\//.test(appSrc) && /#\/playlist\//.test(routerSrc), 'account + social + bridge + privacy + hash routes');
+  check('Supabase config is one public value; no old separate sync client remains', (await exists('src/lib/supabase-config.ts')) && !(await exists('src/lib/sync.ts')) && /VITE_SUPABASE_URL/.test(await readFile(rel('src/lib/supabase-config.ts'), 'utf8')) && /SUPABASE_CONFIG/.test(communitySrc), 'src/lib/supabase-config.ts (may be empty → guest + sync-off note)');
 }
 
 /* -------------------------------------------------------------------- i18n */
@@ -366,6 +376,9 @@ section('Security and secrets');
   if (!/media-src[^"]*\*\.archive\.org/.test(csp)) cspProblems.push('media-src archive.org');
   if (!/img-src[^"]*\*\.archive\.org/.test(csp)) cspProblems.push('img-src archive.org');
   if (!/connect-src[^"]*\*\.archive\.org/.test(csp)) cspProblems.push('connect-src archive.org');
+  if (!/connect-src[^"]*https:\/\/lrclib\.net/.test(csp)) cspProblems.push('connect-src lrclib.net');
+  if (!/connect-src[^"]*https:\/\/api\.mymemory\.translated\.net/.test(csp)) cspProblems.push('connect-src mymemory');
+  if (!/connect-src[^"]*wss:\/\/\*\.supabase\.co/.test(csp)) cspProblems.push('connect-src supabase realtime');
   if (!/frame-ancestors 'none'/.test(csp)) cspProblems.push("frame-ancestors 'none'");
   check('Site worker sends a strict Content-Security-Policy', cspProblems.length === 0, cspProblems.length ? `missing ${cspProblems.join(', ')}` : "script-src 'self', archive.org media/img/connect, no framing");
   check('Site worker sets SPA fallback and hardening headers', /env\.ASSETS\.fetch/.test(worker) && /X-Content-Type-Options/.test(worker) && /Referrer-Policy/.test(worker) && /Permissions-Policy/.test(worker), 'ASSETS + nosniff + referrer + permissions');
@@ -378,7 +391,7 @@ section('Security and secrets');
     if (/service_role|SUPABASE_SERVICE|sk_live_|sk_test_|-----BEGIN [A-Z ]*PRIVATE KEY-----|AIza[0-9A-Za-z_-]{35}/.test(text)) leaks.push(f);
   }
   check('No secret keys or service-role tokens in the client bundle', leaks.length === 0, leaks.length ? leaks.join(', ') : `${distFiles.length} build files scanned`);
-  check('Optional sync uses only public build-time variables', /VITE_SUPABASE_URL/.test(await readFile(rel('src/lib/sync.ts'), 'utf8')) && /VITE_SUPABASE_ANON_KEY/.test(await readFile(rel('src/lib/sync.ts'), 'utf8')) && (await exists('supabase/schema.sql')), 'VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY + supabase/schema.sql with RLS');
+  check('Optional sync uses only public build-time variables', /VITE_SUPABASE_URL/.test(await readFile(rel('src/lib/supabase-config.ts'), 'utf8')) && /VITE_SUPABASE_ANON_KEY/.test(await readFile(rel('src/lib/supabase-config.ts'), 'utf8')) && (await exists('supabase/schema.sql')), 'VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY in one config value + supabase/schema.sql with RLS');
   const schema = await readFile(rel('supabase/schema.sql'), 'utf8');
   check('Supabase schema enables Row Level Security for every operation', /enable row level security/.test(schema) && ['select', 'insert', 'update', 'delete'].every((op) => new RegExp(`for ${op}`).test(schema)) && /auth\.uid\(\) = user_id/.test(schema), 'owner-only select/insert/update/delete policies');
 }

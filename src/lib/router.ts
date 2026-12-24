@@ -33,9 +33,11 @@ function read(): RouteInfo {
 function emit() {
   current = read();
   listeners.forEach((l) => l());
+  window.dispatchEvent(new Event('lumen:location'));
 }
 
 window.addEventListener('popstate', emit);
+window.addEventListener('hashchange', emit);
 
 export function navigate(to: string, opts: { replace?: boolean } = {}): void {
   const target = withBase(to);
@@ -53,6 +55,24 @@ export function useRoute(): RouteInfo {
     },
     () => current,
     () => current,
+  );
+}
+
+/** Hash links used by the social area (#/playlist/…, #/story/track/…). */
+export function useLocationHash(): string {
+  return useSyncExternalStore(
+    (cb) => {
+      window.addEventListener('hashchange', cb);
+      window.addEventListener('popstate', cb);
+      window.addEventListener('lumen:location', cb);
+      return () => {
+        window.removeEventListener('hashchange', cb);
+        window.removeEventListener('popstate', cb);
+        window.removeEventListener('lumen:location', cb);
+      };
+    },
+    () => window.location.hash,
+    () => window.location.hash,
   );
 }
 

@@ -6,63 +6,17 @@ import { getDesignArea } from '../lib/design';
 import { mountThemePanel, type ThemePanelView } from '../features/design/theme-panel.ts';
 import { storageInfo, syncStorageSupported, type StorageInfo } from '../lib/offline';
 import { clearOffline } from '../lib/actions';
-import * as sync from '../lib/sync';
-import { showToast } from '../lib/ui';
-import { fmtBytes, fmtDate } from '../lib/format';
+import { Link } from '../components/Link';
+import { supabaseConfigured } from '../lib/supabase-config';
+import { fmtBytes } from '../lib/format';
 import { catalogStats } from '../lib/catalog';
 import { player, usePlayer } from '../lib/player';
 import { EQ_FREQS, EQ_PRESET_IDS, QUALITY_SETTINGS, SPEED_PRESETS } from '../features/player/audio-settings.ts';
 import { t as playerT } from '../features/player/strings.ts';
 import type { EqPresetId, QualitySetting } from '../features/player/types.ts';
-function SyncCard() {
-  const { t, lang } = useT();
-  const info = store.useStore((s) => s.sync);
-  const configured = sync.syncConfigured();
-  const session = sync.currentSession();
-  const [email, setEmail] = useState(session?.email || '');
-  const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-
-  const doSync = async (announce = true) => {
-    await sync.pullPlaylists();
-    await sync.pushPlaylists();
-    if (announce) showToast(t('toastSyncDone'));
-  };
-
-  const run = async (fn: () => Promise<void>) => {
-    setBusy(true);
-    setError('');
-    try {
-      await fn();
-    } catch (e) {
-      const msg = (e as Error)?.message || 'error';
-      if (msg === 'confirm-email') showToast(t('toastConfirmEmail'));
-      else {
-        setError(msg);
-        showToast(t('toastSyncError', { msg }));
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const signIn = () =>
-    run(async () => {
-      const s = await sync.signIn(email.trim(), password);
-      setPassword('');
-      await doSync(false);
-      showToast(t('toastSignedIn', { email: s.user.email || email.trim() }));
-    });
-
-  const signUp = () =>
-    run(async () => {
-      const s = await sync.signUp(email.trim(), password);
-      setPassword('');
-      await doSync(false);
-      showToast(t('toastSignedIn', { email: s.user.email || email.trim() }));
-    });
-
+function CommunityCard() {
+  const { t } = useT();
+  const configured = supabaseConfigured();
   return (
     <section className="set-card glass glass-2" aria-labelledby="set-sync">
       <h2 className="set-title" id="set-sync">
@@ -73,64 +27,15 @@ function SyncCard() {
           <p className="set-lead">{t('settingsSyncOffTitle')}</p>
           <p className="set-hint">{t('settingsSyncOffBody')}</p>
         </>
-      ) : info.email ? (
-        <>
-          <p className="set-lead">{t('settingsSyncedAs', { email: info.email })}</p>
-          <p className="set-hint">{info.lastSync ? t('settingsLastSync', { when: fmtDate(info.lastSync, lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) : t('settingsNeverSynced')}</p>
-          <div className="action-row">
-            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => run(() => doSync(true))}>
-              <Icon name="recap" size={18} />
-              <span>{t('settingsSyncNow')}</span>
-            </button>
-            <button
-              type="button"
-              className="btn btn-quiet"
-              disabled={busy}
-              onClick={() => {
-                sync.signOut();
-                store.setSync({});
-                showToast(t('toastSignedOut'));
-              }}
-            >
-              <Icon name="logout" size={18} />
-              <span>{t('settingsSignOut')}</span>
-            </button>
-          </div>
-        </>
       ) : (
-        <>
-          <p className="set-hint">{t('settingsSyncIntro')}</p>
-          <form
-            className="form-col"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (email.trim() && password) void signIn();
-            }}
-          >
-            <label className="field">
-              <span className="field-label">{t('settingsEmail')}</span>
-              <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" required />
-            </label>
-            <label className="field">
-              <span className="field-label">{t('settingsPassword')}</span>
-              <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" minLength={6} required />
-            </label>
-            {error && (
-              <p className="form-error" role="alert">
-                {error}
-              </p>
-            )}
-            <div className="action-row">
-              <button type="submit" className="btn btn-primary" disabled={busy || !email.trim() || password.length < 6}>
-                {t('settingsSignIn')}
-              </button>
-              <button type="button" className="btn btn-quiet" disabled={busy || !email.trim() || password.length < 6} onClick={() => void signUp()}>
-                {t('settingsSignUp')}
-              </button>
-            </div>
-          </form>
-        </>
+        <p className="set-hint">{t('settingsSyncIntro')}</p>
       )}
+      <div className="action-row">
+        <Link to="/community" className="btn btn-primary">
+          <Icon name="user" size={18} />
+          <span>{t('settingsOpenCommunity')}</span>
+        </Link>
+      </div>
     </section>
   );
 }
@@ -440,7 +345,7 @@ export function Settings() {
         </div>
       </section>
 
-      <SyncCard />
+      <CommunityCard />
 
       <section className="set-card glass glass-2" aria-labelledby="set-about">
         <h2 className="set-title" id="set-about">

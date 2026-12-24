@@ -2,8 +2,9 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Background } from './components/Background';
 import { Shell } from './components/Shell';
 import { OverlaySheets, ToastHost } from './components/OverlaySheets';
-import { useRoute } from './lib/router';
+import { useRoute, useLocationHash } from './lib/router';
 import { useStore } from './lib/store';
+import { registerPlaybackBridgeLoader } from './lib/playback-gate';
 import { translate } from './lib/i18n';
 import { showToast } from './lib/ui';
 import { player } from './lib/player';
@@ -11,6 +12,9 @@ import { setLibraryLocale } from './lib/library';
 import { installDesignEvents } from './lib/design-events';
 import { Home } from './pages/Home';
 import { Settings } from './pages/Settings';
+
+const CommunityPage = lazy(() => import('./pages/Community').then((m) => ({ default: m.CommunityPage })));
+const SharedLinkPage = lazy(() => import('./pages/SharedLink').then((m) => ({ default: m.SharedLinkPage })));
 
 const DiscoverPage = lazy(() => import('./pages/Discover').then((m) => ({ default: m.DiscoverPage })));
 const Library = lazy(() => import('./pages/Library').then((m) => ({ default: m.Library })));
@@ -37,6 +41,7 @@ function renderRoute(path: string) {
   if (path === '/for-you') return <ForYouPage />;
   if (path === '/recap') return <RecapPage />;
   if (path === '/settings') return <Settings />;
+  if (path === '/community') return <CommunityPage />;
   m = path.match(/^\/playlist\/([^/]+)$/);
   if (m) return <PlaylistPage id={decodeURIComponent(m[1])} />;
   m = path.match(/^\/album\/([^/]+)$/);
@@ -50,6 +55,8 @@ function renderRoute(path: string) {
 
 export function App() {
   const route = useRoute();
+  const hash = useLocationHash();
+  const sharedHash = hash.startsWith('#/playlist/') || hash.startsWith('#/story/track/') ? hash : '';
   const settings = useStore((s) => s.settings);
   const [npOpen, setNpOpen] = useState(false);
   const [npMounted, setNpMounted] = useState(false);
@@ -57,6 +64,11 @@ export function App() {
   	useEffect(() => {
 		player.init();
 	}, []);
+
+  /* Account + social stay lazy: load on the first track start or a community view. */
+  useEffect(() => {
+    registerPlaybackBridgeLoader(() => import('./lib/community').then((m) => m.ensureCommunityBridge()));
+  }, []);
 
 	/* The audio engine is split out of the initial home load; other pages use it at once. */
 	useEffect(() => {
@@ -77,7 +89,7 @@ export function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [route.path]);
+  }, [route.path, sharedHash]);
 
   useEffect(() => {
     const onOnline = () => showToast(translate(settings.lang, 'online'));
@@ -111,8 +123,10 @@ export function App() {
           setNpOpen(true);
         }}
       >
-        <div className="page-transition" key={route.path}>
-          <Suspense fallback={<div className="page" aria-busy="true" />}>{renderRoute(route.path)}</Suspense>
+        <div className="page-transition" key={route.path + sharedHash}>
+          <Suspense fallback={<div className="page" aria-busy="true" />}>
+            {sharedHash ? <SharedLinkPage hash={sharedHash} /> : renderRoute(route.path)}
+          </Suspense>
         </div>
       </Shell>
       {npMounted && (

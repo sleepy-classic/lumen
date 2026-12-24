@@ -18,7 +18,10 @@
     "test:library": "node --test \"tests/library/*.test.ts\"",
     "test:discover": "node --test \"tests/discover/*.test.ts\"",
     "test:design": "node --test \"tests/design/*.test.ts\"",
-    "test:modules": "npm run test:player && npm run test:library && npm run test:discover && npm run test:design"
+    "test:lyrics": "node --import ./tests/lyrics/register.mjs --test \"tests/lyrics/*.test.ts\"",
+    "test:account": "node --test \"tests/account/*.test.js\"",
+    "test:social": "node --test \"tests/social/*.test.js\"",
+    "test:modules": "npm run test:player && npm run test:library && npm run test:discover && npm run test:design && npm run test:lyrics && npm run test:account && npm run test:social"
   },
   "dependencies": {
     "react": "^19.3.1",

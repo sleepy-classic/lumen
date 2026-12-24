@@ -8,7 +8,7 @@ const CSP = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://archive.org https://*.archive.org",
   "media-src 'self' blob: https://archive.org https://*.archive.org",
-  "connect-src 'self' https://archive.org https://*.archive.org https://*.supabase.co",
+  "connect-src 'self' https://archive.org https://*.archive.org https://*.supabase.co wss://*.supabase.co https://lrclib.net https://api.mymemory.translated.net",
   "font-src 'self'",
   "manifest-src 'self'",
   "worker-src 'self'",

@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-24T14:52:58.345Z",
-  "passed": 56,
+  "ranAt": "2026-12-24T15:39:25.014Z",
+  "passed": 61,
   "failed": 0,
   "siteUrl": "https://sleepy-classic.github.io/lumen",
   "worstTextContrast": {
@@ -141,14 +141,39 @@
       "detail": "base.css, widgets.css, screens.css, player.css"
     },
     {
+      "name": "Account and social stylesheets are imported once in the lazy community chunk",
+      "ok": true,
+      "detail": "account.css + social.css once, not in first load"
+    },
+    {
+      "name": "--lm-* account/social tokens map onto the shell --lu-* design tokens",
+      "ok": true,
+      "detail": "community.css maps --lm-* to --lu-*"
+    },
+    {
+      "name": "LyricsPanel is mounted in Now Playing with the real position and the shell playerLyrics string",
+      "ok": true,
+      "detail": "real clock + Escape guard + playerLyrics"
+    },
+    {
+      "name": "Account, social and playback bridge are wired lazily with private-session sync and both hash routes",
+      "ok": true,
+      "detail": "account + social + bridge + privacy + hash routes"
+    },
+    {
+      "name": "Supabase config is one public value; no old separate sync client remains",
+      "ok": true,
+      "detail": "src/lib/supabase-config.ts (may be empty → guest + sync-off note)"
+    },
+    {
       "name": "English and German dictionaries have the same keys",
       "ok": true,
-      "detail": "307 keys each"
+      "detail": "335 keys each"
     },
     {
       "name": "Every translation key used in code exists in the dictionary",
       "ok": true,
-      "detail": "199 keys referenced"
+      "detail": "212 keys referenced"
     },
     {
       "name": "German dictionary is real German (not just copied English)",
@@ -158,7 +183,7 @@
     {
       "name": "No emoji in UI source or static files",
       "ok": true,
-      "detail": "140 files scanned, icons are drawn SVG"
+      "detail": "199 files scanned, icons are drawn SVG"
     },
     {
       "name": "No external font or stylesheet requests",
@@ -203,7 +228,7 @@
     {
       "name": "Service worker precaches the app shell",
       "ok": true,
-      "detail": "27 files"
+      "detail": "35 files"
     },
     {
       "name": "Every hashed bundle in index.html is precached for offline launch",
@@ -258,12 +283,12 @@
     {
       "name": "First load (HTML, CSS, JS, boot script, manifest) is under 200 KB gzipped",
       "ok": true,
-      "detail": "194.3 KB gzipped; largest assets/index-B7L1iBmD.js 168.6 KB"
+      "detail": "195.7 KB gzipped; largest assets/index-dYjOZhD-.js 169.9 KB"
     },
     {
       "name": "Single JS bundle and single CSS file (no waterfall)",
       "ok": true,
-      "detail": "168.6 KB JS, 21.9 KB CSS gzipped"
+      "detail": "169.9 KB JS, 22.0 KB CSS gzipped"
     },
     {
       "name": "Site worker sends a strict Content-Security-Policy",
@@ -278,12 +303,12 @@
     {
       "name": "No secret keys or service-role tokens in the client bundle",
       "ok": true,
-      "detail": "32 build files scanned"
+      "detail": "40 build files scanned"
     },
     {
       "name": "Optional sync uses only public build-time variables",
       "ok": true,
-      "detail": "VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY + supabase/schema.sql with RLS"
+      "detail": "VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY in one config value + supabase/schema.sql with RLS"
     },
     {
       "name": "Supabase schema enables Row Level Security for every operation",

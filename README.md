@@ -17,10 +17,18 @@ All phone screenshots are 390 × 844 CSS px at 2× DPR, rendered by the end-to-e
 | Search | ![Search dark](screenshots/search-dark.png) | ![Search light](screenshots/search-light.png) |
 | Library | ![Library dark](screenshots/library-dark.png) | — |
 | Now Playing | ![Now Playing dark](screenshots/now-playing-dark.png) | — |
-| Player bar (lyrics-free) | ![Lyrics-free player bar](screenshots/player-lyrics-free-dark.png) | — |
+| Now Playing — synced lyrics | ![Now Playing with lyrics](screenshots/now-playing-lyrics-dark.png) | — |
+| Fullscreen lyrics | ![Fullscreen lyrics](screenshots/lyrics-fullscreen-dark.png) | — |
+| Lyrics — honest empty state | ![No lyrics state](screenshots/lyrics-empty-dark.png) | — |
+| Player bar (compact, no lyrics surface) | ![Lyrics-free player bar](screenshots/player-lyrics-free-dark.png) | — |
 | Settings | ![Settings dark](screenshots/settings-dark.png) | ![Settings light](screenshots/settings-light.png) |
+| Account & community | ![Account dark](screenshots/community-account-dark.png) | — |
+| Friends | ![Friends dark](screenshots/community-friends-dark.png) | — |
+| Together | ![Together dark](screenshots/community-together-dark.png) | — |
+| Shared playlist (`#/playlist/`) | ![Shared playlist](screenshots/shared-playlist-dark.png) | — |
+| Story link (`#/story/track/`) | ![Shared story](screenshots/shared-story-dark.png) | — |
 
-Extras: [Settings in German](screenshots/settings-de.png) · [desktop home, 1440 × 900](screenshots/desktop-home.png) · [throttled live home](screenshots/live-throttled-home.png) · [live Now Playing](screenshots/live-now-playing.png)
+Extras: [Settings in German](screenshots/settings-de.png) · [desktop home, 1440 × 900](screenshots/desktop-home.png) · [throttled live home](screenshots/live-throttled-home.png) · [live Now Playing](screenshots/live-now-playing.png) · [live community](screenshots/live-community.png)
 
 ## What it does
 
@@ -29,6 +37,9 @@ Extras: [Settings in German](screenshots/settings-de.png) · [desktop home, 1440
 - **Library** — four tabs: playlists (create, rename, add, reorder by drag or buttons, delete), liked tracks, recently played and pinned (offline) tracks. A listening Recap page shows minutes, plays, top artists, top tracks, top genres and a month-by-month view, all from local history.
 - **For You** — a personalised mix rebuilt from your likes, plays and skips, stored on the device.
 - **Player** — persistent glass player bar; full-screen Now Playing with seek, play/pause, next/previous, shuffle, repeat off/all/one, volume, sleep timer, optional crossfade, like, offline pin, add-to-playlist, a draggable queue sheet, and a source row (artist · licence · licence link).
+- **Lyrics in Now Playing** — the lyrics module panel is mounted inside Now Playing with the real player clock. LRCLIB synced lines highlight and seek on tap; a fullscreen view opens over the sheet (Escape closes only the fullscreen layer, a second Escape closes Now Playing); an optional MyMemory second-language translation, karaoke and count-in controls are included. Tracks without a synced match show an honest "No lyrics for this track" state, never generated lines.
+- **Account & community** — a lazy `/community` page with Account, Friends and Together tabs from the account and social modules: guest mode is the default; local demo accounts, profiles, follows, feed, shared playlists, listen-together rooms and comments work in the browser with no sign-in. With no Supabase keys the page says sync is off. Account settings include language, explicit filter and private session (which calls `syncWithPrivacy(true)` and makes the playback bridge skip sharing and taste).
+- **Shared links** — `#/playlist/…` opens a shared playlist (guest/local links carry the data in the URL; signed-in links use the share id) with Play playlist and Add to my library; `#/story/track/…` resolves a track with Play track, Go to album and Go to artist. Both work from a cold load with no account, and unknown links show an honest missing state.
 - **Album, Artist, Mix, Playlist pages**, with deep links (`/album/…`, `/playlist/…`).
 - **Running order and resume** — queue, position and history survive a reload.
 - **Home and widgets** — the design module's reorderable shelves and twelve glass widgets, wired to the shell player through `lumen:*` events.
@@ -41,7 +52,7 @@ Extras: [Settings in German](screenshots/settings-de.png) · [desktop home, 1440
 - **Media Session** — lock-screen/notification metadata and transport controls via the Media Session API.
 - **Offline** — service worker precaches the app shell; tracks you pin are stored in the Cache API (with HTTP Range support) and replay with the network off.
 - **PWA** — web manifest, maskable icons, Apple touch icon, standalone display, Add to Home Screen.
-- **Optional sync** — playlists, likes and history can sync to your own Supabase project with row-level security (public anon key only; see below).
+- **Optional sync** — account and social data can sync to your own Supabase project with row-level security (public anon key only). The client reads one public build-time config value (`src/lib/supabase-config.ts`, from `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`); when it is empty the account UI runs in guest mode with an honest sync-off note (see below).
 
 ## Free and legal music only
 
@@ -60,11 +71,11 @@ Reports are committed in [`docs/`](docs/). All numbers are from headless Chromiu
 
 | Check | Result | Report |
 | --- | --- | --- |
-| Static quality checks | 56 / 56 pass | [`docs/checks.json`](docs/checks.json) |
-| Browser end-to-end checks (mobile + desktop, 5 themes, 2 languages, offline) | 62 / 62 pass | [`docs/e2e-report.json`](docs/e2e-report.json) |
+| Static quality checks | 61 / 61 pass | [`docs/checks.json`](docs/checks.json) |
+| Browser end-to-end checks (mobile + desktop, 5 themes, 2 languages, lyrics, community, shared links, offline) | 91 / 91 pass | [`docs/e2e-report.json`](docs/e2e-report.json) |
 | Real streams (HTTP Range `bytes=0-2047` per track) | 130 / 130 → HTTP 206, `audio/mpeg`, CORS `*`, median 679 ms | [`docs/stream-verification.json`](docs/stream-verification.json) |
-| Live site checks (perf, playback, Media Session, manifest, SW, offline reload) | 14 / 14 pass | [`docs/live-report.json`](docs/live-report.json) |
-| Module test suites | player 172 / 172, library 77 / 77, discover 140 pass + 8 skip, design 51 / 51 | `npm run test:modules` |
+| Live site checks (perf, playback, Media Session, lyrics, CSP, community, manifest, SW, offline reload) | 17 / 17 pass | [`docs/live-report.json`](docs/live-report.json) |
+| Module test suites | player 172 / 172, library 77 / 77, discover 140 pass + 8 skip, design 51 / 51, lyrics 33 / 33, account 33 / 33, social 27 / 27 | `npm run test:modules` |
 
 Live performance on https://sleepy-classic.github.io/lumen/ (Slow 4G + 4× CPU slowdown, 390 × 844, run 2026-12-24T14:58Z):
 
@@ -102,14 +113,18 @@ src/
   features/library      playlist/folder/like/smart/bin store and UI helpers
   features/discover     search, browse, mixes, radio, prompt views
   features/design       theme engine, widgets, home shelves, share studio, theme panel, styles
-  lib/                  player adapter, design bridge/events, archive API, offline cache, sync, store, router, i18n
-  components/           Shell, Background, PlayerBar, NowPlaying, OverlaySheets, TrackRow, Icon, …
-  pages/                Home, Search, Library, Playlist, Album, Artist, Mix, ForYou, Recap, Settings
+  features/lyrics       LyricsPanel, fullscreen lyrics, LRCLIB + MyMemory controller, lyrics.css
+  features/account      account area (guest/demo + Supabase), settings, sync, account.css
+  features/social       social area, playback bridge, playlists, feed, live rooms, comments, social.css
+  lib/                  player adapter, design bridge/events, archive API, offline cache, lazy community runtime, playback gate, supabase-config, store, router, i18n
+  components/           Shell, Background, PlayerBar, NowPlaying (with lyrics panel), OverlaySheets, TrackRow, Icon, …
+  pages/                Home, Search, Library, Playlist, Album, Artist, Mix, ForYou, Recap, Settings, Community, SharedLink
   styles/app.css        shell visual system mapped to the design tokens
+  styles/community.css  maps the account/social --lm-* variables onto the shell --lu-* tokens
 scripts/                catalog, icons, service worker, check, e2e, live, verify-streams
-tests/                  player, library, discover and design module test suites
+tests/                  player, library, discover, design, lyrics, account and social test suites
 worker/site-worker.js   host worker (assets, SPA fallback, security headers)
-supabase/schema.sql     optional sync tables + row-level security
+supabase/schema.sql     optional playlist-sync table + row-level security (account/social SQL is in docs/account.md and docs/social.md)
 docs/                   reports (checks, e2e, live, streams)
 screenshots/            phone + desktop + live screenshots
 ```
@@ -121,9 +136,9 @@ npm install
 npm run dev            # http://localhost:3000
 npm run build          # typecheck, Vite build, generate dist/sw.js
 npm run preview        # http://localhost:4173 (needed by the browser checks)
-npm run check          # 56 static checks -> docs/checks.json
-npm run test:modules   # player, library, discover and design test suites
-npm run check:e2e      # 62 browser checks + screenshots -> docs/e2e-report.json
+npm run check          # 61 static checks -> docs/checks.json
+npm run test:modules   # player, library, discover, design, lyrics, account and social test suites
+npm run check:e2e      # 91 browser checks + screenshots -> docs/e2e-report.json
 npm run check:live     # throttled perf + live playback/PWA checks -> docs/live-report.json
 npm run check:streams  # 130 HTTP Range probes + live site probes
 ```
@@ -142,15 +157,16 @@ The live site is published to GitHub Pages by `.github/workflows/pages.yml` on e
 
 If you change the domain, update `site.config.json`, `public/sitemap.xml` and `public/robots.txt`.
 
-## Optional: Supabase sync
+## Optional: Supabase sync and social
 
-Sync is off in the deployed build because no Supabase keys are set. To turn it on:
+Sync is off in the deployed build because no Supabase keys are set. The client reads one public config value in `src/lib/supabase-config.ts`, built from `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. When either is empty, `/community` and Settings run in guest mode with the local demo and show: "Sync is off on this build". To turn on real accounts, sync and social:
 
-1. Create a free Supabase project and run [`supabase/schema.sql`](supabase/schema.sql) in the SQL editor. It creates the `sync_state` table with row-level security so each signed-in user can read and write only their own row.
-2. In Supabase → Project Settings → API, copy the **Project URL** and the **anon public** key.
-3. Build and deploy with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set in the build environment.
+1. Create a Supabase project.
+2. Run [`supabase/schema.sql`](supabase/schema.sql) (playlist sync table) and the SQL blocks in [`docs/account.md`](docs/account.md) (profiles, follows, sync snapshot) and [`docs/social.md`](docs/social.md) (playlists, live rooms, comments, taste, activity, reports) in the SQL editor.
+3. In Supabase → Project Settings → API, copy the **Project URL** and the **anon public** key.
+4. Build with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the build environment. For GitHub Pages, the owner must also map those variables into `.github/workflows/pages.yml`.
 
-Never put a `service_role` key in the client or in this repository. Sign-in uses Supabase email + password auth (sign-up creates the account); without keys the Settings page shows sync as unavailable and everything stays local.
+Never put a `service_role` key in the client or in this repository; the client refuses a key that is not public and falls back to guest mode. Sign-in uses Supabase email + password auth (sign-up creates the account). The account sync snapshot is separate from the shell library: the shell's IndexedDB playlists and likes are not mirrored into the account sync snapshot yet. `importToLibrary` on a shared playlist does add the playlist and its tracks to the shell library locally.
 
 ## Install on the iPhone
 
@@ -162,9 +178,13 @@ Never put a `service_role` key in the client or in this repository. Sign-in uses
 ## What is not proven yet
 
 - **A real iPhone.** Everything here was run in headless Chromium on Linux. iOS Safari, standalone home-screen mode, touch feel, the Dynamic Island safe area, real lock-screen controls, iOS Web Audio behaviour and background playback have **not** been tested on a physical iPhone.
-- **Lyrics, account and social modules.** These module folders were added after the integration task started and are not imported into the shell; the lyrics-free player screenshot shows the player without them.
-- **Supabase sync** has not been exercised against a live Supabase project — the SQL and client code are in place, but no keys are configured.
-- **Lab numbers.** LCP, INP and CLS come from one throttled Chromium session; INP is observed event timing over 9 interactions, not field data. Real-device numbers will differ, and GitHub Pages latency varies between runs.
+- **Real Supabase backend.** No keys are configured, so account, sync and social ran only in guest/local demo mode. Real sign-in, sync, PostgREST and RLS behavior, and the Supabase SQL blocks in `docs/account.md` and `docs/social.md` have not been exercised against a live project.
+- **Sync scope.** The account sync snapshot is separate from the shell library: shell playlists and likes are not mirrored into the account sync snapshot yet. The old standalone playlist sync client was removed; the Settings sync card now links to `/community`.
+- **Realtime live rooms.** The browser checks cover the local BroadcastChannel demo. The Supabase Realtime transport exists in the code but has not been tested against a live Supabase project.
+- **Push notifications.** Notification switches store preferences only; real push delivery is not built and needs a server.
+- **Lyrics live data.** Browser checks verified synced lines for ProleteR — April Showers and the honest empty state for Aria (Open Goldberg Variations) and Kai Engel — Waking Stars. The MyMemory second-language translation was covered by module tests with stubbed fetches, not by a browser run here; live lyric requests depend on LRCLIB/MyMemory availability and rate limits.
+- **Explicit filter cold start.** The account/social runtime is lazy. The first track played on a cold start can begin before the bridge loads, so the account explicit filter applies from the next check (once `/community`, a shared link, or the first track start has loaded the runtime).
+- **Lab numbers.** LCP, INP and CLS come from one throttled Chromium session; INP is observed event timing over a small number of interactions, not field data. Real-device numbers will differ, and GitHub Pages latency varies between runs.
 - **Crossfade and sleep timer** are covered by unit-level UI checks, not by listening tests.
 - **The old Freebuff host.** Freebuff's edge injects a Cloudflare beacon script into HTML responses; Lumen's CSP refuses it, so it never runs. This produces one blocked-request console message on that host only; GitHub Pages adds no beacon.
 

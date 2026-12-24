@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-12-24T14:56:03.942Z",
+  "ranAt": "2026-12-24T15:46:33.997Z",
   "base": "http://localhost:4173",
-  "durationSec": 105,
-  "passed": 62,
+  "durationSec": 187,
+  "passed": 91,
   "failed": 0,
   "checks": [
     {
@@ -58,7 +58,7 @@
     {
       "name": "Audio actually streams and advances (real MP3 decode)",
       "ok": true,
-      "detail": "position 1.43 s"
+      "detail": "position 1.45 s"
     },
     {
       "name": "Internet Archive answered with HTTP 206 partial content",
@@ -76,19 +76,29 @@
       "detail": "Aria · Kimiko Ishizaka · CC0 1.0"
     },
     {
-      "name": "Player is lyrics-free and has exactly one active audio deck",
+      "name": "LyricsPanel is mounted in Now Playing under the shell \"Lyrics\" toggle",
       "ok": true,
-      "detail": "lyrics UI=0, decks=2, playing=1"
+      "detail": "panel=true · toggle=\"Lyrics\""
+    },
+    {
+      "name": "Instrumental \"Aria\" keeps the honest no-lyrics empty state",
+      "ok": true,
+      "detail": "title=\"No lyrics for this track\", lines=0"
+    },
+    {
+      "name": "Player keeps exactly one active audio deck and two deck elements",
+      "ok": true,
+      "detail": "decks=2, playing=1"
     },
     {
       "name": "Waveform seek bar jumps forward from the keyboard",
       "ok": true,
-      "detail": "5.48 s → 10.92 s"
+      "detail": "7.04 s → 12.50 s"
     },
     {
       "name": "Seek bar exposes slider role and time text to screen readers",
       "ok": true,
-      "detail": "0:10 of 4:59"
+      "detail": "0:12 of 4:59"
     },
     {
       "name": "Repeat cycles off → all → one → off",
@@ -109,6 +119,41 @@
       "name": "Compact player bar shows the current track and no lyrics surface",
       "ok": true,
       "detail": "Aria — Kimiko Ishizaka · visible=true"
+    },
+    {
+      "name": "Synced LRCLIB lyrics render inside Now Playing with the Synced badge",
+      "ok": true,
+      "detail": "18 synced lines · AprilShowers · toggle=Lyrics"
+    },
+    {
+      "name": "Tapping a lyric line seeks the real player and highlights that line",
+      "ok": true,
+      "detail": "pos 73.3 s · line 4: \"March winds and April showers\""
+    },
+    {
+      "name": "The shell toggle collapses and reopens the lyrics panel",
+      "ok": true,
+      "detail": "collapsed=true, reopened=true"
+    },
+    {
+      "name": "Fullscreen lyrics opens over Now Playing with the synced lines",
+      "ok": true,
+      "detail": "18 lines"
+    },
+    {
+      "name": "Escape closes fullscreen lyrics without closing the Now Playing sheet",
+      "ok": true,
+      "detail": "fullscreen=false, sheet=true"
+    },
+    {
+      "name": "A track without synced lyrics shows the honest empty state, not fake lines",
+      "ok": true,
+      "detail": "\"No lyrics for this track\" · lines=0, retry=0"
+    },
+    {
+      "name": "Lyrics browser run stayed free of unexpected console errors",
+      "ok": true,
+      "detail": "0 unexpected errors"
     },
     {
       "name": "Now-playing widget mirrors the real shell track",
@@ -246,6 +291,11 @@
       "detail": "Einstellungen · Start / Suche / Mediathek / Für dich"
     },
     {
+      "name": "German shell shows the playerLyrics string \"Songtext\" inside Now Playing",
+      "ok": true,
+      "detail": "label=\"Songtext\""
+    },
+    {
       "name": "Switching back to English restores labels",
       "ok": true,
       "detail": "Settings"
@@ -276,17 +326,112 @@
       "detail": "1200×630 · lumen-recap-1200x630.png"
     },
     {
-      "name": "No sideways scroll or clipped content at 390 px on 11 routes",
+      "name": "Community page mounts the account view in guest mode with no backend configured",
+      "ok": true,
+      "detail": "title=\"Account & community\" · guest=true, demo=true, sync=false"
+    },
+    {
+      "name": "Account UI shows an honest note that sync is off on this build",
+      "ok": true,
+      "detail": "Sync is off on this build — Listening, likes, playlists and Recap work without an account. To sync playlists a"
+    },
+    {
+      "name": "--lm-* account/social variables match the shell --lu-* design tokens",
+      "ok": true,
+      "detail": "accent #ffb25c=#ffb25c, text #fbf4ea=#fbf4ea, danger #ff9b9b=#ff9b9b, ok #9be9a8=#9be9a8"
+    },
+    {
+      "name": "Changing shell --lu-* tokens updates the mapped --lm-* accent and radius live",
+      "ok": true,
+      "detail": "accent #ffb25c → #123456 → #ffb25c; radius 24px → 30px → 24px"
+    },
+    {
+      "name": "Community account view fits 390 px with 44 px tabs",
+      "ok": true,
+      "detail": "390/390 · tab height 44.0 px"
+    },
+    {
+      "name": "Private session calls syncWithPrivacy(true) and the playback bridge skips with reason \"private\"",
+      "ok": true,
+      "detail": "calls=[true] · bridge={\"shared\":false,\"taste\":false,\"reason\":\"private\"}"
+    },
+    {
+      "name": "Explicit=clean blocks explicit tracks in bridge.isAllowed and in the shell player gate",
+      "ok": true,
+      "detail": "allowed explicit=false, clean=true, current stayed empty"
+    },
+    {
+      "name": "Guest mode plays a real stream with no sign-in and the bridge records local taste",
+      "ok": true,
+      "detail": "guest=true · playing=true @ 1.7 s · taste plays=1"
+    },
+    {
+      "name": "Friends tab mounts the social profile view in guest mode without overflow",
+      "ok": true,
+      "detail": "view=friends · 390/390"
+    },
+    {
+      "name": "Together tab mounts shared playlists, live rooms and comments in guest mode",
+      "ok": true,
+      "detail": "view=together · 390/390"
+    },
+    {
+      "name": "Together UI creates a local playlist, adds a catalog track and produces a share link",
+      "ok": true,
+      "detail": "1 track chip · http://localhost:4173/#/playlist/local:eyJ2IjoxLCJ0IjoiRTJFIHNoYXJlIiwiZCI6Ikx…"
+    },
+    {
+      "name": "Opening a #/playlist/ link from cold load renders the shared playlist",
+      "ok": true,
+      "detail": "E2E share · 1 track · Guest · 1 tracks · carried in the link"
+    },
+    {
+      "name": "Play from the shared playlist starts the real shell player",
+      "ok": true,
+      "detail": "DWK123:ProleteR_-_01_-_April_Showers.mp3 · source=shared"
+    },
+    {
+      "name": "Import adds the shared playlist and its tracks to the shell library",
+      "ok": true,
+      "detail": "Added to your library · library playlists=1"
+    },
+    {
+      "name": "Opening a #/story/track/ link resolves the track with Play, album and artist actions",
+      "ok": true,
+      "detail": "April Showers · ProleteR · Curses From Past Times · actions=Play track / Go to album / Go to artist"
+    },
+    {
+      "name": "Play track from a story link starts the real shell player",
+      "ok": true,
+      "detail": "DWK123:ProleteR_-_01_-_April_Showers.mp3"
+    },
+    {
+      "name": "Unknown story track ids show an honest missing state",
+      "ok": true,
+      "detail": "Track not found · This track is not in the Lumen catalog or it is hidden by yo"
+    },
+    {
+      "name": "Back to Lumen from a shared route clears the hash and shows Home",
+      "ok": true,
+      "detail": "/"
+    },
+    {
+      "name": "Community and shared routes stayed free of unexpected console errors",
+      "ok": true,
+      "detail": "0 unexpected errors"
+    },
+    {
+      "name": "No sideways scroll or clipped content at 390 px on 12 routes",
       "ok": true,
       "detail": "all routes fit the viewport"
     },
     {
       "name": "Primary shell touch targets are at least 44×44 px at 390 px",
       "ok": true,
-      "detail": "78 controls measured; smallest Settings (44×44)"
+      "detail": "79 controls measured; smallest Settings (44×44)"
     },
     {
-      "name": "No sideways scroll or clipped content at 320 px on 11 routes",
+      "name": "No sideways scroll or clipped content at 320 px on 12 routes",
       "ok": true,
       "detail": "all routes fit the viewport"
     },
@@ -320,6 +465,9 @@
     "home-dark.png",
     "now-playing-dark.png",
     "player-lyrics-free-dark.png",
+    "now-playing-lyrics-dark.png",
+    "lyrics-fullscreen-dark.png",
+    "lyrics-empty-dark.png",
     "library-dark.png",
     "search-dark.png",
     "settings-dark.png",
@@ -327,38 +475,25 @@
     "settings-light.png",
     "home-light.png",
     "search-light.png",
+    "community-account-dark.png",
+    "community-friends-dark.png",
+    "community-together-dark.png",
+    "shared-playlist-dark.png",
+    "shared-story-dark.png",
     "desktop-home.png"
   ],
   "mediaResponses": [
     {
       "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
-      "status": 302,
-      "contentType": "text/html; charset=UTF-8",
-      "contentRange": ""
-    },
-    {
-      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
-      "status": 302,
-      "contentType": "text/html; charset=UTF-8",
-      "contentRange": ""
-    },
-    {
-      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
-      "status": 302,
-      "contentType": "text/html; charset=UTF-8",
-      "contentRange": ""
-    },
-    {
-      "url": "https://dn710308.ca.archive.org/0/items/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BW",
       "status": 206,
       "contentType": "audio/mpeg",
       "contentRange": "bytes 0-5849599/5849600"
     },
     {
-      "url": "https://dn710308.ca.archive.org/0/items/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BW",
-      "status": 206,
-      "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-2637823/2637824"
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 302,
+      "contentType": "text/html; charset=UTF-8",
+      "contentRange": ""
     },
     {
       "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
@@ -379,16 +514,10 @@
       "contentRange": "bytes 0-5849599/5849600"
     },
     {
-      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "url": "https://archive.org/download/Musopen-Libre/SymphonyNo.3InEFlatMajorEroica_Op.55-3.Scherzo.mp3",
       "status": 206,
       "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-5849599/5849600"
-    },
-    {
-      "url": "https://archive.org/download/adrift-among-infinite-stars/AdriftAmongInfiniteStars.mp3",
-      "status": 206,
-      "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-16211862/16211863"
+      "contentRange": "bytes 0-14184875/14184876"
     },
     {
       "url": "https://archive.org/download/kglw2024-08-16.mysteryjackofficial/08%20Boogieman%20Sam.mp3",
@@ -397,22 +526,16 @@
       "contentRange": ""
     },
     {
-      "url": "https://archive.org/download/leerosevere_musicforpodcasts_6/Lee%20Rosevere%20-%20Music%20For%20Podcasts%206%20-%2006%20Cloudloop.mp3",
+      "url": "https://archive.org/download/kglw2024-08-16.mysteryjackofficial/01%20Intro.mp3",
       "status": 206,
       "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-12094618/12094619"
+      "contentRange": "bytes 0-1241418/1241419"
     },
     {
-      "url": "https://archive.org/download/kglw2024-08-16.mysteryjackofficial/08%20Boogieman%20Sam.mp3",
-      "status": 206,
-      "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-14344541/14344542"
-    },
-    {
-      "url": "https://archive.org/download/kglw2024-08-16.mysteryjackofficial/08%20Boogieman%20Sam.mp3",
-      "status": 206,
-      "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-14344541/14344542"
+      "url": "https://archive.org/download/NS050/01-NS050-Multi-Panel_Christmas-With-Mr-Rice.mp3",
+      "status": 302,
+      "contentType": "text/html; charset=UTF-8",
+      "contentRange": ""
     }
   ],
   "consoleErrors": []

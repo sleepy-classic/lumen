@@ -193,10 +193,12 @@ console.log('Live playback and PWA on the published site …');
     // While the network is switched off on purpose, failed image requests are expected.
     if (offlinePhase && /net::ERR_|Failed to load resource/i.test(m.text())) return;
     // GitHub Pages has no rewrite: deep links return 404.html with a 404 status, and the app boots from it.
-    if (/status of 404/.test(m.text()) && m.location().url === deepUrl) {
+    if (/status of 404/.test(m.text()) && (m.location().url === deepUrl || m.location().url === LIVE + '/community')) {
       deepFallback404++;
       return;
     }
+    // LRCLIB/MyMemory status errors are expected and shown as honest UI states.
+    if (/lrclib\.net|api\.mymemory\.translated\.net/i.test(`${m.location().url || ''} ${m.text()}`) && /Failed to load resource|status of (404|429|5\d\d)/i.test(m.text())) return;
     // The Freebuff Sites edge injects a Cloudflare insights beacon; Lumen's CSP blocks third-party scripts.
     if (/static\.cloudflareinsights\.com/.test(m.text()) && /Content Security Policy/.test(m.text())) {
       cspBlockedBeacon = true;
@@ -235,7 +237,23 @@ console.log('Live playback and PWA on the published site …');
 
   await page.locator('.player-main').click();
   await page.waitForSelector('.np-title');
-  await sleep(1200);
+  await page.waitForSelector('.np-lyrics .ly-panel', { timeout: 10000 });
+  await page.waitForFunction(() => {
+    const p = document.querySelector('.np-lyrics');
+    const t = p?.querySelector('.ly-state-title')?.textContent || '';
+    return Boolean(p && (p.querySelectorAll('.ly-line').length > 0 || (t && !/Looking for lyrics|Suche/i.test(t))));
+  }, null, { timeout: 25000 }).catch(() => {});
+  await sleep(800);
+  const lyr = await page.evaluate(() => ({
+    panel: Boolean(document.querySelector('.np-lyrics .ly-panel')),
+    toggle: document.querySelector('.np-lyrics-toggle')?.textContent?.trim() || '',
+    state: document.querySelector('.np-lyrics .ly-state-title')?.textContent?.trim() || '',
+    lines: document.querySelectorAll('.np-lyrics .ly-line').length,
+    csp: document.querySelector('meta[http-equiv]')?.content || '',
+  }));
+  report.lyrics = { panel: lyr.panel, toggle: lyr.toggle, state: lyr.state, lines: lyr.lines };
+  check('LyricsPanel is live inside Now Playing with the shell "Lyrics" label', lyr.panel && lyr.toggle === 'Lyrics', `panel=${lyr.panel} · toggle="${lyr.toggle}" · state="${lyr.state || 'lines'}"`);
+  check('Live CSP allows LRCLIB, MyMemory, Supabase realtime and archive.org', /connect-src[^";]*lrclib\.net/.test(lyr.csp) && /connect-src[^";]*api\.mymemory\.translated\.net/.test(lyr.csp) && /connect-src[^";]*wss:\/\/\*\.supabase\.co/.test(lyr.csp) && /connect-src[^";]*archive\.org/.test(lyr.csp), 'connect-src has archive.org + lrclib.net + api.mymemory.translated.net + wss://*.supabase.co');
   await sharp(await page.screenshot({ animations: 'disabled' })).png(PNG_OPTS).toFile(path.join(SHOTS, 'live-now-playing.png'));
   report.screenshots.push('live-now-playing.png');
   await page.keyboard.press('Escape');
@@ -276,6 +294,26 @@ console.log('Live playback and PWA on the published site …');
   offlinePhase = false;
   await sleep(400);
   check('Live site reloads offline from the service worker shell cache', offlineOk, offlineOk ? 'album page rendered with the network off' : 'offline reload failed');
+
+  // Lazy account/social runtime on the live site (guest mode, sync off, mapped tokens).
+  await page.goto(LIVE + '/community', { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await page.waitForSelector('.page-community .lm-area .lm-view', { timeout: 20000 });
+  await sleep(900);
+  const comm = await page.evaluate(() => {
+    const area = document.querySelector('.lm-area');
+    const cs = getComputedStyle(area);
+    const root = getComputedStyle(document.documentElement);
+    return {
+      guest: /Guest mode is on/.test(area?.textContent || ''),
+      syncNote: /Sync is off on this build/.test(document.querySelector('[data-sync-off]')?.textContent || ''),
+      tokens: cs.getPropertyValue('--lm-accent').trim().toLowerCase() === root.getPropertyValue('--lu-accent').trim().toLowerCase() && cs.getPropertyValue('--lm-text').trim().toLowerCase() === root.getPropertyValue('--lu-text').trim().toLowerCase(),
+      overflow: document.documentElement.scrollWidth > window.innerWidth,
+    };
+  });
+  report.community = comm;
+  check('Live /community renders the account UI in guest mode with the sync-off note', comm.guest && comm.syncNote && comm.tokens && !comm.overflow, `guest=${comm.guest} · syncNote=${comm.syncNote} · tokens=${comm.tokens} · overflow=${comm.overflow}`);
+  await sharp(await page.screenshot({ animations: 'disabled' })).png(PNG_OPTS).toFile(path.join(SHOTS, 'live-community.png'));
+  report.screenshots.push('live-community.png');
   check('No console errors on the live run', errors.length === 0, errors.slice(0, 2).join(' | ') || `clean${deepFallback404 ? ' (deep-link document 404 was the SPA fallback)' : ''}`);
   await ctx.close();
 }
