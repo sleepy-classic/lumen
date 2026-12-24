@@ -1,0 +1,182 @@
+/* Lumen social area views: profile chips, feed, playlists, live room,
+   comments, story card. Builds on the account glass base. */
+
+.lm-profile-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  min-width: 0;
+}
+
+.lm-feed-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lm-match {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+}
+
+.lm-match-score {
+  font-size: 17px;
+  font-weight: 700;
+  color: #c8f5e1;
+}
+
+.lm-playlist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  min-width: 0;
+}
+
+.lm-playlist-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lm-opened {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(85, 99, 230, 0.16);
+  border: 1px solid rgba(160, 170, 255, 0.35);
+}
+
+.lm-live-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lm-live-room {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.lm-now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.lm-live-clock {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.lm-live-clock strong {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.lm-live-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lm-comment {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  min-width: 0;
+}
+
+.lm-comment-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lm-comment-body {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.lm-comment-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.lm-comment .lm-btn {
+  align-self: flex-start;
+}
+
+.lm-story {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lm-story-img {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 14px 30px rgba(4, 6, 18, 0.5);
+  background: #14172a;
+}
+
+.lm-demo-card {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.lm-row .lm-btn,
+.lm-inline-form .lm-btn {
+  flex: none;
+}
+
+@media (max-width: 480px) {
+  .lm-inline-form {
+    flex-wrap: wrap;
+  }
+  .lm-inline-form > .lm-input {
+    flex: 1 1 100%;
+  }
+  .lm-inline-form > .lm-btn {
+    flex: 1 1 auto;
+  }
+}
