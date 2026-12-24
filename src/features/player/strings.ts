@@ -1,0 +1,213 @@
+import type { Locale } from './types';
+
+/**
+ * Player strings. English is the source of truth: `StringKey` is derived from it,
+ * so the German table fails to compile when a key or placeholder is missing.
+ */
+export const en = {
+  player: 'Player',
+  nowPlaying: 'Now playing',
+  play: 'Play',
+  pause: 'Pause',
+  next: 'Next track',
+  previous: 'Previous track',
+  seekBar: 'Seek in {title}',
+  seekBarIdle: 'Seek bar',
+  position: '{current} of {duration}',
+  optionsShow: 'Show player settings',
+  optionsHide: 'Hide player settings',
+  buffering: 'Loading',
+  transport: 'Playback controls',
+  transitions: 'Track transitions',
+  sound: 'Sound',
+  appearance: 'Appearance',
+  speed: 'Playback speed',
+  speedNormal: 'Normal',
+  speedLabel: 'Speed {value} times',
+  sleepTimer: 'Sleep timer',
+  sleepOff: 'Off',
+  sleepMinutes: '{count} min',
+  sleepEndOfTrack: 'End of track',
+  sleepRemaining: '{time} left',
+  sleepFading: 'Fading out',
+  abLoop: 'A-B loop',
+  setA: 'Set A',
+  setB: 'Set B',
+  clearLoop: 'Clear loop',
+  loopIdle: 'Set A at the start of the section.',
+  loopNeedsB: 'A is at {a}. Set B at the end of the section.',
+  loopActive: 'Loop from {a} to {b}.',
+  loopTooShort: 'B must be at least {min} s after A.',
+  loopNoA: 'Set A first.',
+  crossfade: 'Crossfade',
+  crossfadeOff: 'Off',
+  crossfadeValue: '{count} s',
+  gapless: 'Gapless playback',
+  equalizer: 'Equalizer',
+  eqEnable: 'Equalizer on',
+  eqPreset: 'Preset',
+  presetFlat: 'Flat',
+  presetBass: 'Bass',
+  presetVocal: 'Vocals',
+  presetRock: 'Rock',
+  presetJazz: 'Jazz',
+  presetElectronic: 'Electronic',
+  presetCustom: 'Custom',
+  bandLabel: '{freq} Hz',
+  bandValue: '{gain} dB',
+  bandSlider: '{freq} hertz: {gain} decibel',
+  bassBoost: 'Bass boost',
+  bassBoostValue: '{db} dB',
+  normalize: 'Loudness normalisation',
+  normalizeHint: 'Quiet and loud tracks play at a similar level.',
+  targetLoudness: 'Target loudness',
+  targetLoudnessValue: '{value} LUFS',
+  quality: 'Sound quality',
+  qualityAuto: 'Automatic',
+  qualityLow: 'Low',
+  qualityNormal: 'Normal',
+  qualityHigh: 'High',
+  qualityLossless: 'Lossless',
+  dataSaver: 'Data saver',
+  dataSaverHint: 'Uses low quality, loads nothing ahead and draws fewer visualizer frames.',
+  carMode: 'Car mode',
+  carModeHint: 'Large buttons and few controls.',
+  carModeExit: 'Leave car mode',
+  coverBackground: 'Cover colour',
+  coverBackgroundHint: 'Takes the player background colour from the cover art.',
+  visualizer: 'Visualizer',
+  storage: 'Storage',
+  storageUsed: '{used} of {quota} used',
+  storageUsedNoQuota: '{used} used',
+  storageCalculating: 'Calculating storage…',
+  storageUnavailable: 'This browser does not report storage numbers.',
+  storagePeaks: 'Waveform cache',
+  storagePalette: 'Cover colours',
+  storageArtwork: 'Cover cache',
+  storageAudio: 'Saved audio',
+  storageSettings: 'Settings',
+  clear: 'Clear',
+  clearNamed: 'Clear {name}',
+  refresh: 'Refresh',
+  trackError: 'This track cannot be played.',
+} as const;
+
+export type StringKey = keyof typeof en;
+
+export const de: Record<StringKey, string> = {
+  player: 'Player',
+  nowPlaying: 'Aktuell',
+  play: 'Abspielen',
+  pause: 'Pause',
+  next: 'Nächster Titel',
+  previous: 'Vorheriger Titel',
+  seekBar: 'In {title} spulen',
+  seekBarIdle: 'Zeitleiste',
+  position: '{current} von {duration}',
+  optionsShow: 'Player-Einstellungen einblenden',
+  optionsHide: 'Player-Einstellungen ausblenden',
+  buffering: 'Lädt',
+  transport: 'Wiedergabesteuerung',
+  transitions: 'Titelübergänge',
+  sound: 'Klang',
+  appearance: 'Darstellung',
+  speed: 'Wiedergabegeschwindigkeit',
+  speedNormal: 'Normal',
+  speedLabel: 'Geschwindigkeit {value}-fach',
+  sleepTimer: 'Einschlaftimer',
+  sleepOff: 'Aus',
+  sleepMinutes: '{count} Min.',
+  sleepEndOfTrack: 'Titelende',
+  sleepRemaining: 'Noch {time}',
+  sleepFading: 'Wird ausgeblendet',
+  abLoop: 'A-B-Schleife',
+  setA: 'A setzen',
+  setB: 'B setzen',
+  clearLoop: 'Schleife löschen',
+  loopIdle: 'A am Anfang des Abschnitts setzen.',
+  loopNeedsB: 'A liegt bei {a}. B am Ende des Abschnitts setzen.',
+  loopActive: 'Schleife von {a} bis {b}.',
+  loopTooShort: 'B muss mindestens {min} s nach A liegen.',
+  loopNoA: 'Zuerst A setzen.',
+  crossfade: 'Überblendung',
+  crossfadeOff: 'Aus',
+  crossfadeValue: '{count} s',
+  gapless: 'Lückenlose Wiedergabe',
+  equalizer: 'Equalizer',
+  eqEnable: 'Equalizer an',
+  eqPreset: 'Voreinstellung',
+  presetFlat: 'Neutral',
+  presetBass: 'Bass',
+  presetVocal: 'Gesang',
+  presetRock: 'Rock',
+  presetJazz: 'Jazz',
+  presetElectronic: 'Elektronisch',
+  presetCustom: 'Eigene',
+  bandLabel: '{freq} Hz',
+  bandValue: '{gain} dB',
+  bandSlider: '{freq} Hertz: {gain} Dezibel',
+  bassBoost: 'Bassverstärkung',
+  bassBoostValue: '{db} dB',
+  normalize: 'Lautheitsanpassung',
+  normalizeHint: 'Leise und laute Titel werden ähnlich laut wiedergegeben.',
+  targetLoudness: 'Ziellautheit',
+  targetLoudnessValue: '{value} LUFS',
+  quality: 'Klangqualität',
+  qualityAuto: 'Automatisch',
+  qualityLow: 'Niedrig',
+  qualityNormal: 'Normal',
+  qualityHigh: 'Hoch',
+  qualityLossless: 'Verlustfrei',
+  dataSaver: 'Datensparen',
+  dataSaverHint: 'Nutzt niedrige Qualität, lädt nichts im Voraus und zeichnet weniger Visualizer-Bilder.',
+  carMode: 'Auto-Modus',
+  carModeHint: 'Große Tasten und wenige Bedienelemente.',
+  carModeExit: 'Auto-Modus verlassen',
+  coverBackground: 'Cover-Farbe',
+  coverBackgroundHint: 'Nimmt die Hintergrundfarbe des Players aus dem Coverbild.',
+  visualizer: 'Visualizer',
+  storage: 'Speicher',
+  storageUsed: '{used} von {quota} belegt',
+  storageUsedNoQuota: '{used} belegt',
+  storageCalculating: 'Speicher wird berechnet…',
+  storageUnavailable: 'Dieser Browser meldet keine Speicherzahlen.',
+  storagePeaks: 'Wellenform-Cache',
+  storagePalette: 'Cover-Farben',
+  storageArtwork: 'Cover-Cache',
+  storageAudio: 'Gespeicherte Audiodateien',
+  storageSettings: 'Einstellungen',
+  clear: 'Leeren',
+  clearNamed: '{name} leeren',
+  refresh: 'Aktualisieren',
+  trackError: 'Dieser Titel kann nicht abgespielt werden.',
+};
+
+export const locales: readonly Locale[] = ['en', 'de'];
+
+export const strings: Record<Locale, Record<StringKey, string>> = { en, de };
+
+export type StringParams = Record<string, string | number>;
+
+/** Replaces `{name}` placeholders. Unknown placeholders stay as they are. */
+export function interpolate(template: string, params?: StringParams): string {
+  if (!params) return template;
+  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+    Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match,
+  );
+}
+
+/** Looks up a key and fills its placeholders. */
+export function t(locale: Locale, key: StringKey, params?: StringParams): string {
+  const table = strings[locale] ?? en;
+  return interpolate(table[key] ?? en[key], params);
+}
+
+/** Returns a lookup function bound to one locale. */
+export function translator(locale: Locale): (key: StringKey, params?: StringParams) => string {
+  return (key, params) => t(locale, key, params);
+}
+
+/** Locale used for number formatting. */
+export function intlLocale(locale: Locale): string {
+  return locale === 'de' ? 'de-DE' : 'en-US';
+}
