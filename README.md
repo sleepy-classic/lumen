@@ -80,25 +80,25 @@ Reports are committed in [`docs/`](docs/). All numbers are from headless Chromiu
 | --- | --- | --- |
 | Static quality checks | 63 / 63 pass | [`docs/checks.json`](docs/checks.json) |
 | Browser end-to-end checks (mock-free mobile + desktop, 5 themes, 2 themes light, 2 languages, lyrics, community, shared links, sync, new pages, offline, 44 px touch targets) | 102 / 102 pass | [`docs/e2e-report.json`](docs/e2e-report.json) |
-| Real streams (HTTP Range `bytes=0-2047` per track) | 229 / 229 → HTTP 206, `audio/mpeg`, CORS `*`, median 509 ms (458 KB sampled) | [`docs/stream-verification.json`](docs/stream-verification.json) |
+| Real streams (HTTP Range `bytes=0-2047` per track) | 229 / 229 → HTTP 206, `audio/mpeg`, CORS `*`, median 456 ms (458 KB sampled) | [`docs/stream-verification.json`](docs/stream-verification.json) |
 | Live site checks (perf, playback, Media Session, lyrics, CSP, community, manifest, SW, offline reload) | 17 / 17 pass | [`docs/live-report.json`](docs/live-report.json) |
 | Module test suites | player 172 / 172, library 77 / 77, discover 140 pass + 8 skip, design 51 / 51, lyrics 33 / 33, account 33 / 33, social 27 / 27 | `npm run test:modules` |
 
-Live performance on https://sleepy-classic.github.io/lumen/ (Slow 4G + 4× CPU slowdown, 390 × 844 at 2× DPR, run 2026-12-25T00:44Z, build `index-BbWeJkNP.js` + `index-R8eF8VGR.css`):
+Live performance on https://sleepy-classic.github.io/lumen/ (Slow 4G + 4× CPU slowdown, 390 × 844 at 2× DPR, run 2026-12-25T00:58Z, build `index-DgvpSeFg.js` + `index-R8eF8VGR.css`):
 
 | Metric | Value |
 | --- | --- |
-| LCP | 716 ms on `h1.boot-title`; home ready at 2556 ms |
-| FCP | 716 ms |
+| LCP | 704 ms on `h1.boot-title`; home ready at 2526 ms |
+| FCP | 704 ms |
 | CLS | 0 |
-| INP (observed, 9 interactions: open Settings, switch two themes) | 152 ms |
+| INP (observed, 9 interactions: open Settings, switch two themes) | 144 ms |
 | TTFB | 169 ms |
-| First load before images | **194.3 KB transferred in 6 requests** — JS 172.2 KB transferred (171.9 KB compressed), CSS 18.2 KB transferred (17.9 KB compressed), HTML 3.1 KB, `boot.js` 0.4 KB |
+| First load before images | **194.3 KB transferred in 6 requests** — JS 172.2 KB transferred (171.9 KB compressed), CSS 18.2 KB transferred (17.9 KB compressed), HTML 3.1 KB, `boot.js` 0.7 KB |
 | Fonts / third-party | 0 B fonts, 0 B third-party (GitHub Pages adds no beacon; CSP is a build-time meta tag) |
 
 Headless Chromium draws WebGL with a software rasteriser. Lumen detects that renderer and paints the same glass3d shader once at the low tier in a small canvas, then redraws only on theme, resize or visibility changes, paired with lighter CSS blur. Real GPUs keep the full-resolution live loop. This keeps taps and theme switches from queueing behind slow software frames.
 
-Live playback check: "Aria" by Kimiko Ishizaka streamed from archive.org with `302` → `206 audio/mpeg`, `Content-Range: bytes 0-5849599/5849600`, and `currentTime` advanced 3.27 s → 4.79 s of 299.52 s. Lock-screen metadata reported `Aria — Kimiko Ishizaka · Open Goldberg Variations (playing)`. Now Playing mounted the live lyrics panel with the shell "Lyrics" label and the honest "No lyrics for this track" state for Aria. With the network switched off, a reload of the album page still rendered from the 40-file service-worker shell cache (`lumen-shell-a2df744642da`). A deep link to `/lumen/album/OpenGoldbergVariations` returns `404.html` (HTTP 404) and opens the album in 629 ms. The live site checks also passed the CSP host check (archive.org, LRCLIB, MyMemory, Supabase REST + realtime) and `/lumen/community` in guest mode with the sync-off note and mapped `--lm-*` tokens.
+Live playback check: "Aria" by Kimiko Ishizaka streamed from archive.org with `302` → `206 audio/mpeg`, `Content-Range: bytes 0-5849599/5849600`, and `currentTime` advanced 3.24 s → 4.75 s of 299.52 s. Lock-screen metadata reported `Aria — Kimiko Ishizaka · Open Goldberg Variations (playing)`. Now Playing mounted the live lyrics panel with the shell "Lyrics" label and the honest "No lyrics for this track" state for Aria. With the network switched off, a reload of the album page still rendered from the 40-file service-worker shell cache (`lumen-shell-873baa98b1da`). A deep link to `/lumen/album/OpenGoldbergVariations` returns `404.html` (HTTP 404) and opens the album in 679 ms. The live site checks also passed the CSP host check (archive.org, LRCLIB, MyMemory, Supabase REST + realtime) and `/lumen/community` in guest mode with the sync-off note and mapped `--lm-*` tokens.
 
 Earlier throttled runs failed INP because cover art above the fold was a large image paint and the software WebGL loop blocked the main thread for 600–800 ms at a time. Cover art now paints as lazy CSS backgrounds and only below-the-fold artwork is requested, and the software-rasteriser profile above removed the continuous software WebGL loop; the run above passed 17 / 17.
 

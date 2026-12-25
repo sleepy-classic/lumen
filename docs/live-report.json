@@ -1,103 +1,103 @@
 {
-  "ranAt": "2026-12-25T00:44:02.161Z",
+  "ranAt": "2026-12-25T00:58:29.933Z",
   "url": "https://sleepy-classic.github.io/lumen",
   "throttled": {
-    "lcp": 716,
+    "lcp": 704,
     "lcpEl": "h1.boot-title",
-    "fcp": 716,
+    "fcp": 704,
     "cls": 0,
     "shifts": [],
-    "inp": 152,
+    "inp": 144,
     "interactions": 9,
     "eventDurations": [
-      136,
-      136,
-      136,
-      152,
-      152,
-      152,
       120,
       120,
-      120
+      120,
+      128,
+      128,
+      128,
+      144,
+      136,
+      136
     ],
     "eventDetail": [
       {
         "name": "pointerdown",
-        "duration": 136,
+        "duration": 120,
         "at": null,
         "target": "svg.[object",
-        "id": 6335
+        "id": 9820
       },
       {
         "name": "pointerup",
-        "duration": 136,
+        "duration": 120,
         "at": null,
         "target": "svg.[object",
-        "id": 6335
+        "id": 9820
       },
       {
         "name": "click",
-        "duration": 136,
+        "duration": 120,
         "at": null,
         "target": "svg.[object",
-        "id": 6335
+        "id": 9820
       },
       {
         "name": "pointerdown",
-        "duration": 152,
+        "duration": 128,
         "at": null,
         "target": "span.picker-swatch-glass",
-        "id": 6342
+        "id": 9827
       },
       {
         "name": "pointerup",
-        "duration": 152,
+        "duration": 128,
         "at": null,
         "target": "span.picker-swatch-glass",
-        "id": 6342
+        "id": 9827
       },
       {
         "name": "click",
-        "duration": 152,
+        "duration": 128,
         "at": null,
         "target": "span.picker-swatch-glass",
-        "id": 6342
+        "id": 9827
       },
       {
         "name": "pointerdown",
-        "duration": 120,
+        "duration": 144,
         "at": null,
         "target": "span.picker-swatch-glass",
-        "id": 6349
+        "id": 9834
       },
       {
         "name": "pointerup",
-        "duration": 120,
+        "duration": 136,
         "at": null,
         "target": "span.picker-swatch-glass",
-        "id": 6349
+        "id": 9834
       },
       {
         "name": "click",
-        "duration": 120,
+        "duration": 136,
         "at": null,
         "target": "span.picker-swatch-glass",
-        "id": 6349
+        "id": 9834
       }
     ],
     "ttfb": 169,
-    "domContentLoaded": 1513,
-    "load": 1520,
-    "navTransfer": 3148,
+    "domContentLoaded": 1548,
+    "load": 1550,
+    "navTransfer": 3145,
     "cpuThrottled": true,
-    "dcl": 2558,
+    "dcl": 2529,
     "firstLoad": {
-      "navBytes": 3148,
-      "jsBytes": 176347,
+      "navBytes": 3145,
+      "jsBytes": 176351,
       "cssBytes": 18680,
-      "totalTransferBytes": 198915,
-      "encodedBodyBytes": 197715,
-      "jsEncoded": 176047,
+      "totalTransferBytes": 198916,
+      "encodedBodyBytes": 197716,
+      "jsEncoded": 176051,
       "cssEncoded": 18380,
       "imageBytes": 0,
       "fontBytes": 0,
@@ -110,14 +110,14 @@
           "type": "script",
           "transfer": 740,
           "encoded": 440,
-          "duration": 165
+          "duration": 159
         },
         {
-          "name": "/lumen/assets/index-BbWeJkNP.js",
+          "name": "/lumen/assets/index-DgvpSeFg.js",
           "type": "script",
-          "transfer": 176347,
-          "encoded": 176047,
-          "duration": 1088
+          "transfer": 176351,
+          "encoded": 176051,
+          "duration": 1144
         },
         {
           "name": "/lumen/assets/index-R8eF8VGR.css",
@@ -128,24 +128,24 @@
         },
         {
           "name": "/services/img/FREE_background_music_dhalius",
-          "type": "css",
+          "type": "img",
           "transfer": 0,
           "encoded": 0,
-          "duration": 377
+          "duration": 354
         },
         {
           "name": "/services/img/NS050",
-          "type": "css",
+          "type": "img",
           "transfer": 0,
           "encoded": 0,
-          "duration": 414
+          "duration": 402
         }
       ]
     },
-    "homeReadyMs": 2556
+    "homeReadyMs": 2526
   },
   "playback": {
-    "pos": 3.27,
+    "pos": 3.24,
     "dur": 299.52,
     "cur": "OpenGoldbergVariations:Kimiko Ishizaka - J.S. Bach- -Open- Goldberg Variations, BWV 988 (Piano) - 01 Aria.mp3",
     "playing": true,
@@ -154,7 +154,7 @@
     "mdAlbum": "Open Goldberg Variations",
     "mdState": "playing",
     "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://archive.org https://*.archive.org; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org https://*.supabase.co wss://*.supabase.co https://lrclib.net https://api.mymemory.translated.net; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'",
-    "positionAfter": 4.79,
+    "positionAfter": 4.75,
     "mediaResponses": [
       {
         "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2001%20Aria.mp3",
@@ -175,13 +175,13 @@
         "type": "text/html; charset=UTF-8"
       },
       {
-        "url": "https://dn710308.ca.archive.org/0/items/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2002%20Variatio%201%20a%201%20Clav..mp3",
+        "url": "https://dn601704.us.archive.org/0/items/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2002%20Variatio%201%20a%201%20Clav..mp3",
         "status": 206,
         "range": "bytes 0-2637823/2637824",
         "type": "audio/mpeg"
       },
       {
-        "url": "https://dn710308.ca.archive.org/0/items/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2001%20Aria.mp3",
+        "url": "https://dn601704.us.archive.org/0/items/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2001%20Aria.mp3",
         "status": 206,
         "range": "bytes 0-5849599/5849600",
         "type": "audio/mpeg"
@@ -209,7 +209,7 @@
     {
       "name": "Throttled mobile LCP is fast (< 2.5 s)",
       "ok": true,
-      "detail": "716 ms on h1.boot-title (Slow 4G, 4x CPU)"
+      "detail": "704 ms on h1.boot-title (Slow 4G, 4x CPU)"
     },
     {
       "name": "Throttled mobile CLS is good (< 0.1)",
@@ -219,7 +219,7 @@
     {
       "name": "Observed INP (event timing) is good (≤ 200 ms)",
       "ok": true,
-      "detail": "152 ms over 9 interactions"
+      "detail": "144 ms over 9 interactions"
     },
     {
       "name": "First load stays well under 200 KB before images (unthrottled bytes)",
@@ -234,12 +234,12 @@
     {
       "name": "Deep link opens the album page directly on the live site (SPA fallback)",
       "ok": true,
-      "detail": "629 ms to interactive track list (HTTP 404 served by 404.html fallback)"
+      "detail": "679 ms to interactive track list (HTTP 404 served by 404.html fallback)"
     },
     {
       "name": "A real track streams on the live site and currentTime advances",
       "ok": true,
-      "detail": "Aria @ 3.27s → 4.79s of 299.52s"
+      "detail": "Aria @ 3.24s → 4.75s of 299.52s"
     },
     {
       "name": "Live audio responses are HTTP 206 audio/mpeg from archive.org",
@@ -269,7 +269,7 @@
     {
       "name": "Service worker is active on the live site and precaches the shell",
       "ok": true,
-      "detail": "40 precached files · controller=true · caches=lumen-shell-a2df744642da, lumen-img-v1"
+      "detail": "40 precached files · controller=true · caches=lumen-shell-873baa98b1da, lumen-img-v1"
     },
     {
       "name": "Web app manifest is served and linked for Add to Home Screen",

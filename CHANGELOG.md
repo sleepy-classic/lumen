@@ -94,5 +94,5 @@ runs on the new Prism liquid-glass system.
   `docs/e2e-report.json`, `docs/live-report.json`,
   `docs/stream-verification.json`.
 - Final measured run: static checks 63 / 63, browser checks 102 / 102, streams
-  229 / 229 (median 509 ms), live site 17 / 17 (LCP 716 ms, INP 152 ms, CLS 0,
+  229 / 229 (median 456 ms), live site 17 / 17 (LCP 704 ms, INP 144 ms, CLS 0,
   194.3 KB first load in 6 requests, 40-file offline shell).
