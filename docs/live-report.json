@@ -1,151 +1,144 @@
 {
-  "ranAt": "2026-12-25T00:58:29.933Z",
+  "ranAt": "2026-12-25T08:27:53.488Z",
   "url": "https://sleepy-classic.github.io/lumen",
   "throttled": {
-    "lcp": 704,
+    "lcp": 828,
     "lcpEl": "h1.boot-title",
-    "fcp": 704,
+    "fcp": 828,
     "cls": 0,
     "shifts": [],
-    "inp": 144,
+    "inp": 152,
     "interactions": 9,
     "eventDurations": [
-      120,
-      120,
-      120,
-      128,
-      128,
-      128,
-      144,
       136,
-      136
+      136,
+      136,
+      152,
+      152,
+      152,
+      96,
+      96,
+      96
     ],
     "eventDetail": [
       {
         "name": "pointerdown",
-        "duration": 120,
-        "at": null,
+        "duration": 136,
+        "at": 3938,
         "target": "svg.[object",
-        "id": 9820
-      },
-      {
-        "name": "pointerup",
-        "duration": 120,
-        "at": null,
-        "target": "svg.[object",
-        "id": 9820
-      },
-      {
-        "name": "click",
-        "duration": 120,
-        "at": null,
-        "target": "svg.[object",
-        "id": 9820
-      },
-      {
-        "name": "pointerdown",
-        "duration": 128,
-        "at": null,
-        "target": "span.picker-swatch-glass",
-        "id": 9827
-      },
-      {
-        "name": "pointerup",
-        "duration": 128,
-        "at": null,
-        "target": "span.picker-swatch-glass",
-        "id": 9827
-      },
-      {
-        "name": "click",
-        "duration": 128,
-        "at": null,
-        "target": "span.picker-swatch-glass",
-        "id": 9827
-      },
-      {
-        "name": "pointerdown",
-        "duration": 144,
-        "at": null,
-        "target": "span.picker-swatch-glass",
-        "id": 9834
+        "id": 1719
       },
       {
         "name": "pointerup",
         "duration": 136,
-        "at": null,
-        "target": "span.picker-swatch-glass",
-        "id": 9834
+        "at": 3938,
+        "target": "svg.[object",
+        "id": 1719
       },
       {
         "name": "click",
         "duration": 136,
-        "at": null,
+        "at": 3938,
+        "target": "svg.[object",
+        "id": 1719
+      },
+      {
+        "name": "pointerdown",
+        "duration": 152,
+        "at": 4719,
         "target": "span.picker-swatch-glass",
-        "id": 9834
+        "id": 1726
+      },
+      {
+        "name": "pointerup",
+        "duration": 152,
+        "at": 4719,
+        "target": "span.picker-swatch-glass",
+        "id": 1726
+      },
+      {
+        "name": "click",
+        "duration": 152,
+        "at": 4719,
+        "target": "span.picker-swatch-glass",
+        "id": 1726
+      },
+      {
+        "name": "pointerdown",
+        "duration": 96,
+        "at": 5436,
+        "target": "span.picker-swatch-glass",
+        "id": 1733
+      },
+      {
+        "name": "pointerup",
+        "duration": 96,
+        "at": 5436,
+        "target": "span.picker-swatch-glass",
+        "id": 1733
+      },
+      {
+        "name": "click",
+        "duration": 96,
+        "at": 5436,
+        "target": "span.picker-swatch-glass",
+        "id": 1733
       }
     ],
     "ttfb": 169,
-    "domContentLoaded": 1548,
-    "load": 1550,
-    "navTransfer": 3145,
+    "domContentLoaded": 1582,
+    "load": 1586,
+    "navTransfer": 3146,
     "cpuThrottled": true,
-    "dcl": 2529,
+    "dcl": 2635,
     "firstLoad": {
-      "navBytes": 3145,
-      "jsBytes": 176351,
-      "cssBytes": 18680,
-      "totalTransferBytes": 198916,
-      "encodedBodyBytes": 197716,
-      "jsEncoded": 176051,
-      "cssEncoded": 18380,
+      "navBytes": 3146,
+      "jsBytes": 180897,
+      "cssBytes": 20195,
+      "totalTransferBytes": 245699,
+      "encodedBodyBytes": 244199,
+      "jsEncoded": 180597,
+      "cssEncoded": 19895,
       "imageBytes": 0,
       "fontBytes": 0,
       "thirdPartyBytes": 0,
       "thirdPartyHosts": [],
-      "requests": 6,
+      "requests": 5,
       "resources": [
         {
           "name": "/lumen/boot.js",
           "type": "script",
           "transfer": 740,
           "encoded": 440,
-          "duration": 159
+          "duration": 165
         },
         {
-          "name": "/lumen/assets/index-DgvpSeFg.js",
+          "name": "/lumen/assets/index-BiQM1KTy.js",
           "type": "script",
-          "transfer": 176351,
-          "encoded": 176051,
-          "duration": 1144
+          "transfer": 180897,
+          "encoded": 180597,
+          "duration": 1116
         },
         {
-          "name": "/lumen/assets/index-R8eF8VGR.css",
+          "name": "/lumen/assets/index-jw-lH0w-.css",
           "type": "link",
-          "transfer": 18680,
-          "encoded": 18380,
-          "duration": 243
+          "transfer": 20195,
+          "encoded": 19895,
+          "duration": 353
         },
         {
-          "name": "/services/img/FREE_background_music_dhalius",
-          "type": "img",
-          "transfer": 0,
-          "encoded": 0,
-          "duration": 354
-        },
-        {
-          "name": "/services/img/NS050",
-          "type": "img",
-          "transfer": 0,
-          "encoded": 0,
-          "duration": 402
+          "name": "/lumen/shows.json",
+          "type": "fetch",
+          "transfer": 40721,
+          "encoded": 40421,
+          "duration": 346
         }
       ]
     },
-    "homeReadyMs": 2526
+    "homeReadyMs": 2630
   },
   "playback": {
-    "pos": 3.24,
+    "pos": 3.11,
     "dur": 299.52,
     "cur": "OpenGoldbergVariations:Kimiko Ishizaka - J.S. Bach- -Open- Goldberg Variations, BWV 988 (Piano) - 01 Aria.mp3",
     "playing": true,
@@ -154,7 +147,7 @@
     "mdAlbum": "Open Goldberg Variations",
     "mdState": "playing",
     "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://archive.org https://*.archive.org; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org https://*.supabase.co wss://*.supabase.co https://lrclib.net https://api.mymemory.translated.net; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'",
-    "positionAfter": 4.75,
+    "positionAfter": 4.62,
     "mediaResponses": [
       {
         "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2001%20Aria.mp3",
@@ -175,15 +168,15 @@
         "type": "text/html; charset=UTF-8"
       },
       {
-        "url": "https://dn601704.us.archive.org/0/items/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2002%20Variatio%201%20a%201%20Clav..mp3",
+        "url": "https://dn710308.ca.archive.org/0/items/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2001%20Aria.mp3",
         "status": 206,
-        "range": "bytes 0-2637823/2637824",
+        "range": "bytes 0-5849599/5849600",
         "type": "audio/mpeg"
       },
       {
-        "url": "https://dn601704.us.archive.org/0/items/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2001%20Aria.mp3",
+        "url": "https://dn710308.ca.archive.org/0/items/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2002%20Variatio%201%20a%201%20Clav..mp3",
         "status": 206,
-        "range": "bytes 0-5849599/5849600",
+        "range": "bytes 0-2637823/2637824",
         "type": "audio/mpeg"
       }
     ]
@@ -193,6 +186,14 @@
     "live-now-playing.png",
     "live-community.png"
   ],
+  "liveShelf": {
+    "cards": 10,
+    "first": true,
+    "jsonRequests": 1,
+    "jsonEncoded": 40421,
+    "jsonTransfer": 40721,
+    "jsonStartMs": 2459
+  },
   "lyrics": {
     "panel": true,
     "toggle": "Lyrics",
@@ -205,11 +206,47 @@
     "tokens": true,
     "overflow": false
   },
+  "liveConcert": {
+    "showPath": "/show/gd87-04-03.sennme80.clark-miller.24898.sbeok.shnf",
+    "title": "The Centrum",
+    "band": "Grateful Dead, Worcester, MA",
+    "rows": 20,
+    "firstDur": "5:52",
+    "licence": "Live Music Archive recording, shared with the band's permission.",
+    "cc": false,
+    "lma": 20,
+    "sourceLink": "https://archive.org/details/gd87-04-03.sennme80.clark-miller.24898.sbeok.shnf",
+    "policyLink": "https://archive.org/details/GratefulDead",
+    "play": {
+      "pos": 3.05,
+      "dur": 352.21,
+      "len": 20,
+      "allLive": true,
+      "cur": "live:gd87-04-03.sennme80.clark-miller.24898.sbeok.shnf:gd87-04-03d1t01.mp3",
+      "mdTitle": "Hell In A Bucket ->",
+      "mdArtist": "Grateful Dead",
+      "mdAlbum": "The Centrum"
+    },
+    "media": [
+      {
+        "url": "https://dn720305.ca.archive.org/0/items/gd87-04-03.sennme80.clark-miller.24898.sbeok.shnf/gd87-04-03d1t01.mp3",
+        "status": 206,
+        "type": "audio/mpeg",
+        "range": "bytes 0-8519679/8519680"
+      },
+      {
+        "url": "https://dn720305.ca.archive.org/0/items/gd87-04-03.sennme80.clark-miller.24898.sbeok.shnf/gd87-04-03d1t02.mp3",
+        "status": 206,
+        "type": "audio/mpeg",
+        "range": "bytes 0-12896255/12896256"
+      }
+    ]
+  },
   "checks": [
     {
       "name": "Throttled mobile LCP is fast (< 2.5 s)",
       "ok": true,
-      "detail": "704 ms on h1.boot-title (Slow 4G, 4x CPU)"
+      "detail": "828 ms on h1.boot-title (Slow 4G, 4x CPU)"
     },
     {
       "name": "Throttled mobile CLS is good (< 0.1)",
@@ -219,12 +256,12 @@
     {
       "name": "Observed INP (event timing) is good (≤ 200 ms)",
       "ok": true,
-      "detail": "144 ms over 9 interactions"
+      "detail": "152 ms over 9 interactions"
     },
     {
       "name": "First load stays well under 200 KB before images (unthrottled bytes)",
       "ok": true,
-      "detail": "JS 171.9 KB + CSS 17.9 KB compressed (encoded); transferred JS 172.2 KB + CSS 18.2 KB; whole first load 194.3 KB in 6 requests"
+      "detail": "JS 176.4 KB + CSS 19.4 KB compressed (encoded); transferred JS 176.7 KB + CSS 19.7 KB; whole first load 239.9 KB in 5 requests"
     },
     {
       "name": "No external fonts or third-party trackers load",
@@ -232,14 +269,19 @@
       "detail": "fonts 0 B, third party 0 B"
     },
     {
+      "name": "\"Live tonight\" shelf is first on the live home and loads from its own lazy shows.json",
+      "ok": true,
+      "detail": "10 shows · shows.json 39.5 KB encoded / 39.8 KB transfer, started at 2459 ms"
+    },
+    {
       "name": "Deep link opens the album page directly on the live site (SPA fallback)",
       "ok": true,
-      "detail": "679 ms to interactive track list (HTTP 404 served by 404.html fallback)"
+      "detail": "649 ms to interactive track list (HTTP 404 served by 404.html fallback)"
     },
     {
       "name": "A real track streams on the live site and currentTime advances",
       "ok": true,
-      "detail": "Aria @ 3.24s → 4.75s of 299.52s"
+      "detail": "Aria @ 3.11s → 4.62s of 299.52s"
     },
     {
       "name": "Live audio responses are HTTP 206 audio/mpeg from archive.org",
@@ -269,7 +311,7 @@
     {
       "name": "Service worker is active on the live site and precaches the shell",
       "ok": true,
-      "detail": "40 precached files · controller=true · caches=lumen-shell-873baa98b1da, lumen-img-v1"
+      "detail": "43 precached files · controller=true · caches=lumen-shell-9dd0ca91bf7f, lumen-img-v1"
     },
     {
       "name": "Web app manifest is served and linked for Add to Home Screen",
@@ -290,8 +332,53 @@
       "name": "No console errors on the live run",
       "ok": true,
       "detail": "clean (deep-link document 404 was the SPA fallback)"
+    },
+    {
+      "name": "Live /artists lists the famous bands with free shows",
+      "ok": true,
+      "detail": "22 artists"
+    },
+    {
+      "name": "Live artist page holds the band's shows",
+      "ok": true,
+      "detail": "Grateful Dead: 4 shows, first /show/gd87-04-03.sennme80.clark-miller.24898.sbeok.shnf"
+    },
+    {
+      "name": "Live concert page shows the full setlist, real durations and the LMA permission licence with item + policy links (no CC claim)",
+      "ok": true,
+      "detail": "Grateful Dead, Worcester, MA · The Centrum · 20 tracks · Live Music Archive recording, shared with the band's permission."
+    },
+    {
+      "name": "Live concert streams from archive.org (HTTP 206 audio/mpeg) and the whole show is queued",
+      "ok": true,
+      "detail": "gd87-04-03d1t01.mp3 @ 3.05s of 352.21s · queue 20 live tracks · 206 audio/mpeg bytes 0-8519679/8519680"
+    },
+    {
+      "name": "Live concert sets lock-screen metadata with band, show name and track",
+      "ok": true,
+      "detail": "Hell In A Bucket -> — Grateful Dead · The Centrum"
+    },
+    {
+      "name": "Live search for \"Grateful Dead\" finds real concerts on the live site",
+      "ok": true,
+      "detail": "4 live shows"
+    },
+    {
+      "name": "Service worker precaches /shows.json with the app shell",
+      "ok": true,
+      "detail": "43 files in lumen-shell-9dd0ca91bf7f: shows.json=true"
+    },
+    {
+      "name": "Concert page reloads offline from the SW shell + cached shows.json",
+      "ok": true,
+      "detail": "setlist (20 tracks) rendered with the network off"
+    },
+    {
+      "name": "No console errors on the live concerts run",
+      "ok": true,
+      "detail": "clean"
     }
   ],
-  "passed": 17,
+  "passed": 27,
   "failed": 0
 }

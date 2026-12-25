@@ -27,7 +27,7 @@
 - Bands with no items in `collection:etree` (Phish, Dave Matthews Band,
   Gov't Mule, The Black Crowes) are excluded and listed in `docs/catalog-live.md`.
 - Stream verification: 1,382 / 1,382 live tracks and 229 / 229 catalogue tracks
-  answer HTTP 206, `audio/mpeg`, CORS `*` (median 396 ms / 449 ms).
+  answer HTTP 206, `audio/mpeg`, CORS `*` (median 400 ms / 453 ms).
 - New docs: `docs/catalog-live.md`; extended `scripts/check.mjs`,
   `scripts/verify-streams.mjs`, `scripts/e2e.mjs`, `scripts/live.mjs`.
 

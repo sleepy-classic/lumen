@@ -154,7 +154,7 @@ console.log('Throttled mobile load (Slow 4G, 4x CPU slowdown) …');
       inp: Math.round(inp),
       interactions: events.length,
       eventDurations: events.map((e) => Math.round(e.duration)),
-      eventDetail: events.map((e) => ({ name: e.name, duration: Math.round(e.duration), at: Math.round(e.startTime), target: e.target || '', id: e.interactionId || 0 })),
+      eventDetail: events.map((e) => ({ name: e.name, duration: Math.round(e.duration), at: e.at ?? 0, target: e.target || '', id: e.interactionId || 0 })),
       ttfb: nav ? Math.round(nav.responseStart) : 0,
       domContentLoaded: nav ? Math.round(nav.domContentLoadedEventEnd) : 0,
       load: nav ? Math.round(nav.loadEventEnd) : 0,
@@ -350,11 +350,13 @@ console.log('Live concerts on the published site (shelf, artist, concert, stream
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
     if (m.type() !== 'error' || /ERR_ABORTED/.test(m.text())) return;
-    if (/status of 404/.test(m.text()) && /\/(artists|show|search)/.test(m.location().url || '')) return;
+    /* GitHub Pages answers deep-link documents with 404.html (SPA fallback); real asset 404s are recorded by the response listener below. */
+    if (/status of 404/.test(m.text())) return;
     errors.push(m.text().slice(0, 160));
   });
   page.on('response', (r) => {
-    if (r.url().includes('archive.org/download/')) liveMedia.push({ url: r.url(), status: r.status(), type: r.headers()['content-type'] || '', range: r.headers()['content-range'] || '' });
+    if (r.status() === 404 && r.request().resourceType() !== 'document') errors.push(`404 ${r.url().slice(0, 120)}`);
+    if (/archive\.org\//.test(r.url()) && (r.url().includes('archive.org/download/') || r.status() === 206)) liveMedia.push({ url: r.url(), status: r.status(), type: r.headers()['content-type'] || '', range: r.headers()['content-range'] || '' });
   });
 
   await page.goto(LIVE + '/', { waitUntil: 'domcontentloaded', timeout: 45000 });
@@ -384,7 +386,7 @@ console.log('Live concerts on the published site (shelf, artist, concert, stream
       rows: rows.length,
       firstDur: rows[0]?.querySelector('.track-time')?.textContent || '',
       licence: document.querySelector('[data-testid="show-licence"]')?.textContent?.trim() || '',
-      cc: /Creative Commons|CC BY|CC0/i.test(text),
+      cc: /Creative Commons|CC BY|CC0/i.test(text.replace(/not Creative Commons/gi, '')),
       lma: [...document.querySelectorAll('.page-show .lic')].filter((e) => (e.textContent || '').trim() === 'LMA').length,
       sourceLink: document.querySelector('[data-show-source-link]')?.getAttribute('href') || '',
       policyLink: document.querySelector('[data-show-policy-link]')?.getAttribute('href') || '',
@@ -404,6 +406,7 @@ console.log('Live concerts on the published site (shelf, artist, concert, stream
     return { pos: +p.getPosition().toFixed(2), dur: +p.getDuration().toFixed(2), len: s.queue.ids.length, allLive: s.queue.ids.every((id) => id.startsWith('live:')), cur, mdTitle: md?.title || '', mdArtist: md?.artist || '', mdAlbum: md?.album || '' };
   });
   const live206 = liveMedia.slice(mediaBefore).filter((m) => m.status === 206 && /audio\/mpeg/.test(m.type));
+  if (!live206.length) console.log('  live media seen:', liveMedia.slice(mediaBefore).map((m) => `${m.status} ${m.type} ${m.url.slice(0, 80)}`).join(' | ') || 'none');
   report.liveConcert = { showPath, ...showInfo, play, media: live206.slice(0, 4) };
   check('Live concert streams from archive.org (HTTP 206 audio/mpeg) and the whole show is queued', play.pos > 1.5 && play.allLive && play.len === showInfo.rows && live206.length > 0, `${play.cur.split(':').pop()} @ ${play.pos}s of ${play.dur}s · queue ${play.len} live tracks · ${live206[0]?.status} ${live206[0]?.type} ${live206[0]?.range}`);
   check('Live concert sets lock-screen metadata with band, show name and track', play.mdArtist === 'Grateful Dead' && play.mdTitle.length > 0 && play.mdAlbum.length > 0, `${play.mdTitle} — ${play.mdArtist} · ${play.mdAlbum}`);

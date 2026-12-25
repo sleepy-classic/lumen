@@ -6,8 +6,8 @@ Built 2026-12-25T08:03Z by `scripts/build-shows.mjs` from real items in the Inte
 
 - **22 bands, 67 shows, 1,382 tracks**, 154.1 hours of live music, recorded 1971-08-06 to 2026-10-31.
 - **Sources:** 45 soundboards (SBD), 19 audience (AUD), 2 FM broadcasts, 1 matrix. 45 of 67 shows (67 %) are soundboards.
-- **1,382 / 1,382 live streams verified**: HTTP 206, `audio/mpeg`, CORS `*`, Range `bytes=0-2047`, median 396 ms, 2.83 MB sampled. Shows that fail any stream are dropped by the builder; 0 shows were dropped in the final run.
-- **Catalogue:** 229 / 229 CC/PD streams still pass the same probe (median 449 ms). See `docs/stream-verification.json`.
+- **1,382 / 1,382 live streams verified**: HTTP 206, `audio/mpeg`, CORS `*`, Range `bytes=0-2047`, median 400 ms, 2.83 MB sampled. Shows that fail any stream are dropped by the builder; 0 shows were dropped in the final run.
+- **Catalogue:** 229 / 229 CC/PD streams still pass the same probe (median 453 ms). See `docs/stream-verification.json`.
 - **Licence on every show:** "Live Music Archive recording, shared with the band's permission." — with the archive.org item link and the band's artist-collection page on archive.org. The app never says Creative Commons for these shows; the note under the licence says plainly "Streams from archive.org, not Creative Commons."
 - **Explicit filter:** 7 of 1,382 titles are flagged because the title clearly contains profanity (Ween, The Smashing Pumpkins). No other live title is flagged, and the show page says how many titles are flagged.
 
@@ -87,7 +87,8 @@ MP3 derivative files carry the real song titles from the item metadata (for exam
 
 - `npm run check`: 71 / 71 static checks, including the live catalogue file, licence wording, source mix, explicit share, lazy loading and SW precache rules.
 - `npm run check:streams`: 1,382 / 1,382 live tracks and 229 / 229 catalogue tracks pass (see above).
-- `npm run check:e2e`: browser checks cover the home shelf, both chips, the Artists list, an artist page, a concert page, play-from-track, queue row metadata, playlist save, live search, the queue holding a whole show, Now Playing, and 390 px / 320 px layout audits for `/artists` and the concert page. Screenshots: `screenshots/live-home-light.png`, `live-home-dark.png`, `live-artist-light.png`, `live-artist-dark.png`, `live-show-light.png`, `live-show-dark.png`, `live-playlist-light.png`, `live-search-light.png`, `live-nowplaying-dark.png`.
+- `npm run check:e2e`: 121 / 121 browser checks (289 s), covering the home shelf, both chips, the Artists list, an artist page, a concert page, play-from-track, queue row metadata, playlist save, live search, the queue holding a whole show, Now Playing, and the 390 px / 320 px layout audits for `/artists` and the concert page. Screenshots: `screenshots/live-home-light.png`, `live-home-dark.png`, `live-artist-light.png`, `live-artist-dark.png`, `live-show-light.png`, `live-show-dark.png`, `live-playlist-light.png`, `live-search-light.png`, `live-now-playing-dark.png`.
+- `npm run check:live` on https://sleepy-classic.github.io/lumen/ (build `index-BiQM1KTy.js`, CSS `index-jw-lH0w-.css`, service worker `9dd0ca91bf7f`, 43 precached files): 27 / 27 pass, including the live shelf (10 shows from 7 bands, at most two per band), `/artists` (22 bands), the Grateful Dead artist page, the concert page, a 206 `audio/mpeg` play of the whole show, live search, `/shows.json` in the SW cache and an offline concert reload. First load 239.9 KB transferred in 5 requests (HTML + boot.js + JS + CSS + lazy shows.json), LCP 828 ms, INP 152 ms, CLS 0.
 
 ## Rebuild
 

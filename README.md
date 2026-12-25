@@ -86,7 +86,7 @@ The live-concert catalogue is separate, lazy data (`public/shows.json`, 162.3 KB
 - **No item outside `collection:etree` is used.** Phish (11,321 Archive audio items), Dave Matthews Band (128), Gov't Mule (417) and The Black Crowes have **no items in etree** and no CC/PD licence on their Archive audio, so they are excluded. O.A.R. is found in etree as creator "Of A Revolution".
 - Modern chart hits are copyrighted and are not streamed, hosted, embedded or scraped.
 - Explicit flags are title-based only: 7 of 1,382 titles contain clear profanity (Ween, The Smashing Pumpkins); no other title is flagged.
-- Every live stream is checked during the build and again by `npm run check:streams`: **1,382 / 1,382 → HTTP 206, `audio/mpeg`, CORS `*`** (median 396 ms).
+- Every live stream is checked during the build and again by `npm run check:streams`: **1,382 / 1,382 → HTTP 206, `audio/mpeg`, CORS `*`** (median 400 ms).
 - Band list, show counts, skipped bands and rules: [`docs/catalog-live.md`](docs/catalog-live.md).
 
 ## Measured results
@@ -97,27 +97,29 @@ Reports are committed in [`docs/`](docs/). All numbers are from headless Chromiu
 | --- | --- | --- |
 | Static quality checks | 71 / 71 pass | [`docs/checks.json`](docs/checks.json) |
 | Browser end-to-end checks (mock-free mobile + desktop, 5 themes, 2 themes light, 2 languages, lyrics, community, shared links, sync, live concerts, offline, 44 px touch targets) | 121 / 121 pass | [`docs/e2e-report.json`](docs/e2e-report.json) |
-| Real streams (HTTP Range `bytes=0-2047` per track) | CC/PD catalogue 229 / 229 → HTTP 206, `audio/mpeg`, CORS `*`, median 449 ms (459 KB sampled); live concerts 1,382 / 1,382 → HTTP 206, `audio/mpeg`, CORS `*`, median 396 ms (2.83 MB sampled) | [`docs/stream-verification.json`](docs/stream-verification.json) |
-| Live site checks (perf, playback, Media Session, lyrics, CSP, community, manifest, SW, offline reload) | 17 / 17 pass | [`docs/live-report.json`](docs/live-report.json) |
+| Real streams (HTTP Range `bytes=0-2047` per track) | CC/PD catalogue 229 / 229 → HTTP 206, `audio/mpeg`, CORS `*`, median 453 ms (458 KB sampled); live concerts 1,382 / 1,382 → HTTP 206, `audio/mpeg`, CORS `*`, median 400 ms (2.83 MB sampled) | [`docs/stream-verification.json`](docs/stream-verification.json) |
+| Live site checks (perf, playback, Media Session, lyrics, CSP, community, manifest, SW, offline reload, live concerts) | 27 / 27 pass | [`docs/live-report.json`](docs/live-report.json) |
 | Module test suites | player 172 / 172, library 77 / 77, discover 140 pass + 8 skip, design 51 / 51, lyrics 33 / 33, account 33 / 33, social 27 / 27 | `npm run test:modules` |
 
-Live performance on https://sleepy-classic.github.io/lumen/ (Slow 4G + 4× CPU slowdown, 390 × 844 at 2× DPR, run 2026-12-25T00:58Z, build `index-DgvpSeFg.js` + `index-R8eF8VGR.css`):
+Live performance on https://sleepy-classic.github.io/lumen/ (Slow 4G + 4× CPU slowdown, 390 × 844 at 2× DPR, run 2026-12-25T08:27Z, build `index-BiQM1KTy.js` + `index-jw-lH0w-.css`, service worker `9dd0ca91bf7f`):
 
 | Metric | Value |
 | --- | --- |
-| LCP | 704 ms on `h1.boot-title`; home ready at 2526 ms |
-| FCP | 704 ms |
+| LCP | 828 ms on `h1.boot-title`; home ready at 2630 ms |
+| FCP | 828 ms |
 | CLS | 0 |
-| INP (observed, 9 interactions: open Settings, switch two themes) | 144 ms |
+| INP (observed, 9 interactions: open Settings, switch two themes) | 152 ms |
 | TTFB | 169 ms |
-| First load before images | **194.3 KB transferred in 6 requests** — JS 172.2 KB transferred (171.9 KB compressed), CSS 18.2 KB transferred (17.9 KB compressed), HTML 3.1 KB, `boot.js` 0.7 KB |
+| First load before images | **239.9 KB transferred in 5 requests** — JS 180.9 KB transferred (180.6 KB compressed), CSS 20.2 KB transferred (19.9 KB compressed), HTML 3.1 KB, `boot.js` 0.7 KB, lazy `shows.json` 40.7 KB (40.4 KB compressed) |
 | Fonts / third-party | 0 B fonts, 0 B third-party (GitHub Pages adds no beacon; CSP is a build-time meta tag) |
 
 Headless Chromium draws WebGL with a software rasteriser. Lumen detects that renderer and paints the same glass3d shader once at the low tier in a small canvas, then redraws only on theme, resize or visibility changes, paired with lighter CSS blur. Real GPUs keep the full-resolution live loop. This keeps taps and theme switches from queueing behind slow software frames.
 
-Live playback check: "Aria" by Kimiko Ishizaka streamed from archive.org with `302` → `206 audio/mpeg`, `Content-Range: bytes 0-5849599/5849600`, and `currentTime` advanced 3.24 s → 4.75 s of 299.52 s. Lock-screen metadata reported `Aria — Kimiko Ishizaka · Open Goldberg Variations (playing)`. Now Playing mounted the live lyrics panel with the shell "Lyrics" label and the honest "No lyrics for this track" state for Aria. With the network switched off, a reload of the album page still rendered from the 40-file service-worker shell cache (`lumen-shell-873baa98b1da`). A deep link to `/lumen/album/OpenGoldbergVariations` returns `404.html` (HTTP 404) and opens the album in 679 ms. The live site checks also passed the CSP host check (archive.org, LRCLIB, MyMemory, Supabase REST + realtime) and `/lumen/community` in guest mode with the sync-off note and mapped `--lm-*` tokens.
+Live playback check: "Aria" by Kimiko Ishizaka streamed from archive.org with `302` → `206 audio/mpeg`, `Content-Range: bytes 0-5849599/5849600`, and `currentTime` advanced 3.24 s → 4.75 s of 299.52 s. Lock-screen metadata reported `Aria — Kimiko Ishizaka · Open Goldberg Variations (playing)`. Now Playing mounted the live lyrics panel with the shell "Lyrics" label and the honest "No lyrics for this track" state for Aria. With the network switched off, a reload of the album page still rendered from the 43-file service-worker shell cache (`lumen-shell-9dd0ca91bf7f`). A deep link to `/lumen/album/OpenGoldbergVariations` returns `404.html` (HTTP 404) and opens the album. The live site checks also passed the CSP host check (archive.org, LRCLIB, MyMemory, Supabase REST + realtime) and `/lumen/community` in guest mode with the sync-off note and mapped `--lm-*` tokens.
 
-Earlier throttled runs failed INP because cover art above the fold was a large image paint and the software WebGL loop blocked the main thread for 600–800 ms at a time. Cover art now paints as lazy CSS backgrounds and only below-the-fold artwork is requested, and the software-rasteriser profile above removed the continuous software WebGL loop; the run above passed 17 / 17.
+Live concerts on the published site: `/artists` listed 22 bands; `/artist/grateful-dead` held 4 shows; `/show/gd87-04-03.sennme80.clark-miller.24898.sbeok.shnf` rendered 20 tracks with real durations, the LMA permission line, the archive.org item link and the band's policy link; Play show queued all 20 tracks and streamed `gd87-04-03d1t01.mp3` with HTTP `206 audio/mpeg`, `Content-Range: bytes 0-8519679/8519680`, `currentTime` advanced to 3.05 s of 352.21 s, and lock-screen metadata read `Hell In A Bucket -> — Grateful Dead · The Centrum`; live search for "Grateful Dead" found 4 concerts; the service worker precached `/shows.json` (43 files) and a concert page reloaded offline from the shell + cached shows.json.
+
+Earlier throttled runs failed INP because cover art above the fold was a large image paint and the software WebGL loop blocked the main thread for 600–800 ms at a time. Cover art now paints as lazy CSS backgrounds and only below-the-fold artwork is requested, and the software-rasteriser profile above removed the continuous software WebGL loop; the runs above passed 27 / 27. One run before the final scripts measured INP 280 ms when the shelf data arrived during the first click; the next two runs measured 152 ms, so INP here varies with GitHub Pages latency.
 
 First load is measured on the deployed site; the catalogue, CSS and app code are the only things loaded before images. Cover art loads lazily per view as CSS backgrounds, so it is never an LCP image. The GitHub Pages workflow builds with `BASE_PATH=/lumen/`, so hashed asset names differ from the root-host build and the small base-path constant in the router is baked in differently.
 
@@ -208,7 +210,8 @@ Never put a `service_role` key in the client or in this repository; the client r
 
 ## What is not proven yet
 
-- **A real iPhone.** Everything here was run in headless Chromium on Linux. iOS Safari, standalone home-screen mode, touch feel, the Dynamic Island safe area, real lock-screen controls, iOS Web Audio behaviour and background playback have **not** been tested on a physical iPhone.
+- **A real iPhone.** Everything here was run in headless Chromium on Linux. iOS Safari, standalone home-screen mode, touch feel, the Dynamic Island safe area, real lock-screen controls, iOS Web Audio behaviour, background playback and live-concert streaming from archive.org have **not** been tested on a physical iPhone.
+- **Live concerts over time.** The live catalogue is a snapshot built 2026-12-25 from archive.org's Live Music Archive (etree) metadata and download counts. Playback depends on archive.org staying online and on the bands' recordings staying in etree; if archive.org drops an item, the builder's stream gate drops the show on the next rebuild. Nothing is re-hosted, so no offline download of whole shows is offered.
 - **Real Supabase backend.** No keys are configured, so account, sync and social ran only in guest/local demo mode. Real sign-in, sync, PostgREST and RLS behavior, and the Supabase SQL blocks in `docs/account.md` and `docs/social.md` have not been exercised against a live project.
 - **Library sync adapter.** Cross-device merge of shell playlists and liked songs is verified in Chromium with two separate browser contexts using the local demo auth and remote store. It has not been run against a live Supabase project; if two devices edit offline at the same time, last-write-wins applies per playlist/favourite, and remote playlist IDs are mapped to local IDs in `lumen.shell.sync.v1`.
 - **Release alerts and concert dates.** Following and release-alert wishes are local preferences only. No release feed, push server or free concert-data source is connected, so no alerts or concert dates are delivered; the UI says so.
