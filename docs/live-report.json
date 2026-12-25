@@ -1,104 +1,104 @@
 {
-  "ranAt": "2026-12-25T00:38:57.166Z",
-  "url": "http://127.0.0.1:4173",
+  "ranAt": "2026-12-25T00:44:02.161Z",
+  "url": "https://sleepy-classic.github.io/lumen",
   "throttled": {
-    "lcp": 784,
+    "lcp": 716,
     "lcpEl": "h1.boot-title",
-    "fcp": 784,
+    "fcp": 716,
     "cls": 0,
     "shifts": [],
-    "inp": 160,
+    "inp": 152,
     "interactions": 9,
     "eventDurations": [
-      152,
-      152,
-      152,
-      160,
-      160,
-      160,
       136,
       136,
-      136
+      136,
+      152,
+      152,
+      152,
+      120,
+      120,
+      120
     ],
     "eventDetail": [
       {
         "name": "pointerdown",
-        "duration": 152,
+        "duration": 136,
         "at": null,
         "target": "svg.[object",
-        "id": 5510
+        "id": 6335
       },
       {
         "name": "pointerup",
-        "duration": 152,
+        "duration": 136,
         "at": null,
         "target": "svg.[object",
-        "id": 5510
+        "id": 6335
       },
       {
         "name": "click",
-        "duration": 152,
+        "duration": 136,
         "at": null,
         "target": "svg.[object",
-        "id": 5510
+        "id": 6335
       },
       {
         "name": "pointerdown",
-        "duration": 160,
+        "duration": 152,
         "at": null,
         "target": "span.picker-swatch-glass",
-        "id": 5517
+        "id": 6342
       },
       {
         "name": "pointerup",
-        "duration": 160,
+        "duration": 152,
         "at": null,
         "target": "span.picker-swatch-glass",
-        "id": 5517
+        "id": 6342
       },
       {
         "name": "click",
-        "duration": 160,
+        "duration": 152,
         "at": null,
         "target": "span.picker-swatch-glass",
-        "id": 5517
+        "id": 6342
       },
       {
         "name": "pointerdown",
-        "duration": 136,
+        "duration": 120,
         "at": null,
         "target": "span.picker-swatch-glass",
-        "id": 5524
+        "id": 6349
       },
       {
         "name": "pointerup",
-        "duration": 136,
+        "duration": 120,
         "at": null,
         "target": "span.picker-swatch-glass",
-        "id": 5524
+        "id": 6349
       },
       {
         "name": "click",
-        "duration": 136,
+        "duration": 120,
         "at": null,
         "target": "span.picker-swatch-glass",
-        "id": 5524
+        "id": 6349
       }
     ],
-    "ttfb": 152,
-    "domContentLoaded": 1515,
-    "load": 1517,
+    "ttfb": 169,
+    "domContentLoaded": 1513,
+    "load": 1520,
     "navTransfer": 3148,
     "cpuThrottled": true,
-    "dcl": 3109,
+    "dcl": 2558,
     "firstLoad": {
       "navBytes": 3148,
-      "jsBytes": 174683,
-      "cssBytes": 17924,
-      "totalTransferBytes": 196876,
-      "encodedBodyBytes": 195676,
-      "jsEncoded": 174383,
-      "cssEncoded": 17624,
+      "jsBytes": 176347,
+      "cssBytes": 18680,
+      "totalTransferBytes": 198915,
+      "encodedBodyBytes": 197715,
+      "jsEncoded": 176047,
+      "cssEncoded": 18380,
       "imageBytes": 0,
       "fontBytes": 0,
       "thirdPartyBytes": 0,
@@ -106,46 +106,46 @@
       "requests": 6,
       "resources": [
         {
-          "name": "/boot.js",
+          "name": "/lumen/boot.js",
           "type": "script",
-          "transfer": 1121,
-          "encoded": 821,
-          "duration": 167
+          "transfer": 740,
+          "encoded": 440,
+          "duration": 165
         },
         {
-          "name": "/assets/index-Jq5XYezW.js",
+          "name": "/lumen/assets/index-BbWeJkNP.js",
           "type": "script",
-          "transfer": 174683,
-          "encoded": 174383,
-          "duration": 1072
+          "transfer": 176347,
+          "encoded": 176047,
+          "duration": 1088
         },
         {
-          "name": "/assets/index-R8eF8VGR.css",
+          "name": "/lumen/assets/index-R8eF8VGR.css",
           "type": "link",
-          "transfer": 17924,
-          "encoded": 17624,
-          "duration": 320
+          "transfer": 18680,
+          "encoded": 18380,
+          "duration": 243
         },
         {
           "name": "/services/img/FREE_background_music_dhalius",
-          "type": "img",
+          "type": "css",
           "transfer": 0,
           "encoded": 0,
-          "duration": 331
+          "duration": 377
         },
         {
           "name": "/services/img/NS050",
-          "type": "img",
+          "type": "css",
           "transfer": 0,
           "encoded": 0,
-          "duration": 652
+          "duration": 414
         }
       ]
     },
-    "homeReadyMs": 3105
+    "homeReadyMs": 2556
   },
   "playback": {
-    "pos": 3.23,
+    "pos": 3.27,
     "dur": 299.52,
     "cur": "OpenGoldbergVariations:Kimiko Ishizaka - J.S. Bach- -Open- Goldberg Variations, BWV 988 (Piano) - 01 Aria.mp3",
     "playing": true,
@@ -154,7 +154,7 @@
     "mdAlbum": "Open Goldberg Variations",
     "mdState": "playing",
     "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://archive.org https://*.archive.org; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org https://*.supabase.co wss://*.supabase.co https://lrclib.net https://api.mymemory.translated.net; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'",
-    "positionAfter": 4.75,
+    "positionAfter": 4.79,
     "mediaResponses": [
       {
         "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2001%20Aria.mp3",
@@ -209,7 +209,7 @@
     {
       "name": "Throttled mobile LCP is fast (< 2.5 s)",
       "ok": true,
-      "detail": "784 ms on h1.boot-title (Slow 4G, 4x CPU)"
+      "detail": "716 ms on h1.boot-title (Slow 4G, 4x CPU)"
     },
     {
       "name": "Throttled mobile CLS is good (< 0.1)",
@@ -219,12 +219,12 @@
     {
       "name": "Observed INP (event timing) is good (≤ 200 ms)",
       "ok": true,
-      "detail": "160 ms over 9 interactions"
+      "detail": "152 ms over 9 interactions"
     },
     {
       "name": "First load stays well under 200 KB before images (unthrottled bytes)",
       "ok": true,
-      "detail": "JS 170.3 KB + CSS 17.2 KB compressed (encoded); transferred JS 170.6 KB + CSS 17.5 KB; whole first load 192.3 KB in 6 requests"
+      "detail": "JS 171.9 KB + CSS 17.9 KB compressed (encoded); transferred JS 172.2 KB + CSS 18.2 KB; whole first load 194.3 KB in 6 requests"
     },
     {
       "name": "No external fonts or third-party trackers load",
@@ -234,12 +234,12 @@
     {
       "name": "Deep link opens the album page directly on the live site (SPA fallback)",
       "ok": true,
-      "detail": "546 ms to interactive track list (HTTP 200)"
+      "detail": "629 ms to interactive track list (HTTP 404 served by 404.html fallback)"
     },
     {
       "name": "A real track streams on the live site and currentTime advances",
       "ok": true,
-      "detail": "Aria @ 3.23s → 4.75s of 299.52s"
+      "detail": "Aria @ 3.27s → 4.79s of 299.52s"
     },
     {
       "name": "Live audio responses are HTTP 206 audio/mpeg from archive.org",
@@ -269,7 +269,7 @@
     {
       "name": "Service worker is active on the live site and precaches the shell",
       "ok": true,
-      "detail": "40 precached files · controller=true · caches=lumen-shell-6a23cd66f247, lumen-img-v1"
+      "detail": "40 precached files · controller=true · caches=lumen-shell-a2df744642da, lumen-img-v1"
     },
     {
       "name": "Web app manifest is served and linked for Add to Home Screen",
@@ -289,7 +289,7 @@
     {
       "name": "No console errors on the live run",
       "ok": true,
-      "detail": "clean"
+      "detail": "clean (deep-link document 404 was the SPA fallback)"
     }
   ],
   "passed": 17,

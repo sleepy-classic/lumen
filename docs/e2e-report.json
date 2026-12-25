@@ -1,7 +1,7 @@
 {
-  "ranAt": "2026-12-25T00:28:12.089Z",
+  "ranAt": "2026-12-25T00:55:21.282Z",
   "base": "http://localhost:4173",
-  "durationSec": 894,
+  "durationSec": 229,
   "passed": 102,
   "failed": 0,
   "checks": [
@@ -43,7 +43,7 @@
     {
       "name": "Background canvas runs the glass3d renderer, is painted and reports a quality tier",
       "ok": true,
-      "detail": "312×675, quality=low, glass3d, painted=true"
+      "detail": "140×304, quality=low, glass3d, painted=true"
     },
     {
       "name": "No module demo/player chrome ships inside the shell on Home",
@@ -68,12 +68,12 @@
     {
       "name": "Audio actually streams and advances (real MP3 decode)",
       "ok": true,
-      "detail": "position 2.66 s"
+      "detail": "position 1.41 s"
     },
     {
       "name": "Internet Archive answered with HTTP 206 partial content",
       "ok": true,
-      "detail": "206 audio/mpeg bytes 0-5849599/5849600"
+      "detail": "206 audio/mpeg bytes 0-2637823/2637824"
     },
     {
       "name": "Media Session lock-screen metadata is set",
@@ -103,12 +103,12 @@
     {
       "name": "Waveform seek bar jumps forward from the keyboard",
       "ok": true,
-      "detail": "13.13 s → 18.87 s"
+      "detail": "6.10 s → 11.55 s"
     },
     {
       "name": "Seek bar exposes slider role and time text to screen readers",
       "ok": true,
-      "detail": "0:18 of 4:59"
+      "detail": "0:11 of 4:59"
     },
     {
       "name": "Repeat cycles off → all → one → off",
@@ -138,7 +138,7 @@
     {
       "name": "Tapping a lyric line seeks the real player and highlights that line",
       "ok": true,
-      "detail": "pos 73.4 s · line 4: \"March winds and April showers\""
+      "detail": "pos 73.3 s · line 4: \"March winds and April showers\""
     },
     {
       "name": "The shell toggle collapses and reopens the lyrics panel",
@@ -333,7 +333,7 @@
     {
       "name": "Guess-the-song quiz runs five real-catalog rounds and shows the score",
       "ok": true,
-      "detail": "Quiz finishedYou got 1 of 5 right. Every question came from the local catalog.Play again"
+      "detail": "Quiz finishedYou got 3 of 5 right. Every question came from the local catalog.Play again"
     },
     {
       "name": "Artist follow persists locally and the following page states no release feed or concert data source",
@@ -388,7 +388,7 @@
     {
       "name": "Guest mode plays a real stream with no sign-in and the bridge records local taste",
       "ok": true,
-      "detail": "guest=true · playing=true @ 3.8 s · taste plays=1"
+      "detail": "guest=true · playing=true @ 1.9 s · taste plays=1"
     },
     {
       "name": "Friends tab mounts the social profile view in guest mode without overflow",
@@ -483,7 +483,7 @@
     {
       "name": "Primary shell touch targets are at least 44×44 px at 390 px",
       "ok": true,
-      "detail": "87 controls measured; smallest Settings (44×44)"
+      "detail": "87 controls measured; smallest Options for Aria (43.6×43.6)"
     },
     {
       "name": "No sideways scroll or clipped content at 320 px on 15 routes",
@@ -556,6 +556,12 @@
       "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
       "status": 206,
       "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-2637823/2637824"
+    },
+    {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
       "contentRange": "bytes 0-5849599/5849600"
     },
     {
@@ -565,22 +571,10 @@
       "contentRange": "bytes 0-2637823/2637824"
     },
     {
-      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
-      "status": 206,
-      "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-2637823/2637824"
-    },
-    {
       "url": "https://archive.org/download/nineinchnails_ghosts_I_IV/01_Ghosts_I.mp3",
       "status": 302,
       "contentType": "text/html; charset=UTF-8",
       "contentRange": ""
-    },
-    {
-      "url": "https://archive.org/download/nineinchnails_ghosts_I_IV/01_Ghosts_I.mp3",
-      "status": 206,
-      "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-3801087/3801088"
     },
     {
       "url": "https://archive.org/download/monkeys-spinning-monkeys/Monkeys%20Spinning%20Monkeys.mp3",
@@ -599,6 +593,12 @@
       "status": 302,
       "contentType": "text/html; charset=UTF-8",
       "contentRange": ""
+    },
+    {
+      "url": "https://archive.org/download/NS050/01-NS050-Multi-Panel_Christmas-With-Mr-Rice.mp3",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-3854503/3854504"
     },
     {
       "url": "https://archive.org/download/FREE_background_music_dhalius/BackgroundMusica2.mp3",
@@ -607,16 +607,34 @@
       "contentRange": "bytes 0-1388425/1388426"
     },
     {
+      "url": "https://archive.org/download/nineinchnails_ghosts_I_IV/01_Ghosts_I.mp3",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-3801087/3801088"
+    },
+    {
       "url": "https://archive.org/download/monkeys-spinning-monkeys/Monkeys%20Spinning%20Monkeys.mp3",
       "status": 206,
       "contentType": "audio/mpeg",
       "contentRange": "bytes 0-5005206/5005207"
     },
     {
-      "url": "https://archive.org/download/nineinchnails_ghosts_I_IV/01_Ghosts_I.mp3",
+      "url": "https://archive.org/download/NS050/01-NS050-Multi-Panel_Christmas-With-Mr-Rice.mp3",
+      "status": 302,
+      "contentType": "text/html; charset=UTF-8",
+      "contentRange": ""
+    },
+    {
+      "url": "https://archive.org/download/NS050/01-NS050-Multi-Panel_Christmas-With-Mr-Rice.mp3",
       "status": 206,
       "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-3801087/3801088"
+      "contentRange": "bytes 0-3854503/3854504"
+    },
+    {
+      "url": "https://archive.org/download/NS050/02-NS050-Full-Source_Prior-To-alt-ver.mp3",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-4031287/4031288"
     },
     {
       "url": "https://archive.org/download/NS050/01-NS050-Multi-Panel_Christmas-With-Mr-Rice.mp3",

@@ -599,6 +599,11 @@ export function Background() {
       const nextDark = area.resolved.mode === 'dark';
       const nextStill = !area.motionOn();
       target = makeTarget();
+      /* The single software frame has no frames to ease over, so snap colours
+         now: a light/dark switch or new theme must repaint in the new palette. */
+      if (singleShot) {
+        cur = { a: [...target.a] as Vec3, b: [...target.b] as Vec3, c: [...target.c] as Vec3, d: [...target.d] as Vec3, bg: [...target.bg] as Vec3 };
+      }
       if (nextDark !== dark) {
         dark = nextDark;
         if (still) {

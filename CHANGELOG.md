@@ -26,7 +26,11 @@ runs on the new Prism liquid-glass system.
   environment reflections, Fresnel rims, speculars, caustics, volume beams and
   dust; theme and artwork palettes; audio energy; scroll and device-tilt
   parallax; pauses when hidden; auto quality drop; still frame for reduced
-  motion; never the LCP element; 2D fallback.
+  motion; never the LCP element; 2D fallback. Software rasterisers (SwiftShader,
+  llvmpipe) get the same shader as a single low-tier frame in a small canvas,
+  redrawn on theme, resize or visibility changes, with lighter CSS blur so taps
+  never queue behind slow software WebGL frames. Cover art paints as lazy CSS
+  backgrounds, so it is never an LCP image.
 
 ### Shell and screens
 
@@ -89,3 +93,6 @@ runs on the new Prism liquid-glass system.
   `docs/catalog-viral.md`, regenerated `docs/checks.json`,
   `docs/e2e-report.json`, `docs/live-report.json`,
   `docs/stream-verification.json`.
+- Final measured run: static checks 63 / 63, browser checks 102 / 102, streams
+  229 / 229 (median 509 ms), live site 17 / 17 (LCP 716 ms, INP 152 ms, CLS 0,
+  194.3 KB first load in 6 requests, 40-file offline shell).
