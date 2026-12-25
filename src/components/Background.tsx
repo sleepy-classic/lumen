@@ -244,7 +244,9 @@ export function Background() {
     let baseTier = hw <= 4 || mem <= 3 || narrow ? 1 : 0;
     let tier = still ? 3 : baseTier;
     const quality = () => [1, 0.58, 0.25, 0][tier] ?? 0;
-    const dprCap = () => (tier === 0 ? 1.4 : tier === 1 ? 1.05 : 0.8);
+    let software = false;
+    let singleShot = false;
+    const dprCap = () => (software && !still ? 0.36 : tier === 0 ? 1.4 : tier === 1 ? 1.05 : 0.8);
     const tierName = () => ['high', 'medium', 'low', 'still'][tier];
 
     let w = window.innerWidth;
@@ -327,10 +329,11 @@ export function Background() {
       }
     }
 
-    /* Software rasterisers (SwiftShader, llvmpipe) and very slow frames get the
-       low tier, a calmer frame cadence and lighter CSS blur, so interactions
-       stay responsive while the same glass shader still paints. */
-    let software = false;
+    /* Software rasterisers (SwiftShader, llvmpipe) get the same glass3d shader
+       at low tier, but rendered as a single still frame at a small internal size
+       and only redrawn on theme, resize or visibility changes. A software frame
+       costs hundreds of ms of CPU, so a continuous loop would starve taps and
+       theme switches. Lighter CSS blur is paired with this profile. */
     if (gl) {
       try {
         const ext = gl.getExtension('WEBGL_debug_renderer_info');
@@ -342,6 +345,7 @@ export function Background() {
       if (software) {
         baseTier = 2;
         tier = still ? 3 : baseTier;
+        singleShot = true;
         document.documentElement.dataset.perf = 'software';
       }
     }
@@ -507,11 +511,11 @@ export function Background() {
     function frame(now: number) {
       raf = 0;
       if (!visible || disposed || still) return;
-      if (software && now < pauseUntil) {
+      if (!singleShot && software && now < pauseUntil) {
         raf = requestAnimationFrame(frame);
         return;
       }
-      const minGap = software && gl ? 160 : tier === 2 ? 40 : 0;
+      const minGap = software && !singleShot && gl ? 160 : tier === 2 && !singleShot ? 40 : 0;
       if (minGap && now - lastDraw < minGap) {
         raf = requestAnimationFrame(frame);
         return;
@@ -543,7 +547,7 @@ export function Background() {
           }
         }
       }
-      raf = requestAnimationFrame(frame);
+      if (!singleShot) raf = requestAnimationFrame(frame);
     }
 
     if (software) {
@@ -577,6 +581,8 @@ export function Background() {
       if (still) {
         draw(performance.now(), 0);
         canvas.dataset.quality = 'still';
+      } else if (singleShot) {
+        start();
       }
     };
     window.addEventListener('resize', onResize);

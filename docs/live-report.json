@@ -1,103 +1,103 @@
 {
-  "ranAt": "2026-12-25T00:02:55.812Z",
+  "ranAt": "2026-12-25T00:38:57.166Z",
   "url": "http://127.0.0.1:4173",
   "throttled": {
-    "lcp": 820,
+    "lcp": 784,
     "lcpEl": "h1.boot-title",
-    "fcp": 820,
+    "fcp": 784,
     "cls": 0,
     "shifts": [],
-    "inp": 176,
+    "inp": 160,
     "interactions": 9,
     "eventDurations": [
-      176,
-      176,
-      176,
       152,
       152,
       152,
-      144,
-      144,
-      144
+      160,
+      160,
+      160,
+      136,
+      136,
+      136
     ],
     "eventDetail": [
       {
         "name": "pointerdown",
-        "duration": 176,
+        "duration": 152,
         "at": null,
         "target": "svg.[object",
-        "id": 5114
+        "id": 5510
       },
       {
         "name": "pointerup",
-        "duration": 176,
+        "duration": 152,
         "at": null,
         "target": "svg.[object",
-        "id": 5114
+        "id": 5510
       },
       {
         "name": "click",
-        "duration": 176,
+        "duration": 152,
         "at": null,
         "target": "svg.[object",
-        "id": 5114
+        "id": 5510
       },
       {
         "name": "pointerdown",
-        "duration": 152,
+        "duration": 160,
         "at": null,
         "target": "span.picker-swatch-glass",
-        "id": 5121
+        "id": 5517
       },
       {
         "name": "pointerup",
-        "duration": 152,
+        "duration": 160,
         "at": null,
         "target": "span.picker-swatch-glass",
-        "id": 5121
+        "id": 5517
       },
       {
         "name": "click",
-        "duration": 152,
+        "duration": 160,
         "at": null,
         "target": "span.picker-swatch-glass",
-        "id": 5121
+        "id": 5517
       },
       {
         "name": "pointerdown",
-        "duration": 144,
+        "duration": 136,
         "at": null,
         "target": "span.picker-swatch-glass",
-        "id": 5128
+        "id": 5524
       },
       {
         "name": "pointerup",
-        "duration": 144,
+        "duration": 136,
         "at": null,
         "target": "span.picker-swatch-glass",
-        "id": 5128
+        "id": 5524
       },
       {
         "name": "click",
-        "duration": 144,
+        "duration": 136,
         "at": null,
         "target": "span.picker-swatch-glass",
-        "id": 5128
+        "id": 5524
       }
     ],
     "ttfb": 152,
-    "domContentLoaded": 1502,
-    "load": 1515,
-    "navTransfer": 3145,
+    "domContentLoaded": 1515,
+    "load": 1517,
+    "navTransfer": 3148,
     "cpuThrottled": true,
-    "dcl": 6944,
+    "dcl": 3109,
     "firstLoad": {
-      "navBytes": 3145,
-      "jsBytes": 174701,
+      "navBytes": 3148,
+      "jsBytes": 174683,
       "cssBytes": 17924,
-      "totalTransferBytes": 196891,
-      "encodedBodyBytes": 195691,
-      "jsEncoded": 174401,
+      "totalTransferBytes": 196876,
+      "encodedBodyBytes": 195676,
+      "jsEncoded": 174383,
       "cssEncoded": 17624,
       "imageBytes": 0,
       "fontBytes": 0,
@@ -110,13 +110,13 @@
           "type": "script",
           "transfer": 1121,
           "encoded": 821,
-          "duration": 164
+          "duration": 167
         },
         {
-          "name": "/assets/index-CnOey3nw.js",
+          "name": "/assets/index-Jq5XYezW.js",
           "type": "script",
-          "transfer": 174701,
-          "encoded": 174401,
+          "transfer": 174683,
+          "encoded": 174383,
           "duration": 1072
         },
         {
@@ -128,24 +128,24 @@
         },
         {
           "name": "/services/img/FREE_background_music_dhalius",
-          "type": "css",
+          "type": "img",
           "transfer": 0,
           "encoded": 0,
-          "duration": 379
+          "duration": 331
         },
         {
           "name": "/services/img/NS050",
-          "type": "css",
+          "type": "img",
           "transfer": 0,
           "encoded": 0,
-          "duration": 431
+          "duration": 652
         }
       ]
     },
-    "homeReadyMs": 6941
+    "homeReadyMs": 3105
   },
   "playback": {
-    "pos": 4.43,
+    "pos": 3.23,
     "dur": 299.52,
     "cur": "OpenGoldbergVariations:Kimiko Ishizaka - J.S. Bach- -Open- Goldberg Variations, BWV 988 (Piano) - 01 Aria.mp3",
     "playing": true,
@@ -154,7 +154,7 @@
     "mdAlbum": "Open Goldberg Variations",
     "mdState": "playing",
     "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://archive.org https://*.archive.org; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org https://*.supabase.co wss://*.supabase.co https://lrclib.net https://api.mymemory.translated.net; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'",
-    "positionAfter": 6.68,
+    "positionAfter": 4.75,
     "mediaResponses": [
       {
         "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2001%20Aria.mp3",
@@ -163,15 +163,27 @@
         "type": "text/html; charset=UTF-8"
       },
       {
+        "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2002%20Variatio%201%20a%201%20Clav..mp3",
+        "status": 302,
+        "range": "",
+        "type": "text/html; charset=UTF-8"
+      },
+      {
         "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2001%20Aria.mp3",
+        "status": 302,
+        "range": "",
+        "type": "text/html; charset=UTF-8"
+      },
+      {
+        "url": "https://dn710308.ca.archive.org/0/items/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2002%20Variatio%201%20a%201%20Clav..mp3",
         "status": 206,
-        "range": "bytes 0-5849599/5849600",
+        "range": "bytes 0-2637823/2637824",
         "type": "audio/mpeg"
       },
       {
-        "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2002%20Variatio%201%20a%201%20Clav..mp3",
+        "url": "https://dn710308.ca.archive.org/0/items/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(Piano)%20-%2001%20Aria.mp3",
         "status": 206,
-        "range": "bytes 0-2637823/2637824",
+        "range": "bytes 0-5849599/5849600",
         "type": "audio/mpeg"
       }
     ]
@@ -197,7 +209,7 @@
     {
       "name": "Throttled mobile LCP is fast (< 2.5 s)",
       "ok": true,
-      "detail": "820 ms on h1.boot-title (Slow 4G, 4x CPU)"
+      "detail": "784 ms on h1.boot-title (Slow 4G, 4x CPU)"
     },
     {
       "name": "Throttled mobile CLS is good (< 0.1)",
@@ -207,7 +219,7 @@
     {
       "name": "Observed INP (event timing) is good (≤ 200 ms)",
       "ok": true,
-      "detail": "176 ms over 9 interactions"
+      "detail": "160 ms over 9 interactions"
     },
     {
       "name": "First load stays well under 200 KB before images (unthrottled bytes)",
@@ -222,12 +234,12 @@
     {
       "name": "Deep link opens the album page directly on the live site (SPA fallback)",
       "ok": true,
-      "detail": "3813 ms to interactive track list (HTTP 200)"
+      "detail": "546 ms to interactive track list (HTTP 200)"
     },
     {
       "name": "A real track streams on the live site and currentTime advances",
       "ok": true,
-      "detail": "Aria @ 4.43s → 6.68s of 299.52s"
+      "detail": "Aria @ 3.23s → 4.75s of 299.52s"
     },
     {
       "name": "Live audio responses are HTTP 206 audio/mpeg from archive.org",
@@ -257,7 +269,7 @@
     {
       "name": "Service worker is active on the live site and precaches the shell",
       "ok": true,
-      "detail": "40 precached files · controller=true · caches=lumen-shell-5f061c233676, lumen-tracks-v1, lumen-img-v1"
+      "detail": "40 precached files · controller=true · caches=lumen-shell-6a23cd66f247, lumen-img-v1"
     },
     {
       "name": "Web app manifest is served and linked for Add to Home Screen",
