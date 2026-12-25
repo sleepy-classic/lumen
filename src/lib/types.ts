@@ -47,6 +47,11 @@ export interface Track {
   source: 'archive' | 'jamendo' | 'local';
   popularity?: ArchivePopularity;
   viralRank?: number;
+  /* Live Music Archive concert tracks: venue and date line, explicit flag (title-based),
+     and the concert item they belong to. */
+  subtitle?: string;
+  explicit?: boolean;
+  showId?: string;
 }
 
 export interface Artist {

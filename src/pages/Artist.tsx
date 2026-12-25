@@ -1,12 +1,14 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Link } from '../components/Link';
 import { Icon } from '../components/Icon';
 import { AlbumCard, EmptyState } from '../components/Cards';
 import { TrackRow } from '../components/TrackRow';
+import { LiveShowCard } from '../components/Live';
 import { useT } from '../lib/i18n';
 import * as store from '../lib/store';
 import { player } from '../lib/player';
 import { artistBySlug, slugify } from '../lib/catalog';
+import { bandMap, liveTrackList, loadShows, showsForBand, useShows } from '../lib/shows';
 import type { AlbumBundle } from '../lib/store';
 import type { Track } from '../lib/types';
 import { followArtist, isFollowing, unfollowArtist, useFollowingVersion } from '../lib/following';
@@ -15,6 +17,15 @@ export function ArtistPage({ slug }: { slug: string }) {
   const { t } = useT();
   const cache = store.useStore((s) => s.trackCache);
   useFollowingVersion();
+  const showsSnap = useShows();
+
+  useEffect(() => {
+    void loadShows();
+  }, []);
+
+  const liveBand = showsSnap.version >= 0 ? bandMap.get(slug) : undefined;
+  const liveShows = useMemo(() => showsForBand(slug), [slug, showsSnap.version]);
+  const liveTracks = useMemo(() => liveShows.flatMap((s) => liveTrackList(s)), [liveShows, showsSnap.version]);
 
   const data = useMemo(() => {
     const artist = artistBySlug.get(slug);
@@ -32,9 +43,19 @@ export function ArtistPage({ slug }: { slug: string }) {
     const name = artist?.name || bundles[0]?.album.artist || '';
     const genres = [...new Set(bundles.map((b) => b.album.genre))];
     return { artist, bundles, topTracks, name, genres };
-  }, [slug, cache]);
+  }, [slug, cache, showsSnap.version]);
 
-  if (!data.name) {
+  const name = data.name || liveBand?.name || '';
+  const loading = !name && showsSnap.loading;
+
+  if (!name) {
+    if (loading || (!showsSnap.data && !showsSnap.error)) {
+      return (
+        <div className="page page-artist">
+          <p className="note glass glass-1" role="status">{t('liveLoading')}</p>
+        </div>
+      );
+    }
     return (
       <div className="page">
         <EmptyState
@@ -42,9 +63,9 @@ export function ArtistPage({ slug }: { slug: string }) {
           title={t('artistNotFound')}
           body={t('artistNotFoundBody')}
           action={
-            <Link to="/search" className="btn btn-primary">
-              <Icon name="search" size={18} />
-              <span>{t('navSearch')}</span>
+            <Link to="/artists" className="btn btn-primary">
+              <Icon name="user" size={18} />
+              <span>{t('navArtists')}</span>
             </Link>
           }
         />
@@ -52,34 +73,41 @@ export function ArtistPage({ slug }: { slug: string }) {
     );
   }
 
-  const ids = data.topTracks.slice(0, 40).map((x) => x.id);
-  const displayTracks = data.topTracks.slice(0, 12);
+  const hasCatalog = data.topTracks.length > 0;
+  const playSource = hasCatalog ? data.topTracks : liveTracks;
+  const ids = playSource.slice(0, 40).map((x) => x.id);
+  const displayTracks = playSource.slice(0, 12);
   const followed = isFollowing(slug);
+  const genres = [...data.genres];
+  if (liveShows.length && !genres.includes('Live')) genres.push('Live');
+  const metaParts: string[] = [];
+  if (hasCatalog) metaParts.push(t('artistTrackCount', { n: data.topTracks.length }));
+  if (liveShows.length) metaParts.push(`${t('liveShowCount', { n: liveShows.length })} · ${t('libraryTrackCount', { n: liveTracks.length })}`);
+  if (genres.length) metaParts.push(genres.join(', '));
 
   return (
-    <div className="page page-artist">
-      <Link to="/search" className="text-link back-link">
+    <div className="page page-artist" data-testid="artist-page" data-artist-slug={slug}>
+      <Link to={liveBand && !data.artist ? '/artists' : '/search'} className="text-link back-link">
         <Icon name="chevronRight" size={15} className="flip-x" />
-        {t('navSearch')}
+        {liveBand && !data.artist ? t('navArtists') : t('navSearch')}
       </Link>
 
       <header className="artist-head glass glass-3">
         <span className="artist-orb" aria-hidden="true">
-          <Icon name="user" size={34} />
+          <Icon name={liveBand && !data.artist ? 'disc' : 'user'} size={34} />
         </span>
         <div>
-          <p className="collection-kicker">{t('sourceArtist')}</p>
-          <h1 className="collection-title">{data.name}</h1>
-          <p className="collection-meta">
-            {t('artistTrackCount', { n: data.topTracks.length })}
-            {data.genres.length ? `: ${data.genres.join(', ')}` : ''}
+          <p className="collection-kicker">
+            {liveBand ? `${t('liveKicker')}${liveBand.legendary ? ` · ${t('liveLegendaryTag')}` : ''}` : t('sourceArtist')}
           </p>
+          <h1 className="collection-title">{name}</h1>
+          <p className="collection-meta">{metaParts.join(' · ')}</p>
           <div className="collection-actions">
-            <button type="button" className="btn btn-primary" onClick={() => player.playContext(ids, 0, 'artist', slug)}>
+            <button type="button" className="btn btn-primary" disabled={!ids.length} onClick={() => player.playContext(ids, 0, 'artist', slug)}>
               <Icon name="play" size={18} />
-              <span>{t('artistPlayAll')}</span>
+              <span>{hasCatalog ? t('artistPlayAll') : t('livePlayShow')}</span>
             </button>
-            <button type="button" className="btn btn-quiet" onClick={() => player.playContext(ids, 0, 'artist', slug, { shuffle: true })}>
+            <button type="button" className="btn btn-quiet" disabled={!ids.length} onClick={() => player.playContext(ids, 0, 'artist', slug, { shuffle: true })}>
               <Icon name="shuffle" size={18} />
               <span>{t('libraryShuffle')}</span>
             </button>
@@ -87,7 +115,7 @@ export function ArtistPage({ slug }: { slug: string }) {
               type="button"
               className={`btn btn-quiet ${followed ? 'is-on' : ''}`}
               aria-pressed={followed}
-              onClick={() => (followed ? unfollowArtist(slug) : followArtist(slug, data.name))}
+              onClick={() => (followed ? unfollowArtist(slug) : followArtist(slug, name))}
               data-artist-follow
             >
               <Icon name={followed ? 'check' : 'plus'} size={18} />
@@ -97,6 +125,22 @@ export function ArtistPage({ slug }: { slug: string }) {
           {followed && <p className="collection-meta" data-artist-follow-hint>{t('artistFollowSavedHint')}</p>}
         </div>
       </header>
+
+      {liveShows.length > 0 && (
+        <section className="section" data-testid="artist-shows">
+          <div className="section-head">
+            <div>
+              <h2 className="section-title">{t('liveShows')}</h2>
+              <p className="section-sub">{t('liveShelfNote')}</p>
+            </div>
+          </div>
+          <div className="show-grid">
+            {liveShows.map((show, i) => (
+              <LiveShowCard key={show.id} show={show} variant={i} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {data.bundles.length > 0 && (
         <section className="section">
@@ -109,14 +153,16 @@ export function ArtistPage({ slug }: { slug: string }) {
         </section>
       )}
 
-      <section className="section">
-        <h2 className="section-title">{t('artistTracks')}</h2>
-        <ul className="list-card glass glass-2">
-          {displayTracks.map((tr) => (
-            <TrackRow key={tr.id} track={tr} ids={ids} source="artist" sourceId={slug} showAlbum />
-          ))}
-        </ul>
-      </section>
+      {displayTracks.length > 0 && (
+        <section className="section">
+          <h2 className="section-title">{t('artistTracks')}</h2>
+          <ul className="list-card glass glass-2">
+            {displayTracks.map((tr) => (
+              <TrackRow key={tr.id} track={tr} ids={ids} source="artist" sourceId={slug} showAlbum={hasCatalog} />
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

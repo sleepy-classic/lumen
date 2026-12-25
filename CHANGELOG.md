@@ -1,5 +1,36 @@
 # Changelog
 
+## Unreleased — live concerts from the Live Music Archive
+
+- New lazy catalogue `public/shows.json` (162.3 KB) built by
+  `scripts/build-shows.mjs` from Internet Archive `collection:etree` only:
+  **22 bands, 67 shows, 1,382 tracks**, 154.1 hours, ranked by real Archive
+  downloads with soundboards preferred (45 SBD, 19 AUD, 2 FM, 1 matrix). No CC
+  or public-domain claim is made for these shows; every show carries
+  "Live Music Archive recording, shared with the band's permission." with the
+  archive.org item link and the band's Archive collection link.
+- New home shelf "Live tonight — Famous bands, free live shows" opens the home
+  page (top 10 shows, at most two per band) with a "Legendary bands" chip;
+  Viral now and the Viral chart are unchanged below it.
+- New lazy pages `/artists` (all 22 bands, "Legendary bands" chip) and
+  `/show/:id` (full setlist, Play show, Shuffle show, Add show to queue, Save as
+  playlist, play from any track, source, taper, uploader, downloads, licence,
+  item and taping-policy links); `/artist/<band>` now holds that band's concerts.
+- Search shows live concerts above the catalogue results: "Grateful Dead",
+  "Phish" (no etree items — see docs/catalog-live.md), "moe.", O.A.R. and
+  aliases match at once.
+- Queue and playlists hold whole shows: album = show name (venue), artist =
+  band, subtitle = venue, city · date, real durations, LMA licence code.
+  Explicit flags are title-based only (7 titles with clear profanity).
+- Service worker revision 5 precaches `/shows.json` (43 files) and serves it
+  cache-first, so concert pages reload offline.
+- Bands with no items in `collection:etree` (Phish, Dave Matthews Band,
+  Gov't Mule, The Black Crowes) are excluded and listed in `docs/catalog-live.md`.
+- Stream verification: 1,382 / 1,382 live tracks and 229 / 229 catalogue tracks
+  answer HTTP 206, `audio/mpeg`, CORS `*` (median 396 ms / 449 ms).
+- New docs: `docs/catalog-live.md`; extended `scripts/check.mjs`,
+  `scripts/verify-streams.mjs`, `scripts/e2e.mjs`, `scripts/live.mjs`.
+
 ## Unreleased — Prism redesign
 
 A full redesign from scratch. The old flat shell CSS is gone; every screen now

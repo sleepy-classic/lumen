@@ -660,6 +660,13 @@ export function playContext(ids: string[], index: number, src: string, srcId = '
   const state = store.getState();
   const offlineOnly = state.settings.offlineOnly === true;
   let blockedByOffline = false;
+  /* Cache live-concert tracks so queues and playlists can resolve them again later. */
+  const liveToCache: Track[] = [];
+  for (const id of ids) {
+    const track = store.resolveTrack(id);
+    if (track && track.showId && !store.getState().trackCache[track.id]) liveToCache.push(track);
+  }
+  if (liveToCache.length) store.cacheTracks(liveToCache);
   const filtered = ids.filter((id) => {
     const track = store.resolveTrack(id);
     if (!track || !isTrackAllowedByBridge(track)) return false;

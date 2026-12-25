@@ -1,9 +1,11 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from '../components/Link';
 import { Icon } from '../components/Icon';
 import { Art } from '../components/Art';
 import { AlbumCard, MixCard } from '../components/Cards';
 import { TrackRow } from '../components/TrackRow';
+import { LiveShowCard } from '../components/Live';
+import { loadShows, scheduleShowsLoad, useShows, type LiveBand, type RawShow } from '../lib/shows';
 import { useT } from '../lib/i18n';
 import * as library from '../lib/library';
 import { player } from '../lib/player';
@@ -47,10 +49,46 @@ function playTrack(track: Track, ids: string[], source: string, sourceId = '') {
   player.playContext(list, list.indexOf(track.id), source, sourceId);
 }
 
+/* Live shelf order: real Archive downloads, a lift for soundboards and for
+   the legendary bands, never an invented number. */
+function liveScore(show: RawShow, legendary: Map<string, boolean>): number {
+  let score = Math.log10(1 + show.downloads);
+  if (show.source === 'SBD') score += 0.55;
+  else if (show.source === 'Matrix') score += 0.3;
+  if (legendary.get(show.bandSlug)) score += 0.75;
+  if (show.tracks.length >= 12) score += 0.1;
+  return score;
+}
+
 export function Home() {
   const { t, lang } = useT();
   const libVersion = library.useLibraryVersion();
   const cache = store.useStore((s) => s.trackCache);
+  const showsSnap = useShows();
+  const [legendaryOnly, setLegendaryOnly] = useState(false);
+
+  useEffect(() => {
+    scheduleShowsLoad();
+  }, []);
+
+  const liveBands = showsSnap.data?.bands || [];
+  const liveShelf = useMemo(() => {
+    const data = showsSnap.data;
+    if (!data) return [];
+    const legendary = new Map<string, boolean>(data.bands.map((b: LiveBand) => [b.slug, b.legendary]));
+    const rows = data.shows.filter((s) => !legendaryOnly || legendary.get(s.bandSlug) === true);
+    /* At most two shows per band, so the shelf reads as many famous bands. */
+    const picked: RawShow[] = [];
+    const perBand = new Map<string, number>();
+    for (const show of [...rows].sort((a, b) => liveScore(b, legendary) - liveScore(a, legendary) || b.downloads - a.downloads)) {
+      const n = perBand.get(show.bandSlug) || 0;
+      if (n >= 2) continue;
+      perBand.set(show.bandSlug, n + 1);
+      picked.push(show);
+      if (picked.length >= 10) break;
+    }
+    return picked;
+  }, [showsSnap.version, legendaryOnly]);
 
   const now = new Date();
   const gKey = greetingKey(now.getHours());
@@ -124,6 +162,63 @@ export function Home() {
         </h1>
         <p className="home-lede">{t('homeLede')}</p>
       </header>
+
+      <section className="section live-shelf" data-testid="live-tonight" data-section="live" aria-labelledby="live-shelf-title">
+        <div className="section-head">
+          <div>
+            <span className="eyebrow"><span className="eyebrow-dot" aria-hidden="true" />{t('liveKicker')}</span>
+            <h2 className="section-title" id="live-shelf-title">{t('liveShelfTitle')}</h2>
+            <p className="section-sub">{t('liveShelfSub')}</p>
+          </div>
+          <Link to="/artists" className="text-btn" data-live-all-artists>
+            {t('liveSeeArtists')}
+            <Icon name="chevronRight" size={16} />
+          </Link>
+        </div>
+        <div className="live-chip-row" role="group" aria-label={t('liveLegendary')}>
+          <button
+            type="button"
+            className={`live-chip ${!legendaryOnly ? 'is-on' : ''}`}
+            aria-pressed={!legendaryOnly}
+            onClick={() => setLegendaryOnly(false)}
+            data-live-chip="all"
+          >
+            {t('liveAllBands')}
+            {showsSnap.data ? <span className="live-chip-count">{liveBands.length}</span> : null}
+          </button>
+          <button
+            type="button"
+            className={`live-chip ${legendaryOnly ? 'is-on' : ''}`}
+            aria-pressed={legendaryOnly}
+            onClick={() => setLegendaryOnly(true)}
+            data-live-chip="legendary"
+          >
+            <Icon name="sparkles" size={14} />
+            {t('liveLegendary')}
+          </button>
+        </div>
+        {showsSnap.error && !showsSnap.data ? (
+          <p className="note glass glass-1" role="status">
+            {t('liveArtistsError')}.{' '}
+            <button type="button" className="text-btn" onClick={() => void loadShows()}>{t('retry')}</button>
+          </p>
+        ) : !showsSnap.data ? (
+          <div className="hscroll live-rail" aria-busy="true" data-live-loading>
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="live-card live-card-skeleton glass glass-2" aria-hidden="true" />
+            ))}
+          </div>
+        ) : (
+          <div className="hscroll live-rail" role="list" data-testid="live-shelf-rail">
+            {liveShelf.map((show, i) => (
+              <div className="live-rail-item" role="listitem" key={show.id}>
+                <LiveShowCard show={show} variant={i} />
+              </div>
+            ))}
+          </div>
+        )}
+        <p className="section-foot">{t('liveShelfNote')}</p>
+      </section>
 
       <section className="home-feature glass glass-3" aria-labelledby="home-feature-title" style={{ ['--fa1' as string]: featurePalette[0], ['--fa2' as string]: featurePalette[1], ['--fa3' as string]: featurePalette[2] }}>
         <div className="home-feature-halo" aria-hidden="true" />

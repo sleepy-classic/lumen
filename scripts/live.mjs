@@ -175,6 +175,22 @@ console.log('Throttled mobile load (Slow 4G, 4x CPU slowdown) …');
   check('Observed INP (event timing) is good (≤ 200 ms)', perf.interactions > 0 && perf.inp <= 200, `${perf.inp} ms over ${perf.interactions} interactions`);
   check('First load stays well under 200 KB before images (unthrottled bytes)', perf.firstLoad.jsEncoded + perf.firstLoad.cssEncoded < 200 * 1024, `JS ${(perf.firstLoad.jsEncoded / 1024).toFixed(1)} KB + CSS ${(perf.firstLoad.cssEncoded / 1024).toFixed(1)} KB compressed (encoded); transferred JS ${(perf.firstLoad.jsBytes / 1024).toFixed(1)} KB + CSS ${(perf.firstLoad.cssBytes / 1024).toFixed(1)} KB; whole first load ${(perf.firstLoad.totalTransferBytes / 1024).toFixed(1)} KB in ${perf.firstLoad.requests} requests`);
   check('No external fonts or third-party trackers load', perf.firstLoad.fontBytes === 0 && perf.firstLoad.thirdPartyBytes === 0, `fonts ${perf.firstLoad.fontBytes} B, third party ${perf.firstLoad.thirdPartyBytes} B`);
+
+  /* Lazy live-concert shelf: shows.json must stay outside the JS bundle. */
+  await page.waitForSelector('[data-testid="live-tonight"] [data-show-card]', { timeout: 30000 }).catch(() => {});
+  const liveShelf = await page.evaluate(() => {
+    const res = performance.getEntriesByType('resource').filter((r) => /\/shows\.json(\?|$)/.test(r.name));
+    return {
+      cards: document.querySelectorAll('[data-testid="live-tonight"] [data-show-card]').length,
+      first: Boolean(document.querySelector('[data-testid="live-tonight"]')) && document.querySelector('.page-home > .section') === document.querySelector('[data-testid="live-tonight"]'),
+      jsonRequests: res.length,
+      jsonEncoded: res[0] ? res[0].encodedBodySize : 0,
+      jsonTransfer: res[0] ? res[0].transferSize : 0,
+      jsonStartMs: res[0] ? Math.round(res[0].startTime) : 0,
+    };
+  });
+  report.liveShelf = liveShelf;
+  check('"Live tonight" shelf is first on the live home and loads from its own lazy shows.json', liveShelf.first && liveShelf.cards >= 8 && liveShelf.jsonRequests === 1 && liveShelf.jsonEncoded > 10000, `${liveShelf.cards} shows · shows.json ${(liveShelf.jsonEncoded / 1024).toFixed(1)} KB encoded / ${(liveShelf.jsonTransfer / 1024).toFixed(1)} KB transfer, started at ${liveShelf.jsonStartMs} ms`);
   await ctx.close();
 }
 
@@ -321,6 +337,107 @@ console.log('Live playback and PWA on the published site …');
   await sharp(await page.screenshot({ animations: 'disabled' })).png(PNG_OPTS).toFile(path.join(SHOTS, 'live-community.png'));
   report.screenshots.push('live-community.png');
   check('No console errors on the live run', errors.length === 0, errors.slice(0, 2).join(' | ') || `clean${deepFallback404 ? ' (deep-link document 404 was the SPA fallback)' : ''}`);
+  await ctx.close();
+}
+
+/* ----------------------------------------------- 3. live concerts on the site */
+console.log('Live concerts on the published site (shelf, artist, concert, stream, search, offline) …');
+{
+  const ctx = await browser.newContext(mobile);
+  const page = await ctx.newPage();
+  const errors = [];
+  const liveMedia = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() !== 'error' || /ERR_ABORTED/.test(m.text())) return;
+    if (/status of 404/.test(m.text()) && /\/(artists|show|search)/.test(m.location().url || '')) return;
+    errors.push(m.text().slice(0, 160));
+  });
+  page.on('response', (r) => {
+    if (r.url().includes('archive.org/download/')) liveMedia.push({ url: r.url(), status: r.status(), type: r.headers()['content-type'] || '', range: r.headers()['content-range'] || '' });
+  });
+
+  await page.goto(LIVE + '/', { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForSelector('[data-testid="live-tonight"] [data-show-card]', { timeout: 30000 });
+  await page.goto(LIVE + '/artists', { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForSelector('[data-artist-card]', { timeout: 30000 });
+  const artistsInfo = await page.evaluate(() => ({ cards: document.querySelectorAll('[data-artist-card]').length, names: [...document.querySelectorAll('.artist-card-name')].map((n) => n.textContent || '') }));
+  check('Live /artists lists the famous bands with free shows', artistsInfo.cards >= 12 && artistsInfo.names.includes('Grateful Dead'), `${artistsInfo.cards} artists`);
+
+  await page.goto(LIVE + '/artist/grateful-dead', { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForSelector('[data-testid="artist-shows"] [data-show-card]', { timeout: 30000 });
+  const artistInfo = await page.evaluate(() => {
+    const href = document.querySelector('[data-testid="artist-shows"] [data-show-card] a')?.getAttribute('href') || '';
+    return { name: document.querySelector('.page-artist .collection-title')?.textContent?.trim() || '', shows: document.querySelectorAll('[data-testid="artist-shows"] [data-show-card]').length, href };
+  });
+  const showPath = new URL(artistInfo.href, LIVE).pathname + new URL(artistInfo.href, LIVE).search;
+  check('Live artist page holds the band\'s shows', artistInfo.name === 'Grateful Dead' && artistInfo.shows >= 2 && showPath.includes('/show/'), `${artistInfo.name}: ${artistInfo.shows} shows, first ${showPath}`);
+
+  await page.goto(LIVE + showPath, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForSelector('[data-testid="show-setlist"] .track', { timeout: 30000 });
+  const showInfo = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('[data-testid="show-setlist"] .track')];
+    const text = document.querySelector('.page-show')?.textContent || '';
+    return {
+      title: document.querySelector('.page-show .collection-title')?.textContent?.trim() || '',
+      band: document.querySelector('.page-show .collection-artist')?.textContent?.trim() || '',
+      rows: rows.length,
+      firstDur: rows[0]?.querySelector('.track-time')?.textContent || '',
+      licence: document.querySelector('[data-testid="show-licence"]')?.textContent?.trim() || '',
+      cc: /Creative Commons|CC BY|CC0/i.test(text),
+      lma: [...document.querySelectorAll('.page-show .lic')].filter((e) => (e.textContent || '').trim() === 'LMA').length,
+      sourceLink: document.querySelector('[data-show-source-link]')?.getAttribute('href') || '',
+      policyLink: document.querySelector('[data-show-policy-link]')?.getAttribute('href') || '',
+    };
+  });
+  check('Live concert page shows the full setlist, real durations and the LMA permission licence with item + policy links (no CC claim)', showInfo.rows >= 8 && /^\d+:\d\d$/.test(showInfo.firstDur) && /Live Music Archive recording, shared with the band's permission/.test(showInfo.licence) && !showInfo.cc && showInfo.lma === showInfo.rows && /^https:\/\/archive\.org\/details\//.test(showInfo.sourceLink) && /^https:\/\/archive\.org\/details\//.test(showInfo.policyLink), `${showInfo.band} · ${showInfo.title} · ${showInfo.rows} tracks · ${showInfo.licence}`);
+
+  const mediaBefore = liveMedia.length;
+  await page.locator('[data-show-action="play"]').click();
+  await page.waitForFunction(() => window.__lumen.player.isPlaying() && window.__lumen.player.getPosition() > 1.5, null, { timeout: 45000 });
+  await sleep(1200);
+  const play = await page.evaluate(() => {
+    const p = window.__lumen.player;
+    const s = window.__lumen.store.getState();
+    const md = navigator.mediaSession && navigator.mediaSession.metadata;
+    const cur = s.queue.ids[s.queue.order[s.queue.index]];
+    return { pos: +p.getPosition().toFixed(2), dur: +p.getDuration().toFixed(2), len: s.queue.ids.length, allLive: s.queue.ids.every((id) => id.startsWith('live:')), cur, mdTitle: md?.title || '', mdArtist: md?.artist || '', mdAlbum: md?.album || '' };
+  });
+  const live206 = liveMedia.slice(mediaBefore).filter((m) => m.status === 206 && /audio\/mpeg/.test(m.type));
+  report.liveConcert = { showPath, ...showInfo, play, media: live206.slice(0, 4) };
+  check('Live concert streams from archive.org (HTTP 206 audio/mpeg) and the whole show is queued', play.pos > 1.5 && play.allLive && play.len === showInfo.rows && live206.length > 0, `${play.cur.split(':').pop()} @ ${play.pos}s of ${play.dur}s · queue ${play.len} live tracks · ${live206[0]?.status} ${live206[0]?.type} ${live206[0]?.range}`);
+  check('Live concert sets lock-screen metadata with band, show name and track', play.mdArtist === 'Grateful Dead' && play.mdTitle.length > 0 && play.mdAlbum.length > 0, `${play.mdTitle} — ${play.mdArtist} · ${play.mdAlbum}`);
+
+  await page.goto(LIVE + '/search?q=Grateful%20Dead', { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForSelector('[data-testid="live-search-panel"] [data-live-search-show]', { timeout: 30000 });
+  const search = await page.evaluate(() => ({ shows: document.querySelectorAll('[data-testid="live-search-panel"] [data-live-search-show]').length, band: document.querySelector('[data-testid="live-search-panel"] [data-live-search-band="grateful-dead"]')?.textContent || '' }));
+  check('Live search for "Grateful Dead" finds real concerts on the live site', search.shows >= 2 && /Grateful Dead/.test(search.band), `${search.shows} live shows`);
+
+  const sw = await page.evaluate(async () => {
+    if (!('serviceWorker' in navigator)) return { supported: false };
+    const reg = await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) await new Promise((r) => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 5000); });
+    const names = await caches.keys();
+    const shell = names.find((n) => n.startsWith('lumen-shell-'));
+    const keys = shell ? (await (await caches.open(shell)).keys()).map((r) => new URL(r.url).pathname) : [];
+    return { supported: true, shell, precached: keys.length, hasShows: keys.some((p) => p.endsWith('/shows.json')), controlled: Boolean(navigator.serviceWorker.controller) };
+  });
+  check('Service worker precaches /shows.json with the app shell', sw.supported && sw.controlled && sw.hasShows && sw.precached >= 40, `${sw.precached} files in ${sw.shell}: shows.json=${sw.hasShows}`);
+
+  let offlineOk = false;
+  let offlineNote = 'offline concert page did not render';
+  try {
+    await ctx.setOffline(true);
+    await page.goto(LIVE + showPath, { waitUntil: 'domcontentloaded', timeout: 25000 });
+    await page.waitForSelector('[data-testid="show-setlist"] .track', { timeout: 20000 });
+    offlineOk = (await page.locator('[data-testid="show-setlist"] .track').count()) === showInfo.rows;
+    if (!offlineOk) offlineNote = `offline setlist rows ${await page.locator('[data-testid="show-setlist"] .track').count()} of ${showInfo.rows}`;
+  } catch (e) {
+    offlineNote = String(e.message || e).split('\n')[0];
+  }
+  await ctx.setOffline(false);
+  check('Concert page reloads offline from the SW shell + cached shows.json', offlineOk, offlineOk ? `setlist (${showInfo.rows} tracks) rendered with the network off` : offlineNote);
+  check('No console errors on the live concerts run', errors.length === 0, errors.slice(0, 2).join(' | ') || 'clean');
   await ctx.close();
 }
 

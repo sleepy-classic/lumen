@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-25T00:04:50.363Z",
-  "passed": 63,
+  "ranAt": "2026-12-25T08:12:02.960Z",
+  "passed": 71,
   "failed": 0,
   "siteUrl": "https://sleepy-classic.github.io/lumen",
   "worstTextContrast": {
@@ -168,12 +168,12 @@
     {
       "name": "English and German dictionaries have the same keys",
       "ok": true,
-      "detail": "375 keys each"
+      "detail": "418 keys each"
     },
     {
       "name": "Every translation key used in code exists in the dictionary",
       "ok": true,
-      "detail": "255 keys referenced"
+      "detail": "296 keys referenced"
     },
     {
       "name": "German dictionary is real German (not just copied English)",
@@ -193,7 +193,7 @@
     {
       "name": "No emoji in UI source or static files",
       "ok": true,
-      "detail": "210 files scanned, icons are drawn SVG"
+      "detail": "214 files scanned, icons are drawn SVG"
     },
     {
       "name": "No external font or stylesheet requests",
@@ -238,7 +238,7 @@
     {
       "name": "Service worker precaches the app shell",
       "ok": true,
-      "detail": "40 files"
+      "detail": "43 files"
     },
     {
       "name": "Every hashed bundle in index.html is precached for offline launch",
@@ -268,7 +268,7 @@
     {
       "name": "sitemap.xml lists every public route on the production URL",
       "ok": true,
-      "detail": "16 URLs, all under https://sleepy-classic.github.io/lumen"
+      "detail": "17 URLs, all under https://sleepy-classic.github.io/lumen"
     },
     {
       "name": "sitemap.xml mix routes exist in the catalog",
@@ -291,14 +291,54 @@
       "detail": "15.3 hours across 229 tracks"
     },
     {
+      "name": "Curated live concerts live in their own file public/shows.json (built from archive.org etree)",
+      "ok": true,
+      "detail": "public/shows.json"
+    },
+    {
+      "name": "Every live show is a real concert with band, date, venue, city, source, taper/uploader, links and 8+ MP3 tracks",
+      "ok": true,
+      "detail": "67 shows, 22 bands, 1382 tracks, 67 unique items"
+    },
+    {
+      "name": "Live shows span at least 12 bands and 50–80 shows, ranked with soundboards preferred",
+      "ok": true,
+      "detail": "sources {\"SBD\":45,\"AUD\":19,\"FM\":2,\"Matrix\":1} across 22 bands / 67 shows"
+    },
+    {
+      "name": "Live licence says \"Live Music Archive recording, shared with the band's permission\" and never Creative Commons",
+      "ok": true,
+      "detail": "LMA: Live Music Archive recording, shared with the band's permission"
+    },
+    {
+      "name": "Explicit flags on live tracks are title-based and limited to clear profanity",
+      "ok": true,
+      "detail": "7 of 1382 titles flagged"
+    },
+    {
+      "name": "shows.json ships as a separate lazy file: copied to dist, not inlined in JS, not preloaded in index.html",
+      "ok": true,
+      "detail": "166146 bytes, not in 29 JS chunks"
+    },
+    {
+      "name": "Service worker precaches and cache-first serves /shows.json for offline concerts",
+      "ok": true,
+      "detail": "precache includes /shows.json"
+    },
+    {
+      "name": "Live track licence is the LMA permission line, never CC, and links the show item and taping policy",
+      "ok": true,
+      "detail": "src/lib/shows.ts maps licence per show"
+    },
+    {
       "name": "First load (HTML, CSS, JS, boot script, manifest) is under 250 KB gzipped",
       "ok": true,
-      "detail": "192.3 KB gzipped; largest assets/index-CnOey3nw.js 170.3 KB"
+      "detail": "198.0 KB gzipped; largest assets/index-BEI9pWXV.js 174.6 KB"
     },
     {
       "name": "Single JS bundle and single CSS file (no waterfall)",
       "ok": true,
-      "detail": "170.3 KB JS, 17.2 KB CSS gzipped"
+      "detail": "174.6 KB JS, 18.6 KB CSS gzipped"
     },
     {
       "name": "Site worker sends a strict Content-Security-Policy",
@@ -313,7 +353,7 @@
     {
       "name": "No secret keys or service-role tokens in the client bundle",
       "ok": true,
-      "detail": "45 build files scanned"
+      "detail": "47 build files scanned"
     },
     {
       "name": "Optional sync uses only public build-time variables",

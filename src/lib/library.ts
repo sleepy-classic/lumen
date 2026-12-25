@@ -328,6 +328,7 @@ function ensureTrack(lib: Library, track: ShellTrack): Promise<number> {
       genre: track.genre,
       year: track.year ?? null,
       durationSec: track.duration || null,
+      explicit: track.explicit === true,
       addedAt: Date.now(),
     },
   ]);
@@ -619,6 +620,20 @@ export async function setPlaylistPinned(playlistId: string, pinned: boolean): Pr
   const lib = await initLibrary();
   await lib.setPinned(playlistId, pinned);
   bump();
+}
+
+/** Saves a whole set (for example a live concert) as a new playlist, in order. */
+export async function createPlaylistFromTracks(name: string, tracks: ShellTrack[]): Promise<LibPlaylist> {
+  const lib = await initLibrary();
+  for (const track of tracks) await ensureTrack(lib, track);
+  const valid = tracks.map((track) => track.id).filter((id) => lib.getTrack(id));
+  const playlist = await lib.createPlaylist({
+    name,
+    trackIds: valid,
+    cover: { kind: 'generated' },
+  });
+  bump();
+  return playlist;
 }
 
 export async function addToPlaylist(playlistId: string, track: ShellTrack): Promise<'added' | 'exists' | 'missing'> {

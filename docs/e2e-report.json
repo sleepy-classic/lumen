@@ -1,19 +1,24 @@
 {
-  "ranAt": "2026-12-25T00:55:21.282Z",
+  "ranAt": "2026-12-25T08:16:55.993Z",
   "base": "http://localhost:4173",
-  "durationSec": 229,
-  "passed": 102,
+  "durationSec": 289,
+  "passed": 121,
   "failed": 0,
   "checks": [
     {
       "name": "Home opens with a time-aware greeting and the Prism lede",
       "ok": true,
-      "detail": "Still awake?, Listener."
+      "detail": "Good morning, Listener."
     },
     {
       "name": "Featured pick is the top real Archive recording with artist and licence",
       "ok": true,
       "detail": "1 Ghosts I · Nine Inch Nails · CC BY-NC-SA 3.0"
+    },
+    {
+      "name": "\"Live tonight\" shelf is the first home section with famous-band live shows, before Viral now",
+      "ok": true,
+      "detail": "10 live cards, first section=true"
     },
     {
       "name": "Viral now rail shows ranked, recognisable Archive recordings",
@@ -68,12 +73,12 @@
     {
       "name": "Audio actually streams and advances (real MP3 decode)",
       "ok": true,
-      "detail": "position 1.41 s"
+      "detail": "position 1.43 s"
     },
     {
       "name": "Internet Archive answered with HTTP 206 partial content",
       "ok": true,
-      "detail": "206 audio/mpeg bytes 0-2637823/2637824"
+      "detail": "206 audio/mpeg bytes 0-5849599/5849600"
     },
     {
       "name": "Media Session lock-screen metadata is set",
@@ -103,12 +108,12 @@
     {
       "name": "Waveform seek bar jumps forward from the keyboard",
       "ok": true,
-      "detail": "6.10 s → 11.55 s"
+      "detail": "6.83 s → 12.34 s"
     },
     {
       "name": "Seek bar exposes slider role and time text to screen readers",
       "ok": true,
-      "detail": "0:11 of 4:59"
+      "detail": "0:12 of 4:59"
     },
     {
       "name": "Repeat cycles off → all → one → off",
@@ -138,7 +143,7 @@
     {
       "name": "Tapping a lyric line seeks the real player and highlights that line",
       "ok": true,
-      "detail": "pos 73.3 s · line 4: \"March winds and April showers\""
+      "detail": "pos 73.4 s · line 4: \"March winds and April showers\""
     },
     {
       "name": "The shell toggle collapses and reopens the lyrics panel",
@@ -316,6 +321,96 @@
       "detail": "bg=#eaf3f2"
     },
     {
+      "name": "Home opens with \"Live tonight — Famous bands, free live shows\" before the feature, and Viral now + chart still work",
+      "ok": true,
+      "detail": "10 shows from 7 bands · first=true · viral=10 · chart=10"
+    },
+    {
+      "name": "Live shelf states the Live Music Archive permission line and makes no CC claim",
+      "ok": true,
+      "detail": "Live Music Archive recording, shared with the band's permission. Streams from archive.org, not C"
+    },
+    {
+      "name": "\"Legendary bands\" chip filters the home shelf to legendary bands",
+      "ok": true,
+      "detail": "10 cards: oar, grateful-dead, phil-lesh-and-friends, moe, umphreys-mcgee"
+    },
+    {
+      "name": "\"All bands\" chip restores the full live shelf",
+      "ok": true,
+      "detail": "10 cards"
+    },
+    {
+      "name": "Artists page lists 12+ famous bands with live shows",
+      "ok": true,
+      "detail": "22 artists"
+    },
+    {
+      "name": "\"Legendary bands\" chip filters the Artists list",
+      "ok": true,
+      "detail": "10 of 22 artists"
+    },
+    {
+      "name": "Artist page for a famous band holds that band's live shows and setlist tracks",
+      "ok": true,
+      "detail": "Grateful Dead: 4 shows (AUD/AUD/SBD/AUD), 12 rows, first=gd87-04-03.sennme80.clark-miller.24898.sbeok.shnf"
+    },
+    {
+      "name": "Concert page shows band, venue, date, full setlist and real track durations",
+      "ok": true,
+      "detail": "Grateful Dead, Worcester, MA · The Centrum · 20 tracks · first 5:52"
+    },
+    {
+      "name": "Concert licence is the Live Music Archive permission line with item + taping-policy links, no CC claim",
+      "ok": true,
+      "detail": "links gd87-04-03.sennme80.clark-miller.24898.sbeok.shnf / GratefulDead"
+    },
+    {
+      "name": "Playing from a track queues the whole show in order",
+      "ok": true,
+      "detail": "track #3/20, pos 2.12s"
+    },
+    {
+      "name": "Queue tracks carry show name as album, band as artist, venue/date subtitle and real duration",
+      "ok": true,
+      "detail": "Grateful Dead · The Centrum · The Centrum, Worcester, MA · 1987-04-03 · 495s"
+    },
+    {
+      "name": "Live concert audio streams from archive.org as HTTP 206 audio/mpeg",
+      "ok": true,
+      "detail": "206 audio/mpeg bytes 0-10820095/10820096"
+    },
+    {
+      "name": "\"Save show as playlist\" stores the whole setlist in order (band · show · date) with LMA tracks and venue/date subtitles",
+      "ok": true,
+      "detail": "Grateful Dead · The Centrum · 1987-04-03 — 20 tracks, 20 subtitles"
+    },
+    {
+      "name": "Typing \"Grateful Dead\" in search finds real live concerts at once",
+      "ok": true,
+      "detail": "4 live shows found"
+    },
+    {
+      "name": "Search for \"moe.\" finds moe. live concerts",
+      "ok": true,
+      "detail": "live panel updated for moe."
+    },
+    {
+      "name": "Live search panel stays hidden when nothing in the live catalog matches",
+      "ok": true,
+      "detail": "hidden for unknown query"
+    },
+    {
+      "name": "\"Add show to queue\" queues the full concert in order",
+      "ok": true,
+      "detail": "20 queued live tracks, playing=true"
+    },
+    {
+      "name": "Now Playing shows band, venue/date subtitle and LMA licence for live tracks",
+      "ok": true,
+      "detail": "Grateful Dead · The Centrum, Worcester, MA · 1987-04-03 · LMA"
+    },
+    {
       "name": "Share studio renders lyric and recap cards in two formats",
       "ok": true,
       "detail": "1080×1350 · lyric/recap · story/wide"
@@ -333,7 +428,7 @@
     {
       "name": "Guess-the-song quiz runs five real-catalog rounds and shows the score",
       "ok": true,
-      "detail": "Quiz finishedYou got 3 of 5 right. Every question came from the local catalog.Play again"
+      "detail": "Quiz finishedYou got 2 of 5 right. Every question came from the local catalog.Play again"
     },
     {
       "name": "Artist follow persists locally and the following page states no release feed or concert data source",
@@ -388,7 +483,7 @@
     {
       "name": "Guest mode plays a real stream with no sign-in and the bridge records local taste",
       "ok": true,
-      "detail": "guest=true · playing=true @ 1.9 s · taste plays=1"
+      "detail": "guest=true · playing=true @ 1.7 s · taste plays=1"
     },
     {
       "name": "Friends tab mounts the social profile view in guest mode without overflow",
@@ -476,17 +571,17 @@
       "detail": "rows=0 pinned=0 entries=0"
     },
     {
-      "name": "No sideways scroll or clipped content at 390 px on 15 routes",
+      "name": "No sideways scroll or clipped content at 390 px on 17 routes",
       "ok": true,
       "detail": "all routes fit the viewport"
     },
     {
       "name": "Primary shell touch targets are at least 44×44 px at 390 px",
       "ok": true,
-      "detail": "87 controls measured; smallest Options for Aria (43.6×43.6)"
+      "detail": "87 controls measured; smallest Settings (44×44)"
     },
     {
-      "name": "No sideways scroll or clipped content at 320 px on 15 routes",
+      "name": "No sideways scroll or clipped content at 320 px on 17 routes",
       "ok": true,
       "detail": "all routes fit the viewport"
     },
@@ -532,6 +627,15 @@
     "library-light.png",
     "search-light.png",
     "now-playing-light.png",
+    "live-home-light.png",
+    "live-artist-light.png",
+    "live-show-light.png",
+    "live-playlist-light.png",
+    "live-search-light.png",
+    "live-home-dark.png",
+    "live-artist-dark.png",
+    "live-show-dark.png",
+    "live-now-playing-dark.png",
     "stats-light.png",
     "following-light.png",
     "downloads-light.png",
@@ -556,12 +660,6 @@
       "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
       "status": 206,
       "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-2637823/2637824"
-    },
-    {
-      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
-      "status": 206,
-      "contentType": "audio/mpeg",
       "contentRange": "bytes 0-5849599/5849600"
     },
     {
@@ -571,16 +669,16 @@
       "contentRange": "bytes 0-2637823/2637824"
     },
     {
+      "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20(",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-2637823/2637824"
+    },
+    {
       "url": "https://archive.org/download/nineinchnails_ghosts_I_IV/01_Ghosts_I.mp3",
       "status": 302,
       "contentType": "text/html; charset=UTF-8",
       "contentRange": ""
-    },
-    {
-      "url": "https://archive.org/download/monkeys-spinning-monkeys/Monkeys%20Spinning%20Monkeys.mp3",
-      "status": 206,
-      "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-5005206/5005207"
     },
     {
       "url": "https://archive.org/download/nineinchnails_ghosts_I_IV/01_Ghosts_I.mp3",
@@ -589,22 +687,28 @@
       "contentRange": "bytes 0-3801087/3801088"
     },
     {
+      "url": "https://archive.org/download/monkeys-spinning-monkeys/Monkeys%20Spinning%20Monkeys.mp3",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-5005206/5005207"
+    },
+    {
       "url": "https://archive.org/download/FREE_background_music_dhalius/BackgroundMusica2.mp3",
       "status": 302,
       "contentType": "text/html; charset=UTF-8",
       "contentRange": ""
     },
     {
-      "url": "https://archive.org/download/NS050/01-NS050-Multi-Panel_Christmas-With-Mr-Rice.mp3",
-      "status": 206,
-      "contentType": "audio/mpeg",
-      "contentRange": "bytes 0-3854503/3854504"
-    },
-    {
       "url": "https://archive.org/download/FREE_background_music_dhalius/BackgroundMusica2.mp3",
       "status": 206,
       "contentType": "audio/mpeg",
       "contentRange": "bytes 0-1388425/1388426"
+    },
+    {
+      "url": "https://archive.org/download/NS050/01-NS050-Multi-Panel_Christmas-With-Mr-Rice.mp3",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-3854503/3854504"
     },
     {
       "url": "https://archive.org/download/nineinchnails_ghosts_I_IV/01_Ghosts_I.mp3",
@@ -637,12 +741,6 @@
       "contentRange": "bytes 0-4031287/4031288"
     },
     {
-      "url": "https://archive.org/download/NS050/01-NS050-Multi-Panel_Christmas-With-Mr-Rice.mp3",
-      "status": 302,
-      "contentType": "text/html; charset=UTF-8",
-      "contentRange": ""
-    },
-    {
       "url": "https://archive.org/download/nineinchnails_ghosts_I_IV/01_Ghosts_I.mp3",
       "status": 206,
       "contentType": "audio/mpeg",
@@ -653,6 +751,24 @@
       "status": 206,
       "contentType": "audio/mpeg",
       "contentRange": "bytes 0-5005206/5005207"
+    },
+    {
+      "url": "https://archive.org/download/gd87-04-03.sennme80.clark-miller.24898.sbeok.shnf/gd87-04-03d1t03.mp3",
+      "status": 302,
+      "contentType": "text/html; charset=UTF-8",
+      "contentRange": ""
+    },
+    {
+      "url": "https://archive.org/download/gd87-04-03.sennme80.clark-miller.24898.sbeok.shnf/gd87-04-03d1t04.mp3",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-10820095/10820096"
+    },
+    {
+      "url": "https://archive.org/download/gd87-04-03.sennme80.clark-miller.24898.sbeok.shnf/gd87-04-03d1t03.mp3",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-12045311/12045312"
     }
   ],
   "consoleErrors": []

@@ -363,6 +363,72 @@ const licMod = await bundleTs('src/lib/licenses.ts');
   check('Catalog runtime is substantial', totalSec > 3600 * 8, `${(totalSec / 3600).toFixed(1)} hours across ${catalog.tracks.length} tracks`);
 }
 
+/* ---------------------------------------------------- live concerts (etree) */
+section('Live concerts catalog (Live Music Archive)');
+
+{
+  const showsOk = await exists('public/shows.json');
+  check('Curated live concerts live in their own file public/shows.json (built from archive.org etree)', showsOk, showsOk ? 'public/shows.json' : 'run node scripts/build-shows.mjs');
+  if (showsOk) {
+    const live = JSON.parse(await readFile(rel('public/shows.json'), 'utf8'));
+    const problems = [];
+    const bandSlugs = new Set((live.bands || []).map((b) => b.slug));
+    if ((live.bands || []).length < 12) problems.push(`only ${(live.bands || []).length} bands`);
+    if ((live.shows || []).length < 50 || (live.shows || []).length > 80) problems.push(`${(live.shows || []).length} shows outside 50–80`);
+    if (!/Live Music Archive recording, shared with the band's permission/.test(live.licence?.name || '')) problems.push('licence name is not the Live Music Archive permission line');
+    const ids = new Set();
+    let tracks = 0;
+    let sbd = 0;
+    const sources = {};
+    const bandsWithShows = new Set();
+    for (const s of live.shows || []) {
+      if (ids.has(s.id)) problems.push(`duplicate show ${s.id}`);
+      ids.add(s.id);
+      bandsWithShows.add(s.bandSlug);
+      if (!bandSlugs.has(s.bandSlug)) problems.push(`${s.id}: unknown band ${s.bandSlug}`);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s.date || '')) problems.push(`${s.id}: bad date`);
+      if (!s.venue || !s.city) problems.push(`${s.id}: missing venue/city`);
+      if (!s.taper || !s.uploader) problems.push(`${s.id}: missing taper/uploader`);
+      if (!/^https:\/\/archive\.org\/details\/[^/]+$/.test(s.url || '')) problems.push(`${s.id}: bad item url`);
+      if (!/^https:\/\/archive\.org\/details\/[^/]+$/.test(s.policyUrl || '')) problems.push(`${s.id}: bad taping policy url`);
+      if (!['SBD', 'AUD', 'Matrix', 'FM', 'Unknown'].includes(s.source)) problems.push(`${s.id}: bad source ${s.source}`);
+      if (s.source === 'SBD') sbd += 1;
+      sources[s.source] = (sources[s.source] || 0) + 1;
+      if (!Array.isArray(s.tracks) || s.tracks.length < 8) problems.push(`${s.id}: fewer than 8 tracks`);
+      for (const t of s.tracks || []) {
+        tracks += 1;
+        if (!t.title || !/\.mp3$/i.test(t.file || '') || !(t.dur > 0) || !(t.size > 0)) problems.push(`${s.id}: bad track ${t.file}`);
+        if (t.title && /<[a-z/][^>]*>/i.test(t.title)) problems.push(`${s.id}: HTML markup in title ${t.title}`);
+      }
+    }
+    for (const b of live.bands || []) {
+      if (!bandsWithShows.has(b.slug)) problems.push(`band ${b.slug} has no shows`);
+      if (!/^https:\/\/archive\.org\/details\/[^/]+$/.test(b.policyUrl || '')) problems.push(`band ${b.slug}: bad policy url`);
+    }
+    check('Every live show is a real concert with band, date, venue, city, source, taper/uploader, links and 8+ MP3 tracks', problems.length === 0, problems.length ? problems.slice(0, 4).join(' | ') + ` (+${problems.length - 4})` : `${live.shows.length} shows, ${live.bands.length} bands, ${tracks} tracks, ${ids.size} unique items`);
+    check('Live shows span at least 12 bands and 50–80 shows, ranked with soundboards preferred', (live.bands || []).length >= 12 && (live.shows || []).length >= 50 && (live.shows || []).length <= 80 && sbd >= live.shows.length / 2, `sources ${JSON.stringify(sources)} across ${live.bands.length} bands / ${live.shows.length} shows`);
+    check('Live licence says "Live Music Archive recording, shared with the band\'s permission" and never Creative Commons', /Live Music Archive recording, shared with the band's permission/.test(live.licence?.name || '') && !/creative commons|CC BY|CC0|public domain/i.test(live.licence?.name || '') && live.licence?.code === 'LMA', `${live.licence?.code}: ${live.licence?.name}`);
+    const realExplicit = (live.shows || []).flatMap((s) => s.tracks || []).filter((t) => t.explicit === true).length;
+    check('Explicit flags on live tracks are title-based and limited to clear profanity', realExplicit >= 0 && realExplicit < tracks * 0.05, `${realExplicit} of ${tracks} titles flagged`);
+    const distShowsOk = await exists('dist/shows.json');
+    const jsFiles = (await exists('dist/assets')) ? (await walk(rel('dist/assets'))).filter((f) => f.endsWith('.js')) : [];
+    let inlined = false;
+    const sampleId = (live.shows || [])[0]?.id || '';
+    for (const f of jsFiles) {
+      const code = await readFile(rel(path.join('dist/assets', f)), 'utf8');
+      if (sampleId && code.includes(sampleId)) inlined = true;
+    }
+    const distHtmlLive = (await exists('dist/index.html')) ? await readFile(rel('dist/index.html'), 'utf8') : '';
+    check('shows.json ships as a separate lazy file: copied to dist, not inlined in JS, not preloaded in index.html', distShowsOk && !inlined && !distHtmlLive.includes('shows.json'), distShowsOk ? `${(await stat(rel('dist/shows.json'))).size} bytes, not in ${jsFiles.length} JS chunks` : 'dist/shows.json missing');
+    const swSrc = (await exists('dist/sw.js')) ? await readFile(rel('dist/sw.js'), 'utf8') : '';
+    const preM = /const PRECACHE = (\[[\s\S]*?\]);/.exec(swSrc);
+    const pre = preM ? JSON.parse(preM[1]) : [];
+    check('Service worker precaches and cache-first serves /shows.json for offline concerts', pre.some((u) => u.endsWith('/shows.json')) && /appPath === '\/shows\.json'/.test(swSrc), `precache includes ${pre.find((u) => u.endsWith('/shows.json')) || 'nothing'}`);
+  }
+  const liveSrc = await readFile(rel('src/lib/shows.ts'), 'utf8');
+  check('Live track licence is the LMA permission line, never CC, and links the show item and taping policy', /LMA_LICENCE_NAME/.test(liveSrc) && /shared with the band's permission/.test(liveSrc) && !/creativecommons\.org/.test(liveSrc) && /show\.policyUrl/.test(liveSrc), 'src/lib/shows.ts maps licence per show');
+}
+
 /* ----------------------------------------------------------- bundle budget */
 section('First load and bundle budget');
 

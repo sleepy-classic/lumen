@@ -19,6 +19,40 @@ function streamUrl(albumId, file) {
 
 const tracks = catalog.tracks.map((t) => ({ id: t.id, title: t.title, artist: t.artist || catalog.albums.find((a) => a.id === t.albumId)?.artist, albumId: t.albumId, url: streamUrl(t.albumId, t.file) }));
 
+/* Curated live concerts: every track of every show is checked too. These must
+   answer HTTP 206 with audio/mpeg and CORS * (any failure drops the show). */
+let liveShows = { shows: [] };
+try {
+  liveShows = JSON.parse(await readFile(path.join(root, 'public/shows.json'), 'utf8'));
+} catch {
+  /* no live catalog yet */
+}
+const liveTracks = [];
+for (const show of liveShows.shows || []) {
+  for (const t of show.tracks) {
+    liveTracks.push({ id: `live:${show.id}:${t.file}`, showId: show.id, band: show.band, title: t.title, url: streamUrl(show.id, t.file) });
+  }
+}
+
+async function checkLive(track) {
+  const started = Date.now();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(track.url, { headers: { Range: 'bytes=0-2047', Origin: LIVE || 'https://sleepy-classic.github.io' }, redirect: 'follow' });
+      const buf = await res.arrayBuffer();
+      const h = res.headers;
+      const contentType = h.get('content-type') || '';
+      const cors = h.get('access-control-allow-origin') || '';
+      const ok = res.status === 206 && /^audio\/mpeg/.test(contentType) && cors === '*' && buf.byteLength > 0;
+      const out = { id: track.id, showId: track.showId, band: track.band, title: track.title, url: track.url, status: res.status, contentType, cors, bytes: buf.byteLength, ms: Date.now() - started, ok };
+      if (ok || attempt === 2) return out;
+    } catch (e) {
+      if (attempt === 2) return { id: track.id, showId: track.showId, band: track.band, title: track.title, url: track.url, error: String(e?.message || e), ok: false, ms: Date.now() - started };
+    }
+    await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+  }
+}
+
 async function checkOne(track) {
   const started = Date.now();
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -65,6 +99,27 @@ async function worker() {
 console.log(`Checking ${tracks.length} track streams with Range: bytes=0-2047 …`);
 await Promise.all(Array.from({ length: 8 }, worker));
 
+/* Live concerts: every track, strict 206 + audio/mpeg + CORS *. */
+const liveResults = new Array(liveTracks.length);
+if (liveTracks.length) {
+  console.log(`Checking ${liveTracks.length} live-concert track streams (must be HTTP 206, audio/mpeg, CORS *) …`);
+  let liveNext = 0;
+  let liveDone = 0;
+  async function liveWorker() {
+    while (liveNext < liveTracks.length) {
+      const i = liveNext++;
+      liveResults[i] = await checkLive(liveTracks[i]);
+      liveDone++;
+      if (liveDone % 100 === 0 || liveDone === liveTracks.length) {
+        const okNow = liveResults.filter((r) => r && r.ok).length;
+        console.log(`  ${okNow}/${liveDone} live tracks ok (${((Date.now() - liveStart) / 1000).toFixed(0)} s)`);
+      }
+    }
+  }
+  const liveStart = Date.now();
+  await Promise.all(Array.from({ length: 8 }, liveWorker));
+}
+
 /* Optionally probe the live site (static, fast). */
 const liveChecks = [];
 if (LIVE) {
@@ -95,6 +150,35 @@ const okCount = results.filter((r) => r.ok).length;
 const statuses = {};
 for (const r of results) statuses[r.status || r.error || 'error'] = (statuses[r.status || r.error || 'error'] || 0) + 1;
 const bytes = results.reduce((a, r) => a + (r.bytes || 0), 0);
+
+const liveOk = liveResults.filter((r) => r && r.ok).length;
+const liveStatuses = {};
+const liveTypes = {};
+const liveCors = {};
+for (const r of liveResults) {
+  const sk = String(r.status ?? r.error ?? 'error');
+  liveStatuses[sk] = (liveStatuses[sk] || 0) + 1;
+  const tk = r.contentType || 'none';
+  liveTypes[tk] = (liveTypes[tk] || 0) + 1;
+  const ck = r.cors || 'none';
+  liveCors[ck] = (liveCors[ck] || 0) + 1;
+}
+const liveMedian = liveResults.length ? liveResults.map((r) => r.ms).sort((a, b) => a - b)[Math.floor(liveResults.length / 2)] : 0;
+const perShow = (liveShows.shows || []).map((show) => {
+  const rows = liveResults.filter((r) => r && r.showId === show.id);
+  const okRows = rows.filter((r) => r.ok);
+  const ms = okRows.map((r) => r.ms).sort((a, b) => a - b);
+  return {
+    id: show.id,
+    band: show.band,
+    source: show.source,
+    tracks: show.tracks.length,
+    checked: rows.length,
+    ok: okRows.length,
+    medianMs: ms.length ? ms[Math.floor(ms.length / 2)] : null,
+    downloads: show.downloads,
+  };
+});
 const report = {
   ranAt: new Date().toISOString(),
   liveSite: LIVE || null,
@@ -108,12 +192,29 @@ const report = {
   liveChecks,
   failedTracks: results.filter((r) => !r.ok).map((r) => ({ id: r.id, title: r.title, status: r.status, error: r.error, contentType: r.contentType, cors: r.cors })),
   tracks: results,
+  live: {
+    checkedAt: new Date().toISOString(),
+    shows: (liveShows.shows || []).length,
+    bands: (liveShows.bands || []).length,
+    total: liveResults.length,
+    ok: liveOk,
+    failed: liveResults.length - liveOk,
+    statusCounts: liveStatuses,
+    contentTypeCounts: liveTypes,
+    corsCounts: liveCors,
+    bytesSampled: liveResults.reduce((a, r) => a + (r.bytes || 0), 0),
+    medianMs: liveMedian,
+    failedTracks: liveResults.filter((r) => r && !r.ok).map((r) => ({ id: r.id, showId: r.showId, band: r.band, title: r.title, status: r.status, error: r.error, contentType: r.contentType, cors: r.cors })),
+    perShow,
+    tracks: liveResults,
+  },
 };
 await mkdir(path.join(root, 'docs'), { recursive: true });
 await writeFile(path.join(root, 'docs/stream-verification.json'), JSON.stringify(report, null, 2) + '\n');
-console.log(`\n${okCount}/${results.length} streams verified (status ${JSON.stringify(statuses)}, ${(bytes / 1024).toFixed(0)} KB sampled, median ${report.medianMs} ms)`);
+console.log(`\n${okCount}/${results.length} catalog streams verified (status ${JSON.stringify(statuses)}, ${(bytes / 1024).toFixed(0)} KB sampled, median ${report.medianMs} ms)`);
+console.log(`${liveOk}/${liveResults.length} live-concert streams verified (status ${JSON.stringify(liveStatuses)}, types ${JSON.stringify(liveTypes)}, CORS ${JSON.stringify(liveCors)}, median ${liveMedian} ms)`);
 if (liveChecks.length) {
   console.log('Live site:');
   for (const c of liveChecks) console.log(`  ${c.ok ? 'ok  ' : 'FAIL'} ${c.name} — ${c.status}${c.contentType ? ' ' + c.contentType : ''}${c.error ? ' ' + c.error : ''}`);
 }
-process.exit(okCount === results.length && liveChecks.every((c) => c.ok) ? 0 : 1);
+process.exit(okCount === results.length && liveOk === liveResults.length && liveChecks.every((c) => c.ok) ? 0 : 1);

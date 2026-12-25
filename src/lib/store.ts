@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Album, AppState, QueueState, Settings, SleepTimer, Track } from './types';
 import { albumMap, albumTracks, registerExtraTracks, trackMap } from './catalog';
+import { liveTrack } from './shows';
 
 const KEY = 'lumen.v2';
 const LEGACY_KEYS = ['lumen.v1'];
@@ -126,7 +127,7 @@ export function setSettings(patch: Partial<Settings>): void {
 
 export function resolveTrack(id: string | null | undefined): Track | undefined {
   if (!id) return undefined;
-  return trackMap.get(id) || state.trackCache[id];
+  return trackMap.get(id) || liveTrack(id) || state.trackCache[id];
 }
 
 export function cacheTracks(tracks: Track[]): void {

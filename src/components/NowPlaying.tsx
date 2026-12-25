@@ -341,6 +341,7 @@ function QueueRow({
         <span className="queue-text">
           <span className="queue-track-title">{tr.title}</span>
           <span className="queue-track-artist">{tr.artist}</span>
+          {tr.subtitle && <span className="queue-track-sub">{tr.subtitle}</span>}
         </span>
         <span className="queue-dur">{fmtTime(tr.duration)}</span>
       </button>
@@ -601,6 +602,7 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
                 </span>
               )}
             </div>
+            {track.subtitle && <p className="np-sub">{track.subtitle}</p>}
           </div>
           </div>
 

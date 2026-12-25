@@ -70,9 +70,15 @@ export const TrackRow = memo(function TrackRow({ track, ids, source, sourceId, s
           <span className="track-title">{track.title}</span>
           <span className="track-meta">
             <span className="track-artist">{showAlbum ? `${track.album}` : track.artist}</span>
+            {track.explicit && (
+              <span className="lic lic-explicit" title={t('liveExplicit')}>
+                {t('liveExplicit')}
+              </span>
+            )}
             <span className="lic" title={track.license.name}>
               {track.license.code}
             </span>
+            {track.subtitle && <span className="track-sub">{track.subtitle}</span>}
           </span>
         </span>
       </button>

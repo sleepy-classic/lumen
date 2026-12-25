@@ -1,6 +1,6 @@
 # Lumen
 
-**Free music, lit from within.** A liquid-glass music player for the iPhone home screen. Lumen streams only Creative Commons and public-domain recordings from the Internet Archive, and shows the artist, licence and licence link on every track.
+**Free music, lit from within.** A liquid-glass music player for the iPhone home screen. Lumen streams Creative Commons and public-domain recordings from the Internet Archive plus famous live concerts from the Internet Archive Live Music Archive (`collection:etree`), and shows the artist, licence or band permission and source link on every track.
 
 **Live:** https://sleepy-classic.github.io/lumen/
 **Freebuff host:** https://lumen-fq3u1u.freebuff.site
@@ -16,6 +16,9 @@ All phone screenshots are 390 × 844 CSS px at 2× DPR, rendered by the end-to-e
 | Screen | Dark — Solar | Light — Tide |
 | --- | --- | --- |
 | Home | ![Home dark](screenshots/home-dark.png) | ![Home light](screenshots/home-light.png) |
+| Home — Live tonight shelf | ![Live shelf dark](screenshots/live-home-dark.png) | ![Live shelf light](screenshots/live-home-light.png) |
+| Live artist page | ![Live artist dark](screenshots/live-artist-dark.png) | ![Live artist light](screenshots/live-artist-light.png) |
+| Concert page | ![Concert dark](screenshots/live-show-dark.png) | ![Concert light](screenshots/live-show-light.png) |
 | Search | ![Search dark](screenshots/search-dark.png) | ![Search light](screenshots/search-light.png) |
 | Library | ![Library dark](screenshots/library-dark.png) | ![Library light](screenshots/library-light.png) |
 | Now Playing | ![Now Playing dark](screenshots/now-playing-dark.png) | ![Now Playing light](screenshots/now-playing-light.png) |
@@ -33,12 +36,13 @@ All phone screenshots are 390 × 844 CSS px at 2× DPR, rendered by the end-to-e
 | Shared playlist (`#/playlist/`) | ![Shared playlist](screenshots/shared-playlist-dark.png) | — |
 | Story link (`#/story/track/`) | ![Shared story](screenshots/shared-story-dark.png) | — |
 
-Extras: [Settings in German](screenshots/settings-de.png) · [desktop home, 1440 × 900](screenshots/desktop-home.png) · [throttled live home](screenshots/live-throttled-home.png) · [live Now Playing](screenshots/live-now-playing.png) · [live community](screenshots/live-community.png)
+Extras: [Settings in German](screenshots/settings-de.png) · [desktop home, 1440 × 900](screenshots/desktop-home.png) · [live concert in Now Playing](screenshots/live-now-playing-dark.png) · [show saved as a playlist](screenshots/live-playlist-light.png) · [live search for Grateful Dead](screenshots/live-search-light.png) · [throttled live home](screenshots/live-throttled-home.png) · [live Now Playing](screenshots/live-now-playing.png) · [live community](screenshots/live-community.png)
 
 ## What it does
 
-- **Home** — Prism front page: time-aware greeting, featured Viral now card with artist, real Archive downloads and licence, Viral now rail, Viral chart, mixes, fresh albums and recently played.
-- **Search** — instant local search over the 229-track catalogue (tracks, albums, artists, genres), plus a live search that queries the Internet Archive audio API and shows extra CC/PD recordings with their licence.
+- **Live concerts** — the first thing on Home: the "Live tonight — Famous bands, free live shows" shelf with famous bands from the Internet Archive Live Music Archive, a "Legendary bands" chip, an `/artists` list of all 22 bands, band pages holding their concerts, and a concert page with the full setlist (play show, shuffle show, add to queue, save as playlist, play from any track), source, taper, uploader, downloads, the permission line, the archive.org item link and the band's taping-policy link. Queue and playlists hold whole shows (show name as album, band as artist, venue/city · date as subtitle, real durations). Details: [`docs/catalog-live.md`](docs/catalog-live.md).
+- **Home** — Prism front page: time-aware greeting, the Live tonight shelf, featured Viral now card with artist, real Archive downloads and licence, Viral now rail, Viral chart, mixes, fresh albums and recently played.
+- **Search** — instant local search over the 229-track catalogue (tracks, albums, artists, genres), live-concert matches above the results ("Grateful Dead" finds its four concerts at once, "moe." finds moe., plus O.A.R., SCI, Disco Biscuits and Umphrey's aliases), plus a live search that queries the Internet Archive audio API and shows extra CC/PD recordings with their licence.
 - **Library** — four tabs: playlists (create, rename, add, reorder by drag or buttons, delete), liked tracks, recently played and pinned (offline) tracks. A listening Recap page shows minutes, plays, top artists, top tracks, top genres and a month-by-month view, all from local history, with links to Stats, Following and Downloads.
 - **Stats & fun** — lazy `/stats` page computes from real local play events: top songs, artists and genres for all time, this year or the last 30 days; current and longest listening streaks; all 13 library badges with real progress; a month-by-month listening calendar; and a five-round guess-the-song quiz built from real catalog metadata and your own play counts. Everything rule-based is labelled rule-based and not AI.
 - **Following** — Follow / Following on artist pages and a lazy `/following` page with followed artists, real catalog albums by them and per-artist release-alert preferences. The page says plainly that it is not a live release feed, that alert wishes are saved locally only with no push server, and that no concert dates are shown because there is no free concert-data source.
@@ -48,7 +52,7 @@ Extras: [Settings in German](screenshots/settings-de.png) · [desktop home, 1440
 - **Player** — persistent glass player bar; full-screen Now Playing with seek, play/pause, next/previous, shuffle, repeat off/all/one, volume, sleep timer, optional crossfade, like, offline pin, add-to-playlist, a draggable queue sheet, and a source row (artist · licence · licence link).
 - **Lyrics in Now Playing** — the lyrics module panel is mounted inside Now Playing with the real player clock. LRCLIB synced lines highlight and seek on tap; a fullscreen view opens over the sheet (Escape closes only the fullscreen layer, a second Escape closes Now Playing); an optional MyMemory second-language translation, karaoke and count-in controls are included. Tracks without a synced match show an honest "No lyrics for this track" state, never generated lines.
 - **Shared links** — `#/playlist/…` opens a shared playlist (guest/local links carry the data in the URL; signed-in links use the share id) with Play playlist and Add to my library; `#/story/track/…` resolves a track with Play track, Go to album and Go to artist. Both work from a cold load with no account, and unknown links show an honest missing state.
-- **Album, Artist, Mix, Playlist pages**, with deep links (`/album/…`, `/playlist/…`).
+- **Album, Artist, Mix, Playlist, Artists, Concert pages**, with deep links (`/album/…`, `/artist/…`, `/artists`, `/show/<id>`, `/playlist/…`).
 - **Running order and resume** — queue, position and history survive a reload.
 - **Discover** — search, browse (genre, mood, collection, country), mixes, radio and prompt views from the discover module; live Archive results pass the licence allow-list before playback.
 - **Themes** — Prism theme picker in Settings: Solar (ink glass, coral accent, default), Tide, Bloom, Grove and Iris, each in dark and light mode, with custom accent colour, text size, motion, haptics and language. A live contrast report shows each pair, and custom accents are contrast-checked before they apply.
@@ -63,7 +67,7 @@ Extras: [Settings in German](screenshots/settings-de.png) · [desktop home, 1440
 
 ## Free and legal music only
 
-The catalogue is generated by `scripts/build-catalog.mjs` from real Internet Archive items and committed as `src/data/catalog.json`:
+The CC/PD catalogue is generated by `scripts/build-catalog.mjs` from real Internet Archive items and committed as `src/data/catalog.json`:
 
 - **42 albums, 229 tracks**, 15.3 hours, 11 licence variants: CC BY 4.0 (12 albums), CC BY-NC-ND 3.0 (8), CC BY-NC-SA 3.0 (5), CC BY-SA 3.0 (4), CC BY 3.0 (3), CC0 1.0 (3), CC BY-NC-ND 4.0 (2), CC BY-NC-SA 4.0 (2), CC BY-SA 4.0 (1), CC BY-NC 4.0 (1), Public Domain Mark 1.0 (1).
 - The 99 new tracks were selected from real Internet Archive items with download, week and month counts. Recognisable legal artists include Nine Inch Nails (*Ghosts I–IV*, *The Slip*), Kevin MacLeod (*Monkeys Spinning Monkeys*, Classical Sampler), Boogie Belgique, ProleteR, Aydio, Mounika, Dumbo Gets Mad, Riding Alone for Thousands of Miles, Miranda Shvangiradze, Jahzzar, Scott Buckley, Alexander Nakarada, Keys of Moon, Nomyn, Komiku, The Freak Fandango Orchestra, Dhalius Music, Artur Bayramgalin, Dmitriy Samoylenko, Nameless Dancers, and public-domain 1920s/30s recordings by Al Jolson, Gene Austin, Fred Astaire and Paul Whiteman.
@@ -72,15 +76,28 @@ The catalogue is generated by `scripts/build-catalog.mjs` from real Internet Arc
 - Nothing is re-hosted. Audio and cover art stream from archive.org with `crossOrigin="anonymous"`.
 - The live Archive search (`advancedsearch.php`) filters to Creative Commons and public-domain licences; anything you choose to play from those results shows its licence chip before you play it.
 
+### Live concerts (Live Music Archive)
+
+The live-concert catalogue is separate, lazy data (`public/shows.json`, 162.3 KB) built by `scripts/build-shows.mjs` from real items in `collection:etree` only:
+
+- **22 bands, 67 shows, 1,382 tracks**, 154.1 hours (recorded 1971-08-06 to 2026-10-31). Sources: 45 soundboards (67 %), 19 audience recordings, 2 FM broadcasts, 1 matrix.
+- Ranked by real Archive downloads, favouring soundboards with clean metadata and at least 8 titled VBR MP3 tracks (venue, city, date, taper or uploader, item link). Shows are picked 3 per band (Grateful Dead 4).
+- **Licence line on every show:** "Live Music Archive recording, shared with the band's permission." with the archive.org item link and the band's artist-collection link. These shows are **not** labelled CC; the note says "Streams from archive.org, not Creative Commons."
+- **No item outside `collection:etree` is used.** Phish (11,321 Archive audio items), Dave Matthews Band (128), Gov't Mule (417) and The Black Crowes have **no items in etree** and no CC/PD licence on their Archive audio, so they are excluded. O.A.R. is found in etree as creator "Of A Revolution".
+- Modern chart hits are copyrighted and are not streamed, hosted, embedded or scraped.
+- Explicit flags are title-based only: 7 of 1,382 titles contain clear profanity (Ween, The Smashing Pumpkins); no other title is flagged.
+- Every live stream is checked during the build and again by `npm run check:streams`: **1,382 / 1,382 → HTTP 206, `audio/mpeg`, CORS `*`** (median 396 ms).
+- Band list, show counts, skipped bands and rules: [`docs/catalog-live.md`](docs/catalog-live.md).
+
 ## Measured results
 
 Reports are committed in [`docs/`](docs/). All numbers are from headless Chromium (Playwright 1.66.1) on this Linux machine, not from a real iPhone.
 
 | Check | Result | Report |
 | --- | --- | --- |
-| Static quality checks | 63 / 63 pass | [`docs/checks.json`](docs/checks.json) |
-| Browser end-to-end checks (mock-free mobile + desktop, 5 themes, 2 themes light, 2 languages, lyrics, community, shared links, sync, new pages, offline, 44 px touch targets) | 102 / 102 pass | [`docs/e2e-report.json`](docs/e2e-report.json) |
-| Real streams (HTTP Range `bytes=0-2047` per track) | 229 / 229 → HTTP 206, `audio/mpeg`, CORS `*`, median 456 ms (458 KB sampled) | [`docs/stream-verification.json`](docs/stream-verification.json) |
+| Static quality checks | 71 / 71 pass | [`docs/checks.json`](docs/checks.json) |
+| Browser end-to-end checks (mock-free mobile + desktop, 5 themes, 2 themes light, 2 languages, lyrics, community, shared links, sync, live concerts, offline, 44 px touch targets) | 121 / 121 pass | [`docs/e2e-report.json`](docs/e2e-report.json) |
+| Real streams (HTTP Range `bytes=0-2047` per track) | CC/PD catalogue 229 / 229 → HTTP 206, `audio/mpeg`, CORS `*`, median 449 ms (459 KB sampled); live concerts 1,382 / 1,382 → HTTP 206, `audio/mpeg`, CORS `*`, median 396 ms (2.83 MB sampled) | [`docs/stream-verification.json`](docs/stream-verification.json) |
 | Live site checks (perf, playback, Media Session, lyrics, CSP, community, manifest, SW, offline reload) | 17 / 17 pass | [`docs/live-report.json`](docs/live-report.json) |
 | Module test suites | player 172 / 172, library 77 / 77, discover 140 pass + 8 skip, design 51 / 51, lyrics 33 / 33, account 33 / 33, social 27 / 27 | `npm run test:modules` |
 
@@ -110,7 +127,7 @@ First load is measured on the deployed site; the catalogue, CSS and app code are
 - **Audio:** the player module owns a two-deck core with a lazy-loaded Web Audio graph (10-band EQ, bass boost, loudness normalisation, crossfade, gapless, A-B loop, speed, sleep timer, waveform seek, cover palette tint, Media Session). Volume and fades run through the gain node because iOS ignores `element.volume`. The engine chunk loads on first intent (pointer, touch, key or non-home route). One analyser feeds the background canvas.
 - **Prism liquid glass:** 33 `--lu-*` tokens per theme from `src/features/design/themes.ts` (five themes × dark/light), mapped once onto the shell's `--lu-*`/`--lm-player-*` variables in `src/styles/app.css`. Every shipped theme and mode passes the 4.5:1 body-text gate; custom accents must pass before they apply. Glass depth levels (`glass` 1–5), refracted rims, rim light, inner shadows, asymmetric squircle radii and the full shell live in `src/styles/app.css`; legacy module sheets are restyled in `community.css`, `extras.css`, `lyrics.css`, `player.css`, `account.css` and `social.css`.
 - **Live glass background:** `src/components/Background.tsx` — one `<canvas>`, one `requestAnimationFrame` loop, WebGL fragment shader for SDF glass capsule, orb and lens with refraction, dispersion, environment reflection, Fresnel rim, hard specular, caustics, volume beams, dust, grain and vignette. Audio energy and pulse, palette pulled from the current artwork and theme, scroll and device-tilt parallax, paused on `visibilitychange`, auto quality drop, still frame under reduced motion or motion off, 2D canvas fallback, and it never paints before first content (not the LCP element). Software rasterisers (SwiftShader, llvmpipe) draw the same shader once at the low tier in a small canvas and redraw on theme, resize or visibility changes, with lighter CSS blur.
-- **Service worker:** generated at build time by `scripts/build-sw.mjs` into `dist/sw.js` (revision 4). Base-aware precache for `/lumen/`, a `404.html` SPA fallback, network-first navigations with a redirect-safe offline shell, cache-first hashed assets, Range-aware track cache (`lumen-tracks-v1`) and separate cover cache. Registration waits 2.5 s after `load` so the background precache does not compete with the first interactions. The version hash changes when the precache list or `SW_REVISION` changes.
+- **Service worker:** generated at build time by `scripts/build-sw.mjs` into `dist/sw.js` (revision 5, 43 precached files including `/shows.json`). Base-aware precache for `/lumen/`, a `404.html` SPA fallback, network-first navigations with a redirect-safe offline shell, cache-first hashed assets and `/shows.json`, Range-aware track cache (`lumen-tracks-v1`) and separate cover cache. Registration waits 2.5 s after `load` so the background precache does not compete with the first interactions. The version hash changes when the precache list or `SW_REVISION` changes.
 - **Host:** GitHub Pages is the deployed target; `vite.config.ts` builds with `base` and injects the CSP meta tag (`script-src 'self'`; archive.org for images/media/connect; LRCLIB and MyMemory for lyrics; Supabase REST + WebSocket for optional sync/realtime), and `scripts/build-sw.mjs` writes `404.html`. The Freebuff host worker (`worker/site-worker.js`) still serves the same build with header CSP and hardening headers at the old URL.
 - **Modules wired:** `src/features/player` (two-deck engine, Web Audio graph, waveform, Media Session), `src/features/library` (playlists, folders, likes, smart lists, import/export, bin, duplicates, private session, explicit filter), `src/features/discover` (Prism-styled search, browse, trending, mixes, prompt, radio, licence allow-list), `src/features/design` (theme tokens, contrast gate, figure/theme helpers, share studio for Recap), `src/features/lyrics` (LyricsPanel inside Now Playing with the real player clock, fullscreen Escape guard, LRCLIB + MyMemory, honest empty state), and `src/features/account` + `src/features/social` (createAccountArea, createSocialArea and createPlaybackBridge wired through the lazy `src/lib/community.ts` runtime and `src/lib/playback-gate.ts`; private session calls `syncWithPrivacy(true)`; explicit filter; guest mode default). Home (`src/pages/Home.tsx`) and Settings (`src/pages/Settings.tsx` + `src/components/ThemePicker.tsx`) are native React screens; the old design demo home, widgets and theme panel are no longer mounted. `account.css` and `social.css` load once in the lazy `/community` chunk, and `src/styles/community.css` maps all eight `--lm-*` variables onto the shell `--lu-*` tokens. `cssCodeSplit` keeps the lyrics and community CSS out of the first load.
 - **PWA assets:** Prism manifest, 192/512/maskable icons, Apple touch icon and favicons drawn and generated by `scripts/build-icons.mjs` (SVG → PNG); `robots.txt` and `sitemap.xml` in `public/`.
@@ -118,8 +135,12 @@ First load is measured on the deployed site; the catalogue, CSS and app code are
 ```
 index.html              boot splash, iOS meta, pre-paint theme script
 public/                 manifest, icons, robots.txt, sitemap.xml, boot.js
+public/shows.json       live concerts: 22 bands, 67 shows, 1,382 tracks from collection:etree (lazy)
 src/
   data/                 catalog.json (42 albums, 229 tracks), cover palettes, mixes
+  lib/shows.ts          lazy loader + show/band/track mapping and search for public/shows.json
+  components/Live.tsx   LiveShowCard, playShow, LiveSearchPanel
+  pages/                Home, Artists, Artist, Show, Search, Library, Playlist, Album, Mix, ForYou, Recap, Stats, Following, Downloads, Settings, Community, SharedLink
   features/player       two-deck audio engine, Web Audio graph, player views, player.css
   features/library      playlist/folder/like/smart/bin store and UI helpers
   features/discover     search, browse, mixes, radio, prompt views
@@ -129,10 +150,9 @@ src/
   features/social       social area, playback bridge, playlists, feed, live rooms, comments, social.css
   lib/                  player adapter, design bridge/events, archive API, offline cache, lazy community runtime, playback gate, supabase-config, store, router, i18n
   components/           Shell, Background (glass3d WebGL), PlayerBar, NowPlaying (with lyrics panel), ThemePicker (Prism settings), OverlaySheets, TrackRow, Icon, Art, …
-  pages/                Home (Prism), Search, Library, Playlist, Album, Artist, Mix, ForYou, Recap, Stats, Following, Downloads, Settings, Community, SharedLink
   styles/app.css        Prism design system: tokens, glass recipe, type, motion and every shell screen
   styles/community.css  maps the account/social --lm-* variables onto the shell --lu-* tokens
-scripts/                catalog, icons, service worker, check, e2e, live, verify-streams
+scripts/                catalog, build-shows, icons, service worker, check, e2e, live, verify-streams
 tests/                  player, library, discover, design, lyrics, account and social test suites
 worker/site-worker.js   host worker (assets, SPA fallback, security headers)
 supabase/schema.sql     optional playlist-sync table + row-level security (account/social SQL is in docs/account.md and docs/social.md)
@@ -147,11 +167,11 @@ npm install
 npm run dev            # http://localhost:3000
 npm run build          # typecheck, Vite build, generate dist/sw.js
 npm run preview        # http://localhost:4173 (needed by the browser checks)
-npm run check          # 63 static checks -> docs/checks.json
+npm run check          # 71 static checks -> docs/checks.json
 npm run test:modules   # player, library, discover, design, lyrics, account and social test suites
 npm run check:e2e      # browser checks + screenshots -> docs/e2e-report.json
 npm run check:live     # throttled perf + live playback/PWA checks -> docs/live-report.json
-npm run check:streams  # 229 HTTP Range probes + live site probes
+npm run check:streams  # 229 catalogue + 1,382 live HTTP Range probes + live site probes
 ```
 
 `check:e2e` and `check:live` need Playwright's Chromium (`npx playwright install chromium`). On a minimal Linux container without system libraries or fonts, run `node scripts/setup-browser-libs.mjs` first; it extracts the needed Ubuntu packages and Inter into `~/.local/pwlibs` without root, and the scripts pick them up automatically. On macOS or a normal desktop nothing extra is needed.
@@ -203,4 +223,4 @@ Never put a `service_role` key in the client or in this repository; the client r
 
 ## Credits and licences
 
-All recordings and cover art belong to their artists and are used under the Creative Commons or public-domain terms shown in the app. Source items live on the Internet Archive; see each album page for the item link and licence deed. No code licence file has been added yet; the source is published for reference and personal use.
+All recordings and cover art belong to their artists. CC/PD catalogue recordings are used under the Creative Commons or public-domain terms shown on each album page. Live concerts come from the Internet Archive Live Music Archive (`collection:etree`) and are shared with the bands' permission; they are not labelled CC — each concert page shows "Live Music Archive recording, shared with the band's permission." with the item link and the band's Archive collection link. Source items live on the Internet Archive; nothing is re-hosted. No code licence file has been added yet; the source is published for reference and personal use.

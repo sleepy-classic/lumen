@@ -4,11 +4,13 @@ import { Shell } from './components/Shell';
 import { OverlaySheets, ToastHost } from './components/OverlaySheets';
 import { useRoute, useLocationHash } from './lib/router';
 import { useStore } from './lib/store';
+import * as store from './lib/store';
 import { registerPlaybackBridgeLoader } from './lib/playback-gate';
 import { translate } from './lib/i18n';
 import { showToast } from './lib/ui';
 import { player } from './lib/player';
 import { setLibraryLocale } from './lib/library';
+import { loadShows, scheduleShowsLoad } from './lib/shows';
 import { Home } from './pages/Home';
 import { Settings } from './pages/Settings';
 
@@ -17,6 +19,8 @@ const SharedLinkPage = lazy(() => import('./pages/SharedLink').then((m) => ({ de
 const StatsPage = lazy(() => import('./pages/Stats').then((m) => ({ default: m.StatsPage })));
 const DownloadsPage = lazy(() => import('./pages/Downloads').then((m) => ({ default: m.DownloadsPage })));
 const FollowingPage = lazy(() => import('./pages/Following').then((m) => ({ default: m.FollowingPage })));
+const ArtistsPage = lazy(() => import('./pages/Artists').then((m) => ({ default: m.ArtistsPage })));
+const ShowPage = lazy(() => import('./pages/Show').then((m) => ({ default: m.ShowPage })));
 
 const DiscoverPage = lazy(() => import('./pages/Discover').then((m) => ({ default: m.DiscoverPage })));
 const Library = lazy(() => import('./pages/Library').then((m) => ({ default: m.Library })));
@@ -39,6 +43,7 @@ function renderRoute(path: string) {
   if (path === '/discover/prompt') return <DiscoverPage view="prompt" />;
   let m = path.match(/^\/discover\/(genre|mood|collection|country)\/([^/]+)$/);
   if (m) return <DiscoverPage view="browse" browseKind={m[1] as 'genre' | 'mood' | 'collection' | 'country'} browseId={decodeURIComponent(m[2])} />;
+  if (path === '/artists') return <ArtistsPage />;
   if (path === '/library') return <Library />;
   if (path === '/for-you') return <ForYouPage />;
   if (path === '/recap') return <RecapPage />;
@@ -53,6 +58,8 @@ function renderRoute(path: string) {
   if (m) return <AlbumPage id={decodeURIComponent(m[1])} />;
   m = path.match(/^\/artist\/([^/]+)$/);
   if (m) return <ArtistPage slug={decodeURIComponent(m[1])} />;
+  m = path.match(/^\/show\/([^/]+)$/);
+  if (m) return <ShowPage id={decodeURIComponent(m[1])} />;
   m = path.match(/^\/mix\/([^/]+)$/);
   if (m) return <MixPage id={decodeURIComponent(m[1])} />;
   return <NotFound />;
@@ -66,9 +73,21 @@ export function App() {
   const [npOpen, setNpOpen] = useState(false);
   const [npMounted, setNpMounted] = useState(false);
 
-  	useEffect(() => {
-		player.init();
-	}, []);
+  useEffect(() => {
+    player.init();
+  }, []);
+
+  /* Live concerts load lazily after the first paint. A restored queue with
+     live tracks waits for the file, then resolves its titles again. */
+  useEffect(() => {
+    scheduleShowsLoad();
+    const ids = store.getState().queue.ids;
+    if (ids.some((id) => id.startsWith('live:'))) {
+      void loadShows().then(() => {
+        player.init();
+      });
+    }
+  }, []);
 
   /* Account + social stay lazy: load on the first track start or a community view. */
   useEffect(() => {

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { LiveSearchPanel } from '../components/Live';
+import { loadShows } from '../lib/shows';
 import { useT } from '../lib/i18n';
 import { navigate, useRoute } from '../lib/router';
 import * as store from '../lib/store';
@@ -203,10 +205,27 @@ export function DiscoverPage({ view, browseKind, browseId }: { view: DiscoverVie
   const langRef = useRef(lang);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
+  const initialQuery = new URLSearchParams(route.search).get('q') || '';
+  const [liveQuery, setLiveQuery] = useState(initialQuery);
 
   useEffect(() => {
     langRef.current = lang;
   }, [lang]);
+
+  useEffect(() => {
+    if (view === 'search') {
+      void loadShows();
+      setLiveQuery(initialQuery);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, initialQuery]);
+
+  /* The discover module keeps its input outside React; mirror it so the live
+     concert matches update while typing. */
+  const onSearchInput = (event: Event) => {
+    const target = event.target as HTMLInputElement | null;
+    if (target && target.id === 'ld-search-input') setLiveQuery(target.value);
+  };
 
   useEffect(() => {
     let destroyed = false;
@@ -306,6 +325,7 @@ export function DiscoverPage({ view, browseKind, browseId }: { view: DiscoverVie
         handle.element.querySelector('.ld-player')?.remove();
         handle.element.querySelector('.ld-audio')?.remove();
         container.addEventListener('click', onClickCapture, true);
+        container.addEventListener('input', onSearchInput, true);
 
         if (view === 'browse' && browseKind && browseId) {
           const openTile = () => {
@@ -338,6 +358,7 @@ export function DiscoverPage({ view, browseKind, browseId }: { view: DiscoverVie
       destroyed = true;
       if (timer) clearInterval(timer);
       container.removeEventListener('click', onClickCapture, true);
+      container.removeEventListener('input', onSearchInput, true);
       if (handle) handle.destroy();
       handleRef.current = null;
     };
@@ -369,6 +390,7 @@ export function DiscoverPage({ view, browseKind, browseId }: { view: DiscoverVie
 
   return (
     <div className="page page-discover">
+      {view === 'search' && <LiveSearchPanel query={liveQuery} />}
       <div ref={containerRef} className="discover-mount" />
       {!ready && !error && (
         <p className="note glass glass-1" role="status">

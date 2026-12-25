@@ -159,6 +159,7 @@ page.on('response', async (r) => {
 section('Home, Prism shelves and living background');
 await go(page, '/', '.lu-home');
 await sleep(1000);
+await page.waitForSelector('[data-testid="live-tonight"] [data-show-card]', { timeout: 10000 }).catch(() => {});
 {
   const home = await page.evaluate(() => {
     const rootEl = document.documentElement;
@@ -180,6 +181,8 @@ await sleep(1000);
       featureLicence: document.querySelector('.home-feature .lic')?.textContent || '',
       viralCount: cards.length,
       viralRanked: cards.filter((c) => c.querySelector('.viral-card-rank')).length,
+      liveCards: document.querySelectorAll('[data-testid="live-tonight"] [data-show-card]').length,
+      liveFirst: document.querySelector('.page-home > .section') === document.querySelector('[data-testid="live-tonight"]'),
       chartCount: rows.length,
       chartIds,
       chartAlbums,
@@ -202,6 +205,7 @@ await sleep(1000);
   });
   check('Home opens with a time-aware greeting and the Prism lede', /Good (morning|afternoon|evening)|Still awake/.test(home.greeting) && /Listener/.test(home.greeting) && /Internet Archive/.test(home.lede), home.greeting.trim());
   check('Featured pick is the top real Archive recording with artist and licence', /Ghosts/.test(home.featureTitle) && home.featureArtist === 'Nine Inch Nails' && /CC BY-NC-SA/.test(home.featureLicence), `${home.featureTitle} · ${home.featureArtist} · ${home.featureLicence}`);
+  check('"Live tonight" shelf is the first home section with famous-band live shows, before Viral now', home.liveFirst && home.liveCards >= 8, `${home.liveCards} live cards, first section=${home.liveFirst}`);
   check('Viral now rail shows ranked, recognisable Archive recordings', home.viralCount >= 10 && home.viralRanked >= 8, `${home.viralCount} cards, ${home.viralRanked} ranked`);
   check('Viral chart has 8–10 entries, one per album, no duplicates', home.chartCount >= 8 && home.chartCount <= 10 && new Set(home.chartIds).size === home.chartCount && home.chartAlbums === home.chartCount, `${home.chartCount} rows, ${home.chartAlbums} albums`);
   check('Dock exposes the four primary destinations', home.dockItems === 4, `${home.dockItems} dock items`);
@@ -758,6 +762,222 @@ section('Light theme screenshots (Tide)');
   await shot(page, 'now-playing-light');
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.querySelector('.np-layer'), null, { timeout: 8000 }).catch(() => {});
+}
+
+/* ------------------------------------------- 8b. live concerts (LMA) */
+section('Live concerts: Live tonight shelf, Artists, concert page, queue and search');
+let liveShowId = '';
+let liveShowRows = 0;
+{
+  await go(page, '/', '.lu-home');
+  await page.waitForSelector('[data-testid="live-tonight"] [data-show-card]', { timeout: 15000 });
+  await sleep(600);
+  const shelf = await page.evaluate(() => {
+    const sectionEl = document.querySelector('[data-testid="live-tonight"]');
+    const feature = document.querySelector('.home-feature');
+    const cards = [...document.querySelectorAll('[data-testid="live-tonight"] [data-show-card]')];
+    return {
+      cards: cards.length,
+      isFirst: Boolean(sectionEl && sectionEl === document.querySelector('.page-home > .section')),
+      beforeFeature: Boolean(sectionEl && feature && (sectionEl.compareDocumentPosition(feature) & Node.DOCUMENT_POSITION_FOLLOWING)),
+      bands: [...new Set(cards.map((c) => c.getAttribute('data-band')))].length,
+      title: document.querySelector('#live-shelf-title')?.textContent || '',
+      licence: document.querySelector('[data-testid="live-tonight"] .section-foot')?.textContent || '',
+      viral: document.querySelectorAll('[data-viral-card]').length,
+      chart: document.querySelectorAll('[data-chart-track]').length,
+      overflow: document.documentElement.scrollWidth > window.innerWidth,
+    };
+  });
+  check('Home opens with "Live tonight — Famous bands, free live shows" before the feature, and Viral now + chart still work', shelf.isFirst && shelf.beforeFeature && shelf.title === 'Famous bands, free live shows' && shelf.cards >= 8 && shelf.bands >= 6 && shelf.viral >= 10 && shelf.chart >= 8 && !shelf.overflow, `${shelf.cards} shows from ${shelf.bands} bands · first=${shelf.isFirst} · viral=${shelf.viral} · chart=${shelf.chart}`);
+  check('Live shelf states the Live Music Archive permission line and makes no CC claim', /Live Music Archive recording, shared with the band's permission/.test(shelf.licence) && /not Creative Commons/i.test(shelf.licence), shelf.licence.trim().slice(0, 96));
+  await page.evaluate(() => {
+    const s = document.querySelector('[data-testid="live-tonight"]');
+    s?.scrollIntoView({ block: 'start' });
+    window.scrollBy(0, -72);
+  });
+  await sleep(350);
+  await shot(page, 'live-home-light');
+
+  const legendaryBands = ['grateful-dead', 'dead-and-company', 'phil-lesh-and-friends', 'oar', 'moe', 'string-cheese-incident', 'disco-biscuits', 'umphreys-mcgee', 'widespread-panic', 'blues-traveler', 'yonder-mountain-string-band'];
+  await page.locator('[data-testid="live-tonight"] [data-live-chip="legendary"]').click();
+  await sleep(450);
+  const legend = await page.evaluate(() => ({
+    pressed: document.querySelector('[data-testid="live-tonight"] [data-live-chip="legendary"]')?.getAttribute('aria-pressed'),
+    cards: [...document.querySelectorAll('[data-testid="live-tonight"] [data-show-card]')].map((c) => c.getAttribute('data-band') || ''),
+  }));
+  check('"Legendary bands" chip filters the home shelf to legendary bands', legend.pressed === 'true' && legend.cards.length >= 6 && legend.cards.every((b) => legendaryBands.includes(b)), `${legend.cards.length} cards: ${[...new Set(legend.cards)].slice(0, 5).join(', ')}`);
+  await page.locator('[data-testid="live-tonight"] [data-live-chip="all"]').click();
+  await sleep(350);
+  const allAgain = await page.locator('[data-testid="live-tonight"] [data-show-card]').count();
+  check('"All bands" chip restores the full live shelf', allAgain >= shelf.cards, `${allAgain} cards`);
+
+  await go(page, '/artists', '.page-artists');
+  await page.waitForSelector('[data-artist-card]', { timeout: 15000 });
+  await sleep(500);
+  const artists = await page.evaluate(() => ({
+    cards: document.querySelectorAll('[data-artist-card]').length,
+    names: [...document.querySelectorAll('.artist-card-name')].map((n) => n.textContent || ''),
+    overflow: document.documentElement.scrollWidth > window.innerWidth,
+  }));
+  check('Artists page lists 12+ famous bands with live shows', artists.cards >= 12 && artists.names.includes('Grateful Dead') && artists.names.includes("Umphrey's McGee") && !artists.overflow, `${artists.cards} artists`);
+  await page.locator('.page-artists [data-live-chip="legendary"]').click();
+  await sleep(400);
+  const legendaryCount = await page.locator('[data-artist-card]').count();
+  check('"Legendary bands" chip filters the Artists list', legendaryCount >= 6 && legendaryCount < artists.cards, `${legendaryCount} of ${artists.cards} artists`);
+  await page.locator('.page-artists [data-live-chip="all"]').click();
+  await sleep(300);
+
+  await go(page, '/artist/grateful-dead', '.page-artist');
+  await page.waitForSelector('[data-testid="artist-shows"] [data-show-card]', { timeout: 15000 });
+  await sleep(600);
+  const artist = await page.evaluate(() => ({
+    name: document.querySelector('.page-artist .collection-title')?.textContent?.trim() || '',
+    shows: [...document.querySelectorAll('[data-testid="artist-shows"] [data-show-card]')].length,
+    trackRows: document.querySelectorAll('.page-artist .track').length,
+    sources: [...document.querySelectorAll('[data-testid="artist-shows"] .live-card-badge')].map((b) => b.textContent || ''),
+    overflow: document.documentElement.scrollWidth > window.innerWidth,
+    firstHref: document.querySelector('[data-testid="artist-shows"] [data-show-card] a')?.getAttribute('href') || '',
+  }));
+  liveShowId = decodeURIComponent((artist.firstHref.split('/show/')[1] || '').split(/[?#]/)[0]);
+  check('Artist page for a famous band holds that band\'s live shows and setlist tracks', artist.name === 'Grateful Dead' && artist.shows >= 2 && artist.trackRows >= 6 && Boolean(liveShowId) && !artist.overflow, `${artist.name}: ${artist.shows} shows (${artist.sources.join('/')}), ${artist.trackRows} rows, first=${liveShowId}`);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await sleep(300);
+  await shot(page, 'live-artist-light');
+
+  await go(page, `/show/${encodeURIComponent(liveShowId)}`, '.page-show');
+  await page.waitForSelector('[data-testid="show-setlist"] .track', { timeout: 15000 });
+  await sleep(600);
+  const showInfo = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('[data-testid="show-setlist"] .track')];
+    const bodyText = document.querySelector('.page-show')?.textContent || '';
+    const lics = [...document.querySelectorAll('.page-show .lic')].map((e) => (e.textContent || '').trim());
+    return {
+      title: document.querySelector('.page-show .collection-title')?.textContent?.trim() || '',
+      band: document.querySelector('.page-show .collection-artist')?.textContent?.trim() || '',
+      rows: rows.length,
+      firstDur: rows[0]?.querySelector('.track-time')?.textContent || '',
+      licence: document.querySelector('[data-testid="show-licence"]')?.textContent?.trim() || '',
+      cc: /Creative Commons|CC BY|CC0/i.test(bodyText.replace(/not Creative Commons/gi, '')),
+      lmaCount: lics.filter((x) => x === 'LMA').length,
+      sourceHref: document.querySelector('[data-show-source-link]')?.getAttribute('href') || '',
+      policyHref: document.querySelector('[data-show-policy-link]')?.getAttribute('href') || '',
+      overflow: document.documentElement.scrollWidth > window.innerWidth,
+    };
+  });
+  liveShowRows = showInfo.rows;
+  check('Concert page shows band, venue, date, full setlist and real track durations', showInfo.title.length > 2 && /Grateful Dead/.test(showInfo.band) && showInfo.rows >= 8 && /^\d+:\d\d$/.test(showInfo.firstDur) && showInfo.firstDur !== '0:00' && showInfo.lmaCount === showInfo.rows && !showInfo.overflow, `${showInfo.band} · ${showInfo.title} · ${showInfo.rows} tracks · first ${showInfo.firstDur}`);
+  check('Concert licence is the Live Music Archive permission line with item + taping-policy links, no CC claim', /Live Music Archive recording, shared with the band's permission/.test(showInfo.licence) && !showInfo.cc && /^https:\/\/archive\.org\/details\//.test(showInfo.sourceHref) && /^https:\/\/archive\.org\/details\//.test(showInfo.policyHref), `links ${showInfo.sourceHref.split('/').pop()} / ${showInfo.policyHref.split('/').pop()}`);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await sleep(300);
+  await shot(page, 'live-show-light');
+
+  const mediaBefore = media.length;
+  await page.locator('[data-testid="show-setlist"] .track .track-hit').nth(2).click();
+  await page.waitForFunction(() => window.__lumen.player.isPlaying() && window.__lumen.player.getPosition() > 1.2, null, { timeout: 40000 });
+  await sleep(900);
+  const showPlay = await page.evaluate(() => {
+    const p = window.__lumen.player;
+    const s = window.__lumen.store.getState();
+    const cur = s.queue.ids[s.queue.order[s.queue.index]];
+    const tr = s.trackCache[cur] || null;
+    return { cur, pos: +p.getPosition().toFixed(2), playing: p.isPlaying(), queueLen: s.queue.ids.length, source: s.queue.source, allLive: s.queue.ids.every((id) => id.startsWith('live:')), album: tr?.album || '', artist: tr?.artist || '', subtitle: tr?.subtitle || '', duration: tr?.duration || 0, index: s.queue.index };
+  });
+  const liveMedia = media.slice(mediaBefore).filter((m) => m.status === 206 && /audio\/mpeg/.test(m.contentType) && /archive\.org\/download\//.test(m.url));
+  check('Playing from a track queues the whole show in order', showPlay.playing && showPlay.pos > 1.2 && showPlay.allLive && showPlay.queueLen === showInfo.rows && showPlay.index === 2 && showPlay.source === 'show', `track #${showPlay.index + 1}/${showPlay.queueLen}, pos ${showPlay.pos}s`);
+  check('Queue tracks carry show name as album, band as artist, venue/date subtitle and real duration', showPlay.artist === 'Grateful Dead' && showPlay.album.length > 2 && /·\s*\d{4}-\d{2}-\d{2}$/.test(showPlay.subtitle) && showPlay.duration > 30, `${showPlay.artist} · ${showPlay.album} · ${showPlay.subtitle} · ${Math.round(showPlay.duration)}s`);
+  check('Live concert audio streams from archive.org as HTTP 206 audio/mpeg', liveMedia.length > 0, liveMedia[0] ? `${liveMedia[0].status} ${liveMedia[0].contentType} ${liveMedia[0].contentRange}` : 'no live stream response seen');
+
+  await page.locator('[data-show-action="playlist"]').click();
+  await page.waitForURL(/\/playlist\//, { timeout: 15000 });
+  await page.waitForSelector('.page-playlist .track', { timeout: 15000 });
+  await sleep(700);
+  const pl = await page.evaluate(() => {
+    const name = document.querySelector('.page-playlist .collection-title')?.textContent?.trim() || '';
+    const rows = [...document.querySelectorAll('.page-playlist .track')];
+    const lics = [...document.querySelectorAll('.page-playlist .track .lic')].map((e) => (e.textContent || '').trim());
+    const state = window.__lumen.library.getState();
+    const saved = state.playlists.find((x) => x.name === name);
+    return {
+      name,
+      rows: rows.length,
+      subs: rows.filter((r) => r.querySelector('.track-sub')).length,
+      lic: lics.filter((x) => x === 'LMA').length,
+      savedCount: saved ? saved.trackIds.length : 0,
+      savedLive: saved ? saved.trackIds.every((id) => id.startsWith('live:')) : false,
+      overflow: document.documentElement.scrollWidth > window.innerWidth,
+    };
+  });
+  check('"Save show as playlist" stores the whole setlist in order (band · show · date) with LMA tracks and venue/date subtitles', pl.rows === showInfo.rows && pl.lic === showInfo.rows && pl.subs === showInfo.rows && pl.savedCount === showInfo.rows && pl.savedLive && /^Grateful Dead · .+ · \d{4}-\d{2}-\d{2}/.test(pl.name) && !pl.overflow, `${pl.name} — ${pl.rows} tracks, ${pl.subs} subtitles`);
+  await shot(page, 'live-playlist-light');
+
+  await go(page, '/search', '.page-discover');
+  await page.waitForSelector('#ld-search-input', { timeout: 15000 });
+  await page.locator('#ld-search-input').fill('Grateful Dead');
+  await page.waitForSelector('[data-testid="live-search-panel"] [data-live-search-show]', { timeout: 10000 });
+  const ls = await page.evaluate(() => ({
+    shows: document.querySelectorAll('[data-testid="live-search-panel"] [data-live-search-show]').length,
+    band: document.querySelector('[data-testid="live-search-panel"] [data-live-search-band="grateful-dead"]')?.textContent || '',
+    overflow: document.documentElement.scrollWidth > window.innerWidth,
+  }));
+  check('Typing "Grateful Dead" in search finds real live concerts at once', ls.shows >= 2 && /Grateful Dead/.test(ls.band) && !ls.overflow, `${ls.shows} live shows found`);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await sleep(300);
+  await shot(page, 'live-search-light');
+  await page.locator('#ld-search-input').fill('moe.');
+  await page.waitForFunction(() => {
+    const p = document.querySelector('[data-testid="live-search-panel"]');
+    return Boolean(p && /moe/i.test(p.textContent || '') && p.querySelector('[data-live-search-show]'));
+  }, null, { timeout: 8000 });
+  check('Search for "moe." finds moe. live concerts', true, 'live panel updated for moe.');
+  await page.locator('#ld-search-input').fill('qqzzxx unknown');
+  await page.waitForFunction(() => !document.querySelector('[data-testid="live-search-panel"]'), null, { timeout: 6000 });
+  check('Live search panel stays hidden when nothing in the live catalog matches', true, 'hidden for unknown query');
+}
+
+/* Dark theme shots of the new live screens in a fresh context (Solar dark) */
+{
+  const cd = await browser.newContext(mobileOptions());
+  const lp = await cd.newPage();
+  await lp.goto(BASE + '/', { waitUntil: 'load', timeout: 30000 });
+  await lp.waitForSelector('[data-testid="live-tonight"] [data-show-card]', { timeout: 20000 });
+  await sleep(800);
+  await lp.evaluate(() => {
+    const s = document.querySelector('[data-testid="live-tonight"]');
+    s?.scrollIntoView({ block: 'start' });
+    window.scrollBy(0, -72);
+  });
+  await sleep(350);
+  await shot(lp, 'live-home-dark');
+  await go(lp, '/artist/grateful-dead', '.page-artist');
+  await lp.waitForSelector('[data-testid="artist-shows"] [data-show-card]', { timeout: 15000 });
+  await sleep(600);
+  await shot(lp, 'live-artist-dark');
+  await go(lp, `/show/${encodeURIComponent(liveShowId)}`, '.page-show');
+  await lp.waitForSelector('[data-testid="show-setlist"] .track', { timeout: 15000 });
+  await sleep(600);
+  await shot(lp, 'live-show-dark');
+  await lp.locator('[data-show-action="queue"]').click();
+  await lp.waitForFunction((n) => window.__lumen.player.getSnapshot().queueLen >= n, liveShowRows, { timeout: 25000 }).catch(() => {});
+  await sleep(700);
+  const q = await lp.evaluate(() => {
+    const s = window.__lumen.store.getState();
+    const p = window.__lumen.player;
+    return { len: p.getSnapshot().queueLen, ids: s.queue.ids, playing: p.isPlaying(), src: s.queue.source };
+  });
+  check('"Add show to queue" queues the full concert in order', q.len === liveShowRows && q.ids.length === liveShowRows && q.ids.every((id) => id.startsWith('live:')) && q.playing, `${q.len} queued live tracks, playing=${q.playing}`);
+  await lp.locator('[data-testid="player-bar"] .player-main').click({ force: true }).catch(() => {});
+  await lp.waitForSelector('.np-title', { timeout: 15000 });
+  await sleep(700);
+  const np = await lp.evaluate(() => ({
+    sub: document.querySelector('.np-sub')?.textContent || '',
+    lic: document.querySelector('.np-licence')?.textContent?.trim() || '',
+    artist: document.querySelector('.np-artist')?.textContent?.trim() || '',
+  }));
+  check('Now Playing shows band, venue/date subtitle and LMA licence for live tracks', np.artist === 'Grateful Dead' && /·\s*\d{4}-\d{2}-\d{2}$/.test(np.sub) && np.lic === 'LMA', `${np.artist} · ${np.sub} · ${np.lic}`);
+  await shot(lp, 'live-now-playing-dark');
+  await lp.keyboard.press('Escape');
+  await lp.waitForFunction(() => !document.querySelector('.np-layer'), null, { timeout: 8000 }).catch(() => {});
+  await cd.close();
 }
 
 /* ------------------------------------------------- 9. recap share studio */
@@ -1321,7 +1541,7 @@ const OVERFLOW_JS = `(() => {
   return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, iw: vw, bad: [...new Set(bad)].slice(0, 6) };
 })()`;
 
-const ROUTES = ['/', '/search?q=ambient', '/library', '/for-you', '/recap', '/stats', '/following', '/downloads', '/settings', '/community', '/album/OpenGoldbergVariations', '/mix/first-light', '/artist/scott-buckley', '/nope', '/discover'];
+const ROUTES = ['/', '/search?q=ambient', '/library', '/for-you', '/recap', '/stats', '/following', '/downloads', '/settings', '/community', '/album/OpenGoldbergVariations', '/mix/first-light', '/artist/scott-buckley', '/artists', ...(liveShowId ? [`/show/${encodeURIComponent(liveShowId)}`] : []), '/nope', '/discover'];
 for (const width of [390, 320]) {
   section(`Layout audit at ${width} px`);
   const c = await browser.newContext(mobileOptions({ viewport: { width, height: width === 320 ? 700 : 844 } }));
