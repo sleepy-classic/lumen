@@ -75,10 +75,17 @@ export function Settings() {
     };
   }, [pinnedCount]);
 
-  /* Paint the header first, then mount the heavier cards on the next task. */
+  /* Paint the light header first; mount the swatches and heavier cards after
+     two frames so the opening tap paints before the big token repaint. */
   useEffect(() => {
-    const id = window.setTimeout(() => setReady(true), 0);
-    return () => window.clearTimeout(id);
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setReady(true));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
   }, []);
 
   return (
@@ -89,10 +96,9 @@ export function Settings() {
         <p className="page-sub">{t('settingsSub')}</p>
       </header>
 
-      <ThemePicker />
-
       {ready && (
         <>
+      <ThemePicker />
       <section className="set-card glass glass-2" aria-labelledby="set-play">
         <h2 className="set-title" id="set-play">
           {t('settingsPlayback')}

@@ -153,7 +153,7 @@ export function Home() {
           aria-label={`${t('play')} ${feature.title} — ${feature.artist}`}
           tabIndex={-1}
         >
-          <Art seed={feature.albumId} palette={featurePalette} cover={feature.cover} variant="prism" eager radius={30} />
+          <Art seed={feature.albumId} palette={featurePalette} variant="prism" radius={30} />
           <span className="home-feature-play" aria-hidden="true"><Icon name="play" size={22} /></span>
         </button>
         <div className="home-feature-foot">
@@ -184,7 +184,7 @@ export function Home() {
               data-viral-card={tr.id}
             >
               <span className="viral-card-art">
-                <Art seed={tr.albumId} palette={artPalette(tr.albumId)} cover={tr.cover} variant={i % 3 === 0 ? 'prism' : i % 3 === 1 ? 'orb' : 'rings'} radius={22} />
+                <Art seed={tr.albumId} palette={artPalette(tr.albumId)} variant={i % 3 === 0 ? 'prism' : i % 3 === 1 ? 'orb' : 'rings'} radius={22} />
                 <span className="viral-card-play" aria-hidden="true"><Icon name="play" size={17} /></span>
                 {tr.viralRank && <span className="viral-card-rank">{`#${tr.viralRank}`}</span>}
               </span>

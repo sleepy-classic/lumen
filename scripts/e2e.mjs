@@ -604,7 +604,7 @@ await sleep(600);
   const themeResults = [];
   for (const id of ['solar', 'tide', 'bloom', 'grove', 'iris']) {
     await page.locator(`.theme-picker [data-theme-id="${id}"]`).click();
-    await sleep(300);
+    await page.waitForFunction((tid) => document.documentElement.getAttribute('data-theme') === tid && JSON.parse(localStorage.getItem('lumen.design.settings.v1') || '{}').themeId === tid, id, { timeout: 8000 });
     const got = await page.evaluate(() => {
       const rootEl = document.documentElement;
       return {
@@ -622,7 +622,7 @@ await sleep(600);
   const themeOk = themeResults.every((r) => r.theme === r.id && r.mode === 'dark' && r.luBg === expectedBg[r.id] && r.bg0 === r.luBg && r.accent === r.luAccent && r.stored === r.id);
   check('All five themes apply, map --bg-0/--accent to --lu-* and persist', themeOk, themeResults.map((r) => `${r.id}:${r.luBg}`).join(' '));
   await page.locator('.theme-picker [data-theme-id="solar"]').click();
-  await sleep(300);
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-theme') === 'solar', null, { timeout: 8000 });
 
   // Custom accent: invalid error then apply and reset
   await page.locator('[data-accent-hex]').fill('#zzz');
@@ -714,9 +714,10 @@ await sleep(600);
 
   // Light theme (Tide light) for the light screenshots
   await page.locator('.theme-picker [data-theme-id="tide"]').click();
-  await sleep(250);
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-theme') === 'tide', null, { timeout: 8000 });
   await page.locator('[data-mode="light"]').click();
-  await sleep(450);
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-mode') === 'light', null, { timeout: 8000 });
+  await sleep(350);
   const light = await page.evaluate(() => ({
     theme: document.documentElement.getAttribute('data-theme'),
     mode: document.documentElement.getAttribute('data-mode'),

@@ -241,7 +241,7 @@ export function Background() {
     const hw = navigator.hardwareConcurrency || 4;
     const mem = (navigator as unknown as { deviceMemory?: number }).deviceMemory || 4;
     const narrow = Math.min(window.innerWidth, window.innerHeight) <= 480;
-    const baseTier = hw <= 4 || mem <= 3 || narrow ? 1 : 0;
+    let baseTier = hw <= 4 || mem <= 3 || narrow ? 1 : 0;
     let tier = still ? 3 : baseTier;
     const quality = () => [1, 0.58, 0.25, 0][tier] ?? 0;
     const dprCap = () => (tier === 0 ? 1.4 : tier === 1 ? 1.05 : 0.8);
@@ -327,6 +327,25 @@ export function Background() {
       }
     }
 
+    /* Software rasterisers (SwiftShader, llvmpipe) and very slow frames get the
+       low tier, a calmer frame cadence and lighter CSS blur, so interactions
+       stay responsive while the same glass shader still paints. */
+    let software = false;
+    if (gl) {
+      try {
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '') : '';
+        if (/swiftshader|llvmpipe|software|basic render/i.test(name)) software = true;
+      } catch {
+        software = false;
+      }
+      if (software) {
+        baseTier = 2;
+        tier = still ? 3 : baseTier;
+        document.documentElement.dataset.perf = 'software';
+      }
+    }
+
     /* ---------------- 2D fallback (no WebGL) ---------------- */
     const ctx2d = gl ? null : canvas.getContext('2d', { alpha: false });
 
@@ -351,10 +370,28 @@ export function Background() {
     let pulse = 0;
     let lastVersion = player.getSnapshot().trackVersion;
     let frameAcc = 0, frameCount = 0, droppedAt = 0;
+    let lastDraw = 0;
+    let pauseUntil = 0;
+    let interactTimer = 0;
     let painted = false;
 
     const onScroll = () => {
       scrollTarget = (window.scrollY || 0) / Math.max(1, window.innerHeight);
+    };
+    /* Software profile: while a tap or key is being handled, pause the shader
+       and drop CSS blur for a moment so the interaction paints immediately. */
+    const onInteract = () => {
+      if (!software) return;
+      pauseUntil = performance.now() + 380;
+      if (document.documentElement.dataset.interacting !== 'true') {
+        document.documentElement.dataset.interacting = 'true';
+      }
+      window.clearTimeout(interactTimer);
+      interactTimer = window.setTimeout(() => {
+        delete document.documentElement.dataset.interacting;
+        last = performance.now();
+        lastDraw = 0;
+      }, 420);
     };
     const onPointer = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return;
@@ -470,6 +507,16 @@ export function Background() {
     function frame(now: number) {
       raf = 0;
       if (!visible || disposed || still) return;
+      if (software && now < pauseUntil) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      const minGap = software && gl ? 160 : tier === 2 ? 40 : 0;
+      if (minGap && now - lastDraw < minGap) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      lastDraw = now;
       const dtRaw = (now - last) / 1000;
       last = now;
       const dt = Math.min(0.05, Math.max(0.001, dtRaw));
@@ -499,11 +546,18 @@ export function Background() {
       raf = requestAnimationFrame(frame);
     }
 
+    if (software) {
+      window.addEventListener('pointerdown', onInteract, true);
+      window.addEventListener('keydown', onInteract, true);
+      window.addEventListener('touchstart', onInteract, { capture: true, passive: true });
+    }
+
     const start = () => {
       if (still || !visible || raf || disposed) return;
       last = performance.now();
       raf = requestAnimationFrame(frame);
     };
+    window.addEventListener('load', () => onScroll(), { once: true });
     const stop = () => {
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
@@ -567,6 +621,14 @@ export function Background() {
       disposed = true;
       unsubTheme();
       stop();
+      window.clearTimeout(interactTimer);
+      if (software) {
+        window.removeEventListener('pointerdown', onInteract, true);
+        window.removeEventListener('keydown', onInteract, true);
+        window.removeEventListener('touchstart', onInteract, true);
+      }
+      delete document.documentElement.dataset.interacting;
+      if (document.documentElement.dataset.perf === 'software') delete document.documentElement.dataset.perf;
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('pointermove', onPointer);
       window.removeEventListener('deviceorientation', onOrient);

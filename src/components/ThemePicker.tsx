@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Icon } from './Icon';
 import { translate } from '../lib/i18n';
 import { getDesignArea, useDesignVersion } from '../lib/design';
@@ -53,6 +53,14 @@ export function ThemePicker() {
   const report = area.report;
   const [hexDraft, setHexDraft] = useState(s.customAccent ?? themeAccent(s.themeId, s.mode));
   const [hexError, setHexError] = useState(false);
+  const [pendingTheme, setPendingTheme] = useState<string | null>(null);
+  const themeRaf = useRef(0);
+
+  const cancelPendingTheme = () => {
+    cancelAnimationFrame(themeRaf.current);
+    themeRaf.current = 0;
+  };
+  useEffect(() => cancelPendingTheme, []);
 
   useEffect(() => {
     setHexDraft(s.customAccent ?? themeAccent(s.themeId, s.mode));
@@ -72,13 +80,25 @@ export function ThemePicker() {
   const reduced = area.prefersReducedMotion();
 
   const selectTheme = (id: string) => {
-    const res = area.update({ themeId: id });
-    if (!res.applied) {
-      area.announce(t('panel.refused', { theme: t(getTheme(id)?.nameKey ?? 'theme.solar') }));
-      return;
-    }
-    area.pulse('press');
-    area.announce(t('panel.themeChanged', { theme: t(getTheme(id)?.nameKey ?? 'theme.solar'), mode: modeName(area.settings.mode) }));
+    /* Move the selection ring on the first paint, then swap the 33 theme tokens
+       on the next frame. On slow CPUs a full token repaint then never blocks the
+       tap's own paint, and the choice still lands two frames later. */
+    cancelPendingTheme();
+    setPendingTheme(id);
+    const apply = () => {
+      themeRaf.current = 0;
+      const res = area.update({ themeId: id });
+      setPendingTheme(null);
+      if (!res.applied) {
+        area.announce(t('panel.refused', { theme: t(getTheme(id)?.nameKey ?? 'theme.solar') }));
+        return;
+      }
+      area.pulse('press');
+      area.announce(t('panel.themeChanged', { theme: t(getTheme(id)?.nameKey ?? 'theme.solar'), mode: modeName(area.settings.mode) }));
+    };
+    themeRaf.current = requestAnimationFrame(() => {
+      themeRaf.current = requestAnimationFrame(apply);
+    });
   };
 
   const selectMode = (mode: Mode) => {
@@ -133,7 +153,7 @@ export function ThemePicker() {
             const name = t(def.nameKey);
             const candidate = resolveTheme({ themeId: def.id, mode: s.mode, customAccent: s.customAccent });
             const status = themeContrast(candidate);
-            const selected = s.themeId === def.id;
+            const selected = (pendingTheme ?? s.themeId) === def.id;
             const ratio = formatRatio(floorRatio(status.bodyRatio, 1), lang, 1);
             const badge = status.passes ? t('panel.passBadge', { ratio }) : t('panel.failBadge', { ratio });
             const badgeLabel = status.passes ? t('panel.passLabel', { ratio }) : t('panel.failLabel', { ratio });

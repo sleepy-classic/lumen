@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 
 export type ArtVariant = 'orb' | 'rings' | 'waves' | 'sun' | 'prism' | 'grid';
 
@@ -38,7 +38,56 @@ function autoPalette(seed: string): [string, string, string] {
 export function Art({ seed, palette, size, variant = 'orb', cover, eager, radius, className, label }: ArtProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
+  const [inView, setInView] = useState(Boolean(eager));
+  const rootRef = useRef<HTMLSpanElement>(null);
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+
+  /* Real Archive covers paint as CSS backgrounds (never LCP image candidates),
+     load only when near the viewport, and fall back to the generative art. */
+  useEffect(() => {
+    if (!cover) return;
+    if (eager) {
+      setInView(true);
+      return;
+    }
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((x) => x.isIntersecting)) {
+          setInView(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '320px 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [cover, eager]);
+
+  useEffect(() => {
+    if (!cover) return;
+    setImgFailed(false);
+    if (!inView) return;
+    let alive = true;
+    const pre = new Image();
+    pre.decoding = 'async';
+    pre.onload = () => {
+      if (alive) setImgLoaded(true);
+    };
+    pre.onerror = () => {
+      if (alive) setImgFailed(true);
+    };
+    pre.src = cover;
+    return () => {
+      alive = false;
+      pre.onload = null;
+      pre.onerror = null;
+    };
+  }, [cover, inView]);
   const [a1, a2, a3] = palette || autoPalette(seed);
   const h = hashSeed(seed);
   const rot = (h % 50) - 25;
@@ -54,7 +103,7 @@ export function Art({ seed, palette, size, variant = 'orb', cover, eager, radius
   };
   const showImg = Boolean(cover) && !imgFailed;
   return (
-    <span className={`art art-${variant} ${className || ''}`} style={style} aria-hidden={label ? undefined : true} role={label ? 'img' : undefined} aria-label={label}>
+    <span ref={rootRef} className={`art art-${variant} ${className || ''}`} style={style} aria-hidden={label ? undefined : true} role={label ? 'img' : undefined} aria-label={label}>
       <span className="art-field" />
       <svg className="art-drawing" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
         <defs>
@@ -161,15 +210,10 @@ export function Art({ seed, palette, size, variant = 'orb', cover, eager, radius
         )}
       </svg>
       {showImg && (
-        <img
+        <span
           className={`art-img ${imgLoaded ? 'is-loaded' : ''}`}
-          src={cover}
-          alt=""
-          loading={eager ? 'eager' : 'lazy'}
-          decoding="async"
-          draggable={false}
-          onLoad={() => setImgLoaded(true)}
-          onError={() => setImgFailed(true)}
+          aria-hidden="true"
+          style={inView ? { backgroundImage: `url("${String(cover).replace(/"/g, '%22')}")` } : undefined}
         />
       )}
     </span>

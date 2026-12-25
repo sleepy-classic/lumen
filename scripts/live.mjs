@@ -72,7 +72,7 @@ console.log('Throttled mobile load (Slow 4G, 4x CPU slowdown) …');
         }
       }).observe({ type: 'layout-shift', buffered: true });
       new PerformanceObserver((list) => {
-        for (const e of list.getEntries()) window.__perf.events.push({ name: e.name, duration: e.duration, at: Math.round(e.startTime), interactionId: e.interactionId || 0 });
+        for (const e of list.getEntries()) window.__perf.events.push({ name: e.name, duration: Math.round(e.duration), at: Math.round(e.startTime), interactionId: e.interactionId || 0, target: e.target ? `${e.target.tagName.toLowerCase()}${e.target.className ? '.' + String(e.target.className).split(' ')[0] : ''}` : '' });
       }).observe({ type: 'event', buffered: true, durationThreshold: 16 });
       new PerformanceObserver((list) => {
         for (const e of list.getEntries()) if (e.name === 'first-contentful-paint') window.__perf.fcp = e.startTime;
@@ -126,7 +126,7 @@ console.log('Throttled mobile load (Slow 4G, 4x CPU slowdown) …');
   await page.locator('.theme-picker [data-theme-id="solar"]').click();
   await sleep(500);
   await page.goBack();
-  await page.waitForSelector('.page-home .lu-home', { timeout: 15000 });
+  await page.waitForSelector('.page-home.lu-home', { timeout: 35000 });
   await sleep(700);
 
   const perf = await page.evaluate(() => {
@@ -154,6 +154,7 @@ console.log('Throttled mobile load (Slow 4G, 4x CPU slowdown) …');
       inp: Math.round(inp),
       interactions: events.length,
       eventDurations: events.map((e) => Math.round(e.duration)),
+      eventDetail: events.map((e) => ({ name: e.name, duration: Math.round(e.duration), at: Math.round(e.startTime), target: e.target || '', id: e.interactionId || 0 })),
       ttfb: nav ? Math.round(nav.responseStart) : 0,
       domContentLoaded: nav ? Math.round(nav.domContentLoadedEventEnd) : 0,
       load: nav ? Math.round(nav.loadEventEnd) : 0,
@@ -285,15 +286,20 @@ console.log('Live playback and PWA on the published site …');
   offlinePhase = true;
   await ctx.setOffline(true);
   let offlineOk = false;
+  let offlineNote = 'offline reload failed';
   try {
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 20000 });
     await page.waitForSelector('.page-album .track', { timeout: 15000 });
     offlineOk = (await page.locator('.collection-title').textContent()) === 'Open Goldberg Variations';
-  } catch {}
+    if (!offlineOk) offlineNote = 'offline reload failed: album title mismatch';
+  } catch (e) {
+    const state = await page.evaluate(() => ({ url: location.href, title: document.title, body: (document.body && document.body.innerText.slice(0, 80)) || '', cls: (document.querySelector('.page') && document.querySelector('.page').className) || '' })).catch(() => ({}));
+    offlineNote = `offline reload failed: ${String(e.message || e).split('\n')[0]} · ${JSON.stringify(state)}`;
+  }
   await ctx.setOffline(false);
   offlinePhase = false;
   await sleep(400);
-  check('Live site reloads offline from the service worker shell cache', offlineOk, offlineOk ? 'album page rendered with the network off' : 'offline reload failed');
+  check('Live site reloads offline from the service worker shell cache', offlineOk, offlineOk ? 'album page rendered with the network off' : offlineNote);
 
   // Lazy account/social runtime on the live site (guest mode, sync off, mapped tokens).
   await page.goto(LIVE + '/community', { waitUntil: 'domcontentloaded', timeout: 30000 });

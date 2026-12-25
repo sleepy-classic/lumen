@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-24T23:26:59.605Z",
+  "ranAt": "2026-12-25T00:04:50.363Z",
   "passed": 63,
   "failed": 0,
   "siteUrl": "https://sleepy-classic.github.io/lumen",
@@ -293,12 +293,12 @@
     {
       "name": "First load (HTML, CSS, JS, boot script, manifest) is under 250 KB gzipped",
       "ok": true,
-      "detail": "191.6 KB gzipped; largest assets/index-BvUoXrHn.js 169.7 KB"
+      "detail": "192.3 KB gzipped; largest assets/index-CnOey3nw.js 170.3 KB"
     },
     {
       "name": "Single JS bundle and single CSS file (no waterfall)",
       "ok": true,
-      "detail": "169.7 KB JS, 17.1 KB CSS gzipped"
+      "detail": "170.3 KB JS, 17.2 KB CSS gzipped"
     },
     {
       "name": "Site worker sends a strict Content-Security-Policy",
@@ -313,7 +313,7 @@
     {
       "name": "No secret keys or service-role tokens in the client bundle",
       "ok": true,
-      "detail": "44 build files scanned"
+      "detail": "45 build files scanned"
     },
     {
       "name": "Optional sync uses only public build-time variables",

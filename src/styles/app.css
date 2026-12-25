@@ -1181,9 +1181,12 @@ select.input {
 .art-img {
   position: absolute;
   inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   opacity: 0;
   transition: opacity 520ms ease;
 }
@@ -4897,6 +4900,34 @@ body:has(.player) .toast-host {
 @keyframes player-in-desk {
   from { opacity: 0; transform: translateY(18px) scale(0.96); }
   to { opacity: 1; transform: none; }
+}
+
+/* Software rasteriser profile: the WebGL canvas still runs glass3d on the low
+   tier with a calmer frame cadence, and CSS blur is reduced so taps and theme
+   switches stay responsive in software-rendered browsers. Real GPUs keep the
+   full Prism material. */
+html[data-perf='software'] .glass,
+html[data-perf='software'] .btn-quiet,
+html[data-perf='software'] .theme-picker {
+  -webkit-backdrop-filter: blur(8px) saturate(140%) !important;
+  backdrop-filter: blur(8px) saturate(140%) !important;
+}
+html[data-perf='software'] .np {
+  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
+  backdrop-filter: blur(10px) saturate(150%) !important;
+}
+html[data-perf='software'] .np-layer::before,
+html[data-perf='software'] .sheet-scrim {
+  -webkit-backdrop-filter: blur(4px) saturate(110%) !important;
+  backdrop-filter: blur(4px) saturate(110%) !important;
+}
+html[data-perf='software'] .sheet {
+  -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
+  backdrop-filter: blur(12px) saturate(150%) !important;
+}
+html[data-perf='software'][data-interacting] * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
 /* ==========================================================================
