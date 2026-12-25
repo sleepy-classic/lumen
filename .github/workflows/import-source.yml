@@ -1,0 +1,32 @@
+name: Import source
+on:
+  push:
+    paths:
+      - '.github/workflows/import-source.yml'
+
+# import-trigger: lumen-prism-20261225-a5
+
+jobs:
+  import:
+    if: contains(github.event.head_commit.message, 'lumen-prism-20261225-a5')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download source archive
+        run: curl -fsSL https://lumen-fq3u1u.freebuff.site/_import/lumen-src.tar.gz -o "$RUNNER_TEMP/lumen-src.tar.gz"
+      - name: Extract source
+        run: |
+          tar -xzf "$RUNNER_TEMP/lumen-src.tar.gz" -C .
+          rm -rf public/_import
+          rm -f src/lib/theme.ts src/data/themes.json src/lib/sync.ts
+      - name: Commit imported source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import Lumen Prism source archive [skip ci]" || echo "No changes"
+          git push
